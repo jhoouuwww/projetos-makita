@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-background">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Gestão de RPs — Makita Brasil</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00909E",
+                        "primary-container": "#007480",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#f7feff",
+                        "secondary": "#00454A",
+                        "secondary-container": "#002d30",
+                        "on-secondary-container": "#e0f8fa",
+                        "surface": "#f6fafb",
+                        "surface-container-low": "#f0f4f5",
+                        "surface-container": "#eaefef",
+                        "surface-container-high": "#e4e9ea",
+                        "surface-container-highest": "#dfe3e4",
+                        "on-surface": "#171c1d",
+                        "on-surface-variant": "#3d494b",
+                        "outline": "#6d797b",
+                        "outline-variant": "#bdc9cb",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "background": "#f6fafb"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Firebase SDK (v10.7.1 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .status-strip {
+            width: 4px;
+            height: 100%;
+            position: absolute;
+            left: 0;
+            top: 0;
+            transition: width 0.2s ease;
+        }
+        .ticket-card:hover .status-strip {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #bdc9cb;
+            border-radius: 9999px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Authentic Microsoft Login Input Styles (Removes Tailwind Forms box borders) */
+        .ms-input {
+            border-top: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: 1px solid #666666 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
+        }
+        .ms-input:focus {
+            border-bottom: 2px solid #0067b8 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            --tw-ring-color: transparent !important;
+            --tw-ring-shadow: none !important;
+        }
+
+        /* High-Impact Interactive Hover & Ice Gray (Cinza Gelo) Glow System */
+        .interactive-card {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-4px) scale(1.015) !important;
+            background-color: #f4f7f8 !important;
+            box-shadow: 0 14px 28px -6px rgba(175, 192, 198, 0.45), 0 0 18px rgba(220, 232, 235, 0.7) !important;
+            border-color: #b0bec1 !important;
+        }
+
+        /* Modal Overlay & Pop-up Ice Gray Glows */
+        .modal-box {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        .modal-box:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 45, 48, 0.25), 0 0 30px rgba(215, 228, 232, 0.6) !important;
+        }
+
+        /* Top Nav Item Buttons Interactive Hover */
+        .top-nav-item {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        .top-nav-item:hover {
+            transform: translateY(-2px) scale(1.04) !important;
+            box-shadow: 0 8px 18px rgba(0, 144, 158, 0.35), 0 0 12px rgba(225, 238, 240, 0.5) !important;
+        }
+        .top-nav-item:active {
+            transform: translateY(0) scale(0.97) !important;
+        }
+
+        /* Table Row Ice Gray (Cinza Gelo) Hover Highlight & Shift */
+        tbody tr {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        tbody tr:hover {
+            background-color: #eef3f4 !important;
+            transform: scale(1.002) translateX(4px) !important;
+            box-shadow: 0 4px 14px rgba(170, 188, 194, 0.3) !important;
+        }
+
+        /* Interactive Icon Bounce & Scale on Hover */
+        button:hover .material-symbols-outlined,
+        a:hover .material-symbols-outlined,
+        .interactive-card:hover .material-symbols-outlined,
+        tr:hover .material-symbols-outlined {
+            transform: scale(1.18) rotate(3deg) !important;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        /* Action Buttons Hover & Active Feedback */
+        button, select, input {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        button:hover {
+            filter: brightness(1.05);
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background text-on-surface font-sans antialiased flex flex-col overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[200] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================= TELA DE LOGIN MICROSOFT ================= -->
+    <div id="login-screen" class="fixed inset-0 z-[500] flex flex-col items-center justify-center p-4 bg-[#f2f4f6]" 
+         style="background-image: url('https://aadcdn.msauth.net/shared/1.0/content/images/backgrounds/2_bc3d32a696895f78c19df6c717586a5d.svg'); background-size: cover; background-position: center; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+        
+        <div class="bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)] max-w-[440px] w-full p-11 space-y-4">
+            <!-- Logo da Microsoft e texto no topo -->
+            <div class="flex items-center mb-6">
+                <svg class="w-6 h-6 mr-2" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                </svg>
+                <span class="text-[#737373] font-semibold text-[15px]">Microsoft</span>
+            </div>
+            
+            <h2 class="text-[24px] font-semibold text-[#1b1b1b] mb-2 tracking-tight">Iniciar sessão</h2>
+            
+            <!-- Mensagem de erro oculta por padrão -->
+            <p id="login-error" class="text-[#e81123] text-[13px] hidden mb-2"></p>
+            
+            <!-- Campo de digitação do e-mail -->
+            <div class="pt-2">
+                <input type="email" id="login-email" placeholder="E-mail, telefone ou Skype" 
+                       class="ms-input w-full text-[15px] pb-1.5 outline-none transition-all bg-transparent text-[#1b1b1b]">
+            </div>
+            
+            <!-- Links inferiores (Apenas estéticos) -->
+            <div class="pt-2 space-y-3">
+                <a href="javascript:void(0)" class="text-[13px] text-[#0067b8] hover:text-[#333] hover:underline block">Nenhuma conta? Crie uma!</a>
+                <a href="javascript:void(0)" class="text-[13px] text-[#0067b8] hover:text-[#333] hover:underline block">Não consegue aceder à sua conta?</a>
+            </div>
+            
+            <!-- Botões de navegação: Apenas 'Seguinte' é funcional -->
+            <div class="flex justify-end space-x-1 pt-8">
+                <button type="button" disabled class="bg-[#cccccc] text-[#666666] px-8 py-1.5 text-[15px] cursor-not-allowed">
+                    Anterior
+                </button>
+                <button type="button" id="btn-seguinte" onclick="handleLogin()" class="bg-[#0067b8] hover:bg-[#005da6] text-white px-8 py-1.5 text-[15px] transition-colors shadow-sm cursor-pointer min-w-[108px] flex justify-center items-center">
+                    Seguinte
+                </button>
+            </div>
+        </div>
+        
+        <!-- Caixinha inferior "Opções de início de sessão" (Estética) -->
+        <div class="bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)] max-w-[440px] w-full px-11 py-3 mt-6 flex items-center cursor-default transition-colors">
+            <i class="fa-solid fa-key text-[20px] text-[#555] mr-4 transform -scale-x-100"></i>
+            <span class="text-[15px] text-[#1b1b1b]">Opções de início de sessão</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar (Barra Horizontal com Logo, Links e Perfil Dropdown) -->
+    <header class="w-full sticky top-0 z-40 bg-[#00454A] text-white border-b border-white/10 shadow-md">
+        <div class="w-full px-6 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Left: Greeting -->
+            <div class="flex items-center gap-4">
+                <!-- User Greeting Text em Branco no Início -->
+                <h2 id="header-page-title" class="font-display font-bold text-base text-white flex items-center gap-2 whitespace-nowrap">
+                    Olá, Jonathan Melgaço 👋
+                </h2>
+            </div>
+
+            <!-- Center: 4 Navigation Items shifted slightly to the right -->
+            <nav class="flex items-center justify-center gap-2 flex-1 ml-8 md:ml-16 mr-4">
+                <a id="nav-dashboard" href="#" class="top-nav-item active bg-[#00909E] hover:bg-[#007480] text-white rounded-xl px-3.5 py-2 flex items-center gap-2 font-semibold text-xs transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-base">dashboard</span>
+                    <span>Inicio</span>
+                </a>
+                
+                <a id="nav-nova-rp" href="#" class="top-nav-item bg-[#00909E] hover:bg-[#007480] text-white rounded-xl px-3.5 py-2 flex items-center gap-2 font-semibold text-xs transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-base">add_box</span>
+                    <span>+ Lançar Nova RP</span>
+                </a>
+
+                <a id="nav-cobranças" href="#" class="top-nav-item bg-[#00909E] hover:bg-[#007480] text-white rounded-xl px-3.5 py-2 flex items-center gap-2 font-semibold text-xs transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-base">receipt_long</span>
+                    <span>Central de Cobranças</span>
+                </a>
+
+                <!-- Admin-Only Link -->
+                <a id="nav-aprendizes" href="#" class="top-nav-item hidden bg-[#00909E] hover:bg-[#007480] text-white rounded-xl px-3.5 py-2 flex items-center gap-2 font-semibold text-xs transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-base">group</span>
+                    <span>Gestão Aprendizes</span>
+                </a>
+            </nav>
+
+            <!-- Right: Notifications & User Profile Dropdown -->
+            <div class="flex items-center gap-3">
+                <!-- Notifications Button -->
+                <button id="btn-notifications" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full relative transition-colors" title="Notificações">
+                    <span class="material-symbols-outlined text-xl">notifications</span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full ring-2 ring-[#00454A]"></span>
+                </button>
+
+                <div class="h-6 w-px bg-white/20"></div>
+
+                <!-- User Profile Dropdown Container -->
+                <div class="relative" id="user-menu-container">
+                    <button id="btn-user-menu" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl hover:bg-white/10 transition-all text-left group">
+                        <div class="w-8 h-8 rounded-full bg-[#00909E] text-white font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-white/20">
+                            <span id="user-avatar-initials">JM</span>
+                        </div>
+                        <div class="hidden sm:block leading-tight">
+                            <p id="user-display-name" class="font-semibold text-xs text-white group-hover:text-white">Jonathan Melgaço</p>
+                            <p id="user-email" class="text-[10px] text-white font-medium truncate max-w-[150px]">j_melgaco@makita.com.br</p>
+                        </div>
+                        <span class="material-symbols-outlined text-white/70 group-hover:text-white text-base transition-transform duration-200" id="user-menu-arrow">arrow_drop_down</span>
+                    </button>
+
+                    <!-- Dropdown Menu Box -->
+                    <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-outline-variant/40 py-2 z-50 animate-fade-in text-on-surface">
+                        <!-- User Info Header in Dropdown -->
+                        <div class="px-4 py-3 border-b border-outline-variant/30 bg-surface-container-low/50">
+                            <p id="dropdown-user-name" class="font-bold text-xs text-on-surface">Jonathan Melgaço</p>
+                            <p id="dropdown-user-email" class="text-[11px] text-on-surface-variant truncate">j_melgaco@makita.com.br</p>
+                        </div>
+
+                        <!-- Simular Perfil Section inside Dropdown -->
+                        <div class="px-4 py-2.5">
+                            <label class="block text-[10px] font-bold text-primary uppercase mb-1.5 tracking-wider">Simular Perfil:</label>
+                            <select id="role-toggle-select" class="w-full bg-surface-container text-on-surface text-xs font-medium rounded-lg px-2.5 py-1.5 border border-outline-variant/50 focus:ring-2 focus:ring-primary outline-none cursor-pointer">
+                                <option value="j_melgaco">👨‍💼 Jonathan (Controladoria)</option>
+                                <option value="erik.santos">🧑‍🎓 Erik (Jovem Aprendiz)</option>
+                            </select>
+                        </div>
+
+                        <div class="my-1 border-t border-outline-variant/30"></div>
+
+                        <!-- Logout Button inside Dropdown -->
+                        <button id="btn-logout" class="w-full px-4 py-2 text-left text-xs font-semibold text-error hover:bg-error-container/30 flex items-center gap-2 transition-colors">
+                            <span class="material-symbols-outlined text-base">logout</span>
+                            <span>Sair</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content Layout (Full Width) -->
+    <main class="w-full flex-1 flex flex-col min-h-screen">
+        
+        <!-- Main Body Workspace Area -->
+        <div class="p-6 space-y-5 flex-1 w-full mx-auto">
+            
+            <!-- Top Search & Action Bar -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 border-b border-outline-variant/30 pb-4">
+                <div class="relative w-full max-w-sm">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-base">search</span>
+                    <input id="search-input" type="text" placeholder="Buscar por RP, NFe, Fornecedor ou motivo..." class="w-full pl-9 pr-4 py-2 text-xs bg-white border border-outline-variant/60 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition-all outline-none"/>
+                </div>
+                <button id="btn-nova-rp-main" class="px-4 py-2 bg-[#00909E] hover:bg-[#007480] text-white font-semibold text-xs rounded-xl uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md hover:shadow-lg whitespace-nowrap">
+                    <span class="material-symbols-outlined text-base">add</span>
+                    <span>Lançar RP</span>
+                </button>
+            </div>
+
+            <!-- Welcome Home Screen (visível no início) -->
+            <div id="home-welcome" class="flex flex-col items-center justify-center py-16 space-y-8 animate-fade-in">
+
+                <!-- Ilustração central -->
+                <div class="relative flex items-center justify-center">
+                    <div class="w-32 h-32 rounded-full bg-[#00909E]/10 flex items-center justify-center">
+                        <div class="w-20 h-20 rounded-full bg-[#00909E]/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-5xl text-[#00909E]">receipt_long</span>
+                        </div>
+                    </div>
+                    <!-- Badge flutuante -->
+                    <div class="absolute -top-1 -right-1 w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg">
+                        <span class="material-symbols-outlined text-white text-lg">check</span>
+                    </div>
+                </div>
+
+                <!-- Texto de boas-vindas -->
+                <div class="text-center space-y-2 max-w-md">
+                    <h2 id="welcome-title" class="font-display font-bold text-2xl text-on-surface">Bem-vindo ao Portal RP</h2>
+                    <p class="text-sm text-on-surface-variant leading-relaxed">Gerencie e acompanhe todas as suas Requisições de Pagamento em um só lugar.</p>
+                </div>
+
+                <!-- Ações rápidas -->
+                <div class="flex flex-col sm:flex-row items-center gap-3">
+                    <button id="btn-ver-requisicoes" class="interactive-card px-6 py-3 bg-[#00909E] hover:bg-[#007480] text-white font-bold text-sm rounded-xl uppercase tracking-wider flex items-center gap-2 transition-all shadow-md hover:shadow-lg">
+                        <span class="material-symbols-outlined text-lg">list_alt</span>
+                        <span>Ver Requisições</span>
+                    </button>
+                    <button id="btn-nova-rp-welcome" class="interactive-card px-6 py-3 bg-white hover:bg-surface-container-low text-on-surface font-bold text-sm rounded-xl uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm border border-outline-variant/50">
+                        <span class="material-symbols-outlined text-lg text-[#00909E]">add_circle</span>
+                        <span>Lançar Nova RP</span>
+                    </button>
+                </div>
+
+                <!-- Mini stats decorativas -->
+                <div class="flex items-center gap-6 pt-4 border-t border-outline-variant/30 w-full max-w-sm justify-center">
+                    <div class="text-center">
+                        <span id="welcome-stat-total" class="block text-xl font-display font-bold text-on-surface">--</span>
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Total RPs</span>
+                    </div>
+                    <div class="w-px h-8 bg-outline-variant/40"></div>
+                    <div class="text-center">
+                        <span id="welcome-stat-pendentes" class="block text-xl font-display font-bold text-amber-600">--</span>
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Pendentes</span>
+                    </div>
+                    <div class="w-px h-8 bg-outline-variant/40"></div>
+                    <div class="text-center">
+                        <span id="welcome-stat-descidas" class="block text-xl font-display font-bold text-emerald-600">--</span>
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Descidas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid (oculto até interação) -->
+            <div id="kpi-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1 -->
+                <div class="interactive-card bg-white p-3.5 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="w-1 h-full bg-primary absolute left-0 top-0"></div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Total Mês</span>
+                        <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-base">format_list_bulleted</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="kpi-total" class="text-2xl font-display font-bold text-on-surface">0</span>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">RPs registradas no período</p>
+                    </div>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="interactive-card bg-white p-3.5 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="w-1 h-full bg-amber-500 absolute left-0 top-0"></div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Pendentes</span>
+                        <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-base">hourglass_top</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="kpi-pendentes" class="text-2xl font-display font-bold text-amber-600">0</span>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">Aguardando descida financeira</p>
+                    </div>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="interactive-card bg-white p-3.5 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="w-1 h-full bg-error absolute left-0 top-0"></div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Atenção</span>
+                        <div class="w-7 h-7 rounded-lg bg-error/10 text-error flex items-center justify-center">
+                            <span class="material-symbols-outlined text-base">warning</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="kpi-vencidas" class="text-2xl font-display font-bold text-error">0</span>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">Vencidas sem confirmação</p>
+                    </div>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="interactive-card bg-white p-3.5 rounded-2xl border border-outline-variant/30 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div class="w-1 h-full bg-emerald-500 absolute left-0 top-0"></div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase text-outline tracking-wider">Concluídos</span>
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-base">task_alt</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="kpi-descidas" class="text-2xl font-display font-bold text-emerald-600">0</span>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">Descidas efetuadas com sucesso</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Section & Filters (oculto até interação) -->
+            <div id="list-section" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <h4 class="font-display font-bold text-lg text-on-surface flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">receipt</span>
+                            <span>Requisições</span>
+                        </h4>
+                        <!-- Botão voltar para home -->
+                        <button id="btn-voltar-home" class="text-[11px] text-on-surface-variant hover:text-primary flex items-center gap-1 transition-colors">
+                            <span class="material-symbols-outlined text-sm">arrow_back</span>
+                            <span>Voltar</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <select id="status-filter-select" class="bg-white border border-outline-variant rounded-lg px-3 py-1.5 text-xs font-medium text-on-surface focus:ring-2 focus:ring-primary outline-none shadow-sm cursor-pointer">
+                            <option value="todos">Todos os Status</option>
+                            <option value="Lançada">Lançadas</option>
+                            <option value="Aprovada">Aprovadas</option>
+                            <option value="Vencida">Vencidas</option>
+                            <option value="Descida">Descidas (Concluídas)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ticket Table Container -->
+                <div id="tickets-list-container" class="bg-white rounded-2xl shadow-sm border border-outline-variant/40 overflow-hidden">
+                    <div class="w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr id="tickets-table-head-row" class="bg-[#00909E] border-b border-outline-variant/40 text-xs font-bold uppercase text-white tracking-wider">
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-table-body" class="divide-y divide-outline-variant/20 text-xs">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL 1: Lançar Nova RP -->
+    <div id="modal-nova-rp" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-outline-variant/40 overflow-hidden animate-fade-in max-h-[92vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="bg-[#00909E] p-5 text-white flex items-start justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-white">add_circle</span>
+                        <h3 class="font-display font-bold text-lg">Nova Requisição de Pagamento (RP)</h3>
+                    </div>
+                    <p class="text-xs text-white/80 mt-1 font-medium">Registre e acompanhe a sua solicitação de pagamento vinculada ao sistema MBR.</p>
+                </div>
+                <button class="btn-close-modal text-white/70 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="form-nova-rp" class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                <!-- Linha 1: Nº da RP & Aprendiz Responsável -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Nº da RP *</label>
+                        <input id="input-num-rp" type="text" maxlength="5" placeholder="Ex: XXXXX" required class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono font-medium focus:ring-2 focus:ring-primary outline-none"/>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Aprendiz Responsável</label>
+                        <div class="relative">
+                            <input id="input-aprendiz-responsavel" type="text" readonly class="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold text-on-surface cursor-not-allowed outline-none"/>
+                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-base">account_circle</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Linha 2: Referente a & Valor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Referente a *</label>
+                        <select id="input-referente" required class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary outline-none">
+                            <option value="">Selecione o motivo...</option>
+                            <option value="Hospedagem">Hospedagem</option>
+                            <option value="Carro Locado">Carro Locado</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Valor (R$) *</label>
+                        <input id="input-valor" type="text" placeholder="R$ 0,00" required class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono font-semibold focus:ring-2 focus:ring-primary outline-none"/>
+                    </div>
+                </div>
+
+                <!-- Linha 3: Fornecedor (CNPJ & Nome Fantasia) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">CNPJ do Fornecedor</label>
+                        <div class="relative">
+                            <input id="input-fornecedor-cnpj" type="text" placeholder="00.000.000/0000-00" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono font-medium focus:ring-2 focus:ring-primary outline-none"/>
+                            <span id="cnpj-status-icon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Nome Fantasia (Fornecedor)</label>
+                        <textarea id="input-fornecedor-nome" rows="1" placeholder="Busca automática por CNPJ..." class="w-full bg-surface-container-low border border-outline-variant/60 rounded-lg px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary outline-none text-on-surface resize-none overflow-hidden leading-snug transition-all min-h-[38px]"></textarea>
+                    </div>
+                </div>
+
+                <!-- Linha 4: Nº Nota Fiscal & Forma de Pagamento -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Nº Nota Fiscal (NFe)</label>
+                        <input id="input-nfe" type="text" placeholder="#000000" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary outline-none"/>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Forma de Pagamento</label>
+                        <select id="input-pagto" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary outline-none">
+                            <option value="Boleto">Boleto</option>
+                            <option value="Depósito">Depósito</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Linha 5: Data de Vencimento -->
+                <div class="flex flex-col gap-1">
+                    <label class="block text-xs font-bold uppercase text-on-surface-variant">Data de Vencimento</label>
+                    <input id="input-vencimento" type="date" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-primary outline-none"/>
+                </div>
+
+                <!-- Linha 6: Seção Anexos Unificada (Único Bloco com 3 Sub-áreas) -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold uppercase text-on-surface-variant">Anexos da RP</label>
+                        <span class="text-[10px] font-semibold text-outline">PDF, PNG ou JPG (Máx 10MB)</span>
+                    </div>
+
+                    <div id="unified-upload-container" class="bg-surface-container-low p-4 rounded-xl border-2 border-dashed border-outline-variant/60 hover:border-primary/60 transition-colors">
+                        <div class="flex items-center justify-center gap-2 mb-3 text-center">
+                            <span class="material-symbols-outlined text-primary text-xl">cloud_upload</span>
+                            <span class="text-xs font-semibold text-on-surface">Arraste os documentos ou selecione nas áreas abaixo:</span>
+                        </div>
+
+                        <!-- 3 Sub-áreas de Anexo em Bloco Único -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Sub-área 1: Nota Fiscal -->
+                            <label class="relative bg-white p-3 rounded-lg border border-outline-variant/40 hover:border-primary cursor-pointer flex flex-col items-center justify-center gap-1.5 transition-all text-center group shadow-sm">
+                                <input type="file" id="file-nfe" accept=".pdf,.png,.jpg,.jpeg" class="hidden file-attachment-input" data-doc-type="Nota Fiscal"/>
+                                <span class="material-symbols-outlined text-primary text-lg group-hover:scale-110 transition-transform">receipt</span>
+                                <span class="text-[11px] font-bold text-on-surface">Nota Fiscal</span>
+                                <span id="label-file-nfe" class="text-[10px] text-outline font-medium truncate max-w-full">Clique p/ anexar</span>
+                            </label>
+
+                            <!-- Sub-área 2: Boleto -->
+                            <label class="relative bg-white p-3 rounded-lg border border-outline-variant/40 hover:border-primary cursor-pointer flex flex-col items-center justify-center gap-1.5 transition-all text-center group shadow-sm">
+                                <input type="file" id="file-boleto" accept=".pdf,.png,.jpg,.jpeg" class="hidden file-attachment-input" data-doc-type="Boleto"/>
+                                <span class="material-symbols-outlined text-secondary text-lg group-hover:scale-110 transition-transform">receipt_long</span>
+                                <span class="text-[11px] font-bold text-on-surface">Boleto</span>
+                                <span id="label-file-boleto" class="text-[10px] text-outline font-medium truncate max-w-full">Clique p/ anexar</span>
+                            </label>
+
+                            <!-- Sub-área 3: Extrato -->
+                            <label class="relative bg-white p-3 rounded-lg border border-outline-variant/40 hover:border-primary cursor-pointer flex flex-col items-center justify-center gap-1.5 transition-all text-center group shadow-sm">
+                                <input type="file" id="file-extrato" accept=".pdf,.png,.jpg,.jpeg" class="hidden file-attachment-input" data-doc-type="Extrato"/>
+                                <span class="material-symbols-outlined text-teal-600 text-lg group-hover:scale-110 transition-transform">description</span>
+                                <span class="text-[11px] font-bold text-on-surface">Extrato</span>
+                                <span id="label-file-extrato" class="text-[10px] text-outline font-medium truncate max-w-full">Clique p/ anexar</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/30">
+                    <button type="button" class="btn-close-modal px-4 py-2 text-xs font-bold uppercase text-outline hover:bg-surface-container rounded-lg transition-all">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow-md transition-all">Salvar & Lançar RP</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Gestão de Aprendizes (ADMIN ONLY) -->
+    <div id="modal-aprendizes" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-outline-variant/40 overflow-hidden animate-fade-in flex flex-col">
+            <!-- Modal Header -->
+            <div class="bg-[#00909E] p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-white">group</span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Gestão de Aprendizes (Firebase)</h3>
+                        <p class="text-xs text-white/80">Cadastre e edite os aprendizes, e-mails e dias de curso para lógica de envios.</p>
+                    </div>
+                </div>
+                <button class="btn-close-modal-aprendizes text-white/70 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Form & Content Wrapper -->
+            <form id="form-add-aprendiz" class="p-6 space-y-5 flex-1 flex flex-col justify-between">
+                <input type="hidden" id="edit-aprendiz-id" value=""/>
+
+                <!-- Top Section: Input Fields -->
+                <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 space-y-3">
+                    <h4 id="form-aprendiz-title" class="font-bold text-xs uppercase text-primary tracking-wider">Cadastrar / Editar Aprendiz (Firebase)</h4>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="flex flex-col gap-1">
+                            <label class="block text-[10px] font-bold uppercase text-on-surface-variant">Nome Completo *</label>
+                            <input id="new-aprendiz-nome" type="text" placeholder="Ex: João Silva" required class="bg-white border border-outline-variant rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary"/>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="block text-[10px] font-bold uppercase text-on-surface-variant">E-mail Corporativo *</label>
+                            <input id="new-aprendiz-email" type="email" placeholder="nome@makita.com.br" required class="bg-white border border-outline-variant rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary"/>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="block text-[10px] font-bold uppercase text-on-surface-variant">Dia do Curso *</label>
+                            <select id="new-aprendiz-dia-curso" required class="bg-white border border-outline-variant rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary cursor-pointer font-medium">
+                                <option value="">Selecione...</option>
+                                <option value="Segunda-feira">Segunda-feira</option>
+                                <option value="Terça-feira">Terça-feira</option>
+                                <option value="Quarta-feira">Quarta-feira</option>
+                                <option value="Quinta-feira">Quinta-feira</option>
+                                <option value="Sexta-feira">Sexta-feira</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Section: Aprendizes List (com Lápis e Lixeira) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-xs uppercase text-on-surface-variant tracking-wider">Aprendizes Cadastrados no Firebase</h4>
+                        <span id="aprendizes-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">3 Aprendizes</span>
+                    </div>
+
+                    <div id="aprendizes-list" class="space-y-2 max-h-52 overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Gerado dinamicamente via JS -->
+                    </div>
+                </div>
+
+                <!-- Bottom Section: Botão Salvar no fim absoluto do formulário (canto inferior direito, abaixo do lápis e da lixeira) -->
+                <div class="flex justify-end items-center gap-3 pt-3 border-t border-outline-variant/30">
+                    <button type="button" id="btn-cancel-edit-aprendiz" class="hidden text-xs text-outline hover:text-error font-semibold uppercase px-3 py-1.5 transition-colors">Cancelar</button>
+                    <button type="submit" id="btn-submit-aprendiz" class="bg-primary hover:bg-primary-container text-white text-xs font-bold uppercase rounded-lg px-6 py-2 transition-all shadow-md flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-base">save</span>
+                        <span id="btn-submit-aprendiz-label">Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Detalhes & Anexos da RP -->
+    <div id="modal-rp-details" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-outline-variant/40 overflow-hidden animate-fade-in max-h-[90vh] flex flex-col">
+            <!-- Header -->
+            <div class="bg-[#00909E] p-5 text-white flex items-start justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-white">assignment</span>
+                        <h3 class="font-display font-bold text-lg">Baixar/Visualizar anexos</h3>
+                    </div>
+                    <p id="detail-rp-subtitle" class="text-xs text-white/80 mt-1 font-medium">Detalhes completos e gerenciamento de anexos.</p>
+                </div>
+                <button id="btn-close-details" class="text-white/70 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Content Body -->
+            <div class="p-6 space-y-5 overflow-y-auto custom-scrollbar flex-1">
+                <!-- Info Grid -->
+                <div class="grid grid-cols-2 gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/40 text-xs">
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Nº da RP</span>
+                        <span id="detail-rp-num" class="font-mono font-bold text-primary">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Aprendiz Responsável</span>
+                        <span id="detail-rp-aprendiz" class="font-semibold text-on-surface">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Referente a</span>
+                        <span id="detail-rp-title" class="font-semibold text-on-surface">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Nº NFe</span>
+                        <span id="detail-rp-nfe" class="font-mono font-medium text-on-surface">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Valor</span>
+                        <span id="detail-rp-valor" class="font-mono font-bold text-primary text-sm">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Forma de Pagto</span>
+                        <span id="detail-rp-pagto" class="font-medium text-on-surface">--</span>
+                    </div>
+                    <div>
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Vencimento</span>
+                        <span id="detail-rp-venc" class="font-mono font-semibold text-on-surface">--</span>
+                    </div>
+                    <div class="col-span-2 pt-2 border-t border-outline-variant/30 flex items-center justify-between">
+                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider">Status Atual</span>
+                        <span id="detail-rp-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">--</span>
+                    </div>
+                </div>
+
+                <!-- Section: Anexos da RP (Documentos Imputados) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-xs uppercase text-on-surface-variant tracking-wider flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-base text-primary">attach_file</span>
+                            <span>Anexos Imputados</span>
+                        </h4>
+                        <span id="detail-attachments-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">3 Documentos</span>
+                    </div>
+
+                    <!-- Attachments List -->
+                    <div id="detail-attachments-list" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Dynamic items via JS -->
+                    </div>
+
+                    <!-- Area for Uploading Additional Attachments -->
+                    <div class="pt-1">
+                        <label class="flex items-center justify-center gap-2 p-3 bg-surface-container-low border-2 border-dashed border-outline-variant/60 hover:border-primary/80 rounded-xl cursor-pointer transition-all text-xs font-semibold text-primary group">
+                            <input type="file" id="detail-add-attachment-input" accept=".pdf,.png,.jpg,.jpeg" class="hidden"/>
+                            <span class="material-symbols-outlined text-base group-hover:scale-110 transition-transform">cloud_upload</span>
+                            <span>+ Anexar Novo Documento a esta RP</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Section: Histórico da RP (Timeline de Auditoria) -->
+                <div class="space-y-2" id="detail-historico-section">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-xs uppercase text-on-surface-variant tracking-wider flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-base text-amber-600">history</span>
+                            <span>Histórico de Alterações</span>
+                        </h4>
+                        <span id="detail-historico-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 uppercase">0 Eventos</span>
+                    </div>
+                    <div id="detail-historico-timeline" class="relative space-y-0 pl-2">
+                        <!-- Dynamic timeline via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Central de Notificações & Cobranças MBR -->
+    <div id="modal-notifications" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-outline-variant/40 overflow-hidden animate-fade-in max-h-[92vh] flex flex-col">
+            <!-- Header -->
+            <div class="bg-[#00909E] p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-white text-2xl">mark_email_unread</span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Central de Notificações & Cobranças MBR</h3>
+                        <p class="text-xs text-white/80 font-medium">Automação de cobrança comercial e confirmação de descida ao financeiro.</p>
+                    </div>
+                </div>
+                <button id="btn-close-notifications-modal" class="text-white/70 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Content Body -->
+            <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold uppercase text-on-surface-variant tracking-wider">Alertas de Cobrança (Descida ao Financeiro)</span>
+                    <span id="notifications-count-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 uppercase">-- Pendentes</span>
+                </div>
+
+                <div id="notifications-list-container" class="space-y-3">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script type="module">
+        // Firebase State & User Lookup Simulation
+        const userDatabase = {
+            "j_melgaco": {
+                login: "j_melgaco",
+                name: "Jonathan Melgaço",
+                email: "j_melgaco@makita.com.br",
+                role: "admin",
+                revenda: "Revenda SP Centro"
+            },
+            "j_melgaco_gmail": {
+                login: "j_melgaco",
+                name: "Jonathan Melgaço",
+                email: "promotoria.mkta@gmail.com",
+                role: "admin",
+                revenda: "Revenda SP Centro"
+            },
+            "erik.santos": {
+                login: "erik.santos",
+                name: "Erik Santos",
+                email: "desenvolvimentomktope@makita.com.br",
+                role: "aprendiz",
+                revenda: "Revenda SP Centro"
+            }
+        };
+
+        const authState = {
+            user: { ...userDatabase["j_melgaco"] }
+        };
+
+        // State Databases (Globally Scoped)
+        let activeTicketDetails = null;
+
+        let aprendizesFirebaseData = [
+            { id: '1', nome: 'João Silva', email: 'joao.silva@makita.com.br', diaCurso: 'Segunda-feira' },
+            { id: '2', nome: 'Mariana Oliveira', email: 'mariana.oliveira@makita.com.br', diaCurso: 'Quarta-feira' },
+            { id: '3', nome: 'Erik Santos', email: 'desenvolvimentomktope@makita.com.br', diaCurso: 'Sexta-feira' }
+        ];
+
+        let ticketsData = [
+            { 
+                id: '1', 
+                rp: 'RP-2023-9842', 
+                nfe: '#0091244-X', 
+                aprendiz: 'João Silva', 
+                referente: 'Hospedagem', 
+                pagto: 'Boleto', 
+                valor: 'R$ 450,00', 
+                venc: '12/10/2023', 
+                status: 'Vencida', 
+                cnpj: '18.236.120/0001-58', 
+                fornecedor: 'NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
+                anexos: [
+                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NotaFiscal_9842_Nubank.pdf', size: '1.4 MB' },
+                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Banestes_9842.pdf', size: '620 KB' },
+                    { id: 'a3', docType: 'Extrato', fileName: 'Comprovante_Reserva_Hospedagem.pdf', size: '890 KB' }
+                ],
+                historico: [
+                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'João Silva', data: '10/10/2023 09:14', icon: 'add_circle', cor: 'text-primary' },
+                    { tipo: 'status', descricao: 'Status alterado para Vencida (prazo expirado)', usuario: 'Sistema', data: '13/10/2023 00:01', icon: 'schedule', cor: 'text-error' }
+                ]
+            },
+            { 
+                id: '2', 
+                rp: 'RP-2023-9845', 
+                nfe: '#0091256-A', 
+                aprendiz: 'Mariana Oliveira', 
+                referente: 'Carro Locado', 
+                pagto: 'Depósito', 
+                valor: 'R$ 1.200,00', 
+                venc: '25/11/2023', 
+                status: 'Aprovada', 
+                cnpj: '16.670.085/0001-55', 
+                fornecedor: 'LOCALIZA RENT A CAR S.A.',
+                anexos: [
+                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Localiza_RentACar.pdf', size: '2.1 MB' },
+                    { id: 'a2', docType: 'Extrato', fileName: 'Extrato_Locacao_Veiculo.pdf', size: '750 KB' }
+                ],
+                historico: [
+                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Mariana Oliveira', data: '20/11/2023 14:33', icon: 'add_circle', cor: 'text-primary' },
+                    { tipo: 'aprovacao', descricao: 'RP aprovada pela Controladoria', usuario: 'Jonathan Melgaço', data: '22/11/2023 10:55', icon: 'verified', cor: 'text-secondary' }
+                ]
+            },
+            { 
+                id: '3', 
+                rp: 'RP-2023-9848', 
+                nfe: '#0091268-B', 
+                aprendiz: 'Erik Santos', 
+                referente: 'Hospedagem', 
+                pagto: 'Boleto', 
+                valor: 'R$ 890,00', 
+                venc: '30/11/2023', 
+                status: 'Lançada', 
+                cnpj: '11.222.333/0001-44', 
+                fornecedor: 'MAKITA DO BRASIL FERRAMENTAS ELETRICAS LTDA',
+                anexos: [
+                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Hospedagem_Erik.pdf', size: '1.1 MB' },
+                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Hotel_Lote02.pdf', size: '510 KB' }
+                ],
+                historico: [
+                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Erik Santos', data: '26/11/2023 11:08', icon: 'add_circle', cor: 'text-primary' }
+                ]
+            },
+            { 
+                id: '4', 
+                rp: 'RP-2023-9801', 
+                nfe: '#0091100-F', 
+                aprendiz: 'Erik Santos', 
+                referente: 'Carro Locado', 
+                pagto: 'Depósito', 
+                valor: 'R$ 3.450,00', 
+                venc: '05/11/2023', 
+                status: 'Descida', 
+                cnpj: '03.007.331/0001-41', 
+                fornecedor: 'MERCADOLIVRE COMATIVIDADES DE INTERNET LTDA',
+                anexos: [
+                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Locacao_Veiculo_MercadoLivre.pdf', size: '1.8 MB' },
+                    { id: 'a2', docType: 'Extrato', fileName: 'Comprovante_Deposito_Confirmado.pdf', size: '430 KB' }
+                ],
+                historico: [
+                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Erik Santos', data: '01/11/2023 09:00', icon: 'add_circle', cor: 'text-primary' },
+                    { tipo: 'aprovacao', descricao: 'RP aprovada pela Controladoria', usuario: 'Jonathan Melgaço', data: '02/11/2023 15:22', icon: 'verified', cor: 'text-secondary' },
+                    { tipo: 'descida', descricao: 'RP confirmada como descida ao financeiro', usuario: 'Jonathan Melgaço', data: '04/11/2023 16:45', icon: 'check_circle', cor: 'text-emerald-600' }
+                ]
+            }
+        ];
+
+        // DOM Elements Initialization
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => initApp());
+        } else {
+            initApp();
+        }
+
+        // Firebase Configuration & Initialization
+        const firebaseConfig = {
+            apiKey: "AIzaSyB5JyblEvX4PzS8yAOu1z9ZNEiXrgJ2W84",
+            authDomain: "portal-rp-jovens-aprendizes.firebaseapp.com",
+            projectId: "portal-rp-jovens-aprendizes",
+            storageBucket: "portal-rp-jovens-aprendizes.firebasestorage.app",
+            messagingSenderId: "774144912012",
+            appId: "1:774144912012:web:c3ff4d3bc4e5a6628869a9"
+        };
+
+        if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+
+        // Firebase Permission Verification
+        function checkFirebasePermission(email) {
+            if (!email) return false;
+            const normalizedEmail = email.trim().toLowerCase();
+            
+            const allowedUsers = [
+                "j_melgaco@makita.com.br",
+                "desenvolvimentomktope@makita.com.br",
+                "erik.santos@makita.com.br",
+                "promotoria.mkta@gmail.com"
+            ];
+
+            if (allowedUsers.includes(normalizedEmail)) return true;
+            for (let key in userDatabase) {
+                if (userDatabase[key].email.toLowerCase() === normalizedEmail) return true;
+            }
+            if (typeof aprendizesFirebaseData !== 'undefined' && Array.isArray(aprendizesFirebaseData)) {
+                return aprendizesFirebaseData.some(a => a.email && a.email.toLowerCase() === normalizedEmail);
+            }
+            return false;
+        }
+
+        function handleSuccessfulAuth(email, name) {
+            let matchedUser = null;
+            const normalizedEmail = email.trim().toLowerCase();
+
+            // E-mails que sempre são ADM
+            const adminEmails = [
+                "j_melgaco@makita.com.br",
+                "promotoria.mkta@gmail.com"
+            ];
+
+            for (let key in userDatabase) {
+                if (userDatabase[key].email.toLowerCase() === normalizedEmail) {
+                    matchedUser = { ...userDatabase[key] };
+                    break;
+                }
+            }
+
+            if (!matchedUser) {
+                const isAdminEmail = adminEmails.includes(normalizedEmail);
+                matchedUser = {
+                    login: email,
+                    name: name || email.split('@')[0],
+                    email: email,
+                    role: isAdminEmail ? "admin" : "aprendiz",
+                    revenda: "Revenda SP Centro"
+                };
+            }
+
+            authState.user = matchedUser;
+            localStorage.setItem('makita_rp_session_email', email);
+
+            const loginScreen = document.getElementById('login-screen');
+            if (loginScreen) loginScreen.classList.add('hidden');
+
+            const loginError = document.getElementById('login-error');
+            if (loginError) loginError.classList.add('hidden');
+
+            updateUIForRole();
+        }
+
+        function handleLogin() {
+            const emailInput = document.getElementById('login-email');
+            const errorMsg = document.getElementById('login-error');
+            const email = emailInput?.value?.trim();
+
+            if (!email) {
+                if (errorMsg) {
+                    errorMsg.textContent = "Introduza um endereço de e-mail válido.";
+                    errorMsg.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (checkFirebasePermission(email)) {
+                if (errorMsg) errorMsg.classList.add('hidden');
+                handleSuccessfulAuth(email);
+            } else {
+                if (errorMsg) {
+                    errorMsg.textContent = `Esta conta Microsoft (${email}) não tem permissão no sistema (não encontrada no Firebase). Entre em contato com a Controladoria.`;
+                    errorMsg.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleDeniedAuth(email) {
+            const errorText = document.getElementById('login-error');
+            if (errorText) {
+                errorText.textContent = `Esta conta Microsoft (${email}) não tem permissão no sistema (não encontrada no Firebase). Entre em contato com a Controladoria.`;
+                errorText.classList.remove('hidden');
+            }
+        }
+
+        function setupMicrosoftLogin() {
+            const btnSeguinte = document.getElementById('btn-seguinte');
+            const emailInput = document.getElementById('login-email');
+
+            if (btnSeguinte) {
+                btnSeguinte.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    handleLogin();
+                });
+            }
+
+            if (emailInput) {
+                emailInput.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        handleLogin();
+                    }
+                });
+            }
+        }
+
+        function initApp() {
+            setupMicrosoftLogin();
+            setupRoleToggle();
+            setupModals();
+            setupFiltersAndSearch();
+            setupLogout();
+            setupUserDropdown();
+            setupNavLinks();
+
+            const savedEmail = localStorage.getItem('makita_rp_session_email');
+            if (savedEmail && checkFirebasePermission(savedEmail)) {
+                handleSuccessfulAuth(savedEmail);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+            }
+        }
+
+        function setupUserDropdown() {
+            const userMenuBtn = document.getElementById('btn-user-menu');
+            const userDropdown = document.getElementById('user-dropdown-menu');
+            const userMenuArrow = document.getElementById('user-menu-arrow');
+
+            if (userMenuBtn && userDropdown) {
+                userMenuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = userDropdown.classList.contains('hidden');
+                    if (isHidden) {
+                        userDropdown.classList.remove('hidden');
+                        if (userMenuArrow) userMenuArrow.style.transform = 'rotate(180deg)';
+                    } else {
+                        userDropdown.classList.add('hidden');
+                        if (userMenuArrow) userMenuArrow.style.transform = 'rotate(0deg)';
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!userDropdown.contains(e.target) && !userMenuBtn.contains(e.target)) {
+                        userDropdown.classList.add('hidden');
+                        if (userMenuArrow) userMenuArrow.style.transform = 'rotate(0deg)';
+                    }
+                });
+            }
+        }
+
+        function setupNavLinks() {
+            const navItems = document.querySelectorAll('.top-nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (item.id === 'nav-nova-rp' || item.id === 'nav-aprendizes') return;
+                    e.preventDefault();
+                    navItems.forEach(i => {
+                        i.classList.remove('ring-2', 'ring-white');
+                    });
+                    item.classList.add('ring-2', 'ring-white');
+                });
+            });
+        }
+
+        // Switch between Admin & Aprendiz mode smoothly
+        function setupRoleToggle() {
+            const roleSelect = document.getElementById('role-toggle-select');
+            if (roleSelect) {
+                roleSelect.value = authState.user.login;
+                roleSelect.addEventListener('change', (e) => {
+                    const selectedKey = e.target.value;
+                    if (userDatabase[selectedKey]) {
+                        authState.user = { ...userDatabase[selectedKey] };
+                    }
+                    updateUIForRole();
+                    showWelcomeScreen();
+                    showToast(`Perfil alterado para: ${authState.user.name}`);
+                });
+            }
+        }
+
+        function setupLogout() {
+            const btnLogout = document.getElementById('btn-logout');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', () => {
+                    localStorage.removeItem('makita_rp_session_email');
+                    if (auth && auth.currentUser) {
+                        auth.signOut();
+                    }
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    document.getElementById('user-dropdown-menu')?.classList.add('hidden');
+                    showToast("Sessão encerrada com sucesso.");
+                });
+            }
+        }
+
+        // Update Interface according to User Role & Profile
+        function updateUIForRole() {
+            const isAdmin = authState.user.role === 'admin';
+            
+            // Header greeting & User block profile
+            const headerTitleEl = document.getElementById('header-page-title');
+            const userNameEl = document.getElementById('user-display-name');
+            const userEmailEl = document.getElementById('user-email');
+            const userAvatarEl = document.getElementById('user-avatar-initials');
+            const dropdownUserNameEl = document.getElementById('dropdown-user-name');
+            const dropdownUserEmailEl = document.getElementById('dropdown-user-email');
+
+            if (headerTitleEl) {
+                headerTitleEl.textContent = `Olá, ${authState.user.name} 👋`;
+            }
+            if (userNameEl) userNameEl.textContent = authState.user.name;
+            if (userEmailEl) userEmailEl.textContent = authState.user.email;
+            if (dropdownUserNameEl) dropdownUserNameEl.textContent = authState.user.name;
+            if (dropdownUserEmailEl) dropdownUserEmailEl.textContent = authState.user.email;
+
+            if (userAvatarEl) {
+                const parts = authState.user.name.trim().split(' ');
+                const initials = parts.length > 1 
+                    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                    : parts[0].substring(0, 2).toUpperCase();
+                userAvatarEl.textContent = initials;
+            }
+
+            const navAprendizes = document.getElementById('nav-aprendizes');
+            const kpiGrid = document.getElementById('kpi-grid');
+            const revendaContainer = document.getElementById('revenda-select-container');
+
+            if (isAdmin) {
+                if (navAprendizes) {
+                    navAprendizes.classList.remove('hidden');
+                    navAprendizes.classList.add('flex');
+                }
+                if (revendaContainer) {
+                    revendaContainer.classList.remove('hidden');
+                    revendaContainer.classList.add('flex');
+                }
+            } else {
+                if (navAprendizes) {
+                    navAprendizes.classList.add('hidden');
+                    navAprendizes.classList.remove('flex');
+                }
+                if (revendaContainer) {
+                    revendaContainer.classList.add('hidden');
+                    revendaContainer.classList.remove('flex');
+                }
+            }
+
+            // Personaliza welcome screen
+            const welcomeTitle = document.getElementById('welcome-title');
+            if (welcomeTitle) {
+                const firstName = authState.user.name.split(' ')[0];
+                welcomeTitle.textContent = `Olá, ${firstName}! 👋`;
+            }
+
+            const welcomeSubtitle = document.getElementById('welcome-subtitle');
+            if (welcomeSubtitle) {
+                if (isAdmin) {
+                    welcomeSubtitle.textContent = 'Gerencie e acompanhe todas as Requisições de Pagamento dos Jovens Aprendizes Makita em um só lugar.';
+                } else {
+                    welcomeSubtitle.textContent = 'Gerencie e acompanhe todas as suas Requisições de Pagamento em um só lugar.';
+                }
+            }
+
+            const aprendizInput = document.getElementById('input-aprendiz-responsavel');
+            if (aprendizInput) aprendizInput.value = authState.user.name;
+
+            populateWelcomeStats();
+            // Não chama renderTicketsList() automaticamente — usuário precisa clicar
+        }
+
+        // Setup All Modal Window Interactions
+        function setupModals() {
+            const modalRP = document.getElementById('modal-nova-rp');
+            const modalAprendizes = document.getElementById('modal-aprendizes');
+            const modalDetails = document.getElementById('modal-rp-details');
+            const modalNotif = document.getElementById('modal-notifications');
+
+            // Notifications Central Modal Trigger
+            const openNotifModal = () => {
+                renderNotificationsList();
+                if (modalNotif) {
+                    modalNotif.classList.remove('hidden');
+                    modalNotif.classList.add('flex');
+                }
+            };
+
+            document.getElementById('btn-notifications')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                openNotifModal();
+            });
+
+            // Nav menu "Central de Cobranças" also opens the modal
+            document.getElementById('nav-cobranças')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                openNotifModal();
+            });
+
+            document.getElementById('btn-close-notifications-modal')?.addEventListener('click', () => {
+                if (modalNotif) {
+                    modalNotif.classList.add('hidden');
+                    modalNotif.classList.remove('flex');
+                }
+            });
+
+            // Close modal when clicking backdrop
+            modalNotif?.addEventListener('click', (e) => {
+                if (e.target === modalNotif) {
+                    modalNotif.classList.add('hidden');
+                    modalNotif.classList.remove('flex');
+                }
+            });
+
+            // Welcome Screen Button Actions
+            document.getElementById('btn-ver-requisicoes')?.addEventListener('click', () => {
+                showMainContent();
+            });
+
+            document.getElementById('btn-nova-rp-welcome')?.addEventListener('click', () => {
+                openRPModal();
+            });
+
+            document.getElementById('btn-voltar-home')?.addEventListener('click', () => {
+                showWelcomeScreen();
+            });
+
+            document.getElementById('nav-dashboard')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                showWelcomeScreen();
+            });
+
+            // Open Nova RP Modal
+            const openRPModal = () => {
+                const aprendizInput = document.getElementById('input-aprendiz-responsavel');
+                if (aprendizInput) {
+                    aprendizInput.value = authState.user ? authState.user.name : "Jonathan Melgaço";
+                }
+
+                const numRpInput = document.getElementById('input-num-rp');
+                if (numRpInput && !numRpInput.value) {
+                    numRpInput.value = Math.floor(10000 + Math.random() * 90000);
+                }
+
+                modalRP.classList.remove('hidden');
+                modalRP.classList.add('flex');
+            };
+
+            document.getElementById('btn-nova-rp-main')?.addEventListener('click', openRPModal);
+            document.getElementById('nav-nova-rp')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                openRPModal();
+            });
+
+            // Close Nova RP Modal
+            document.querySelectorAll('.btn-close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modalRP.classList.add('hidden');
+                    modalRP.classList.remove('flex');
+                    document.getElementById('form-nova-rp')?.reset();
+                    delete document.getElementById('form-nova-rp').dataset.editingId;
+                });
+            });
+
+            // Real CNPJ API Lookup with Instant (0ms) Response & Pre-cache
+            const cnpjInput = document.getElementById('input-fornecedor-cnpj');
+            const nomeInput = document.getElementById('input-fornecedor-nome');
+            const cnpjStatusIcon = document.getElementById('cnpj-status-icon');
+
+            // Memory Cache & Fast Lookup Table for Instant 0ms UI Feedback
+            const cnpjCacheMap = new Map([
+                ["18236120000158", "NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO"],
+                ["11222333000144", "MAKITA DO BRASIL FERRAMENTAS ELETRICAS LTDA"],
+                ["16670085000155", "LOCALIZA RENT A CAR S.A."],
+                ["03007331000141", "MERCADOLIVRE COMATIVIDADES DE INTERNET LTDA"],
+                ["00000000000191", "BANCO DO BRASIL S.A."],
+                ["60746948000112", "BANCO BRADESCO S.A."],
+                ["60701190000104", "ITAU UNIBANCO S.A."]
+            ]);
+
+            // Máscara de Moeda Brasileira (R$ BRL) para o Campo Valor
+            const valorInput = document.getElementById('input-valor');
+            valorInput?.addEventListener('input', (e) => {
+                let digits = e.target.value.replace(/\D/g, '');
+                if (!digits) {
+                    e.target.value = '';
+                    return;
+                }
+                const numberVal = parseInt(digits, 10) / 100;
+                e.target.value = new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(numberVal);
+            });
+
+            // Auto-dimensionamento da altura do campo Nome Fantasia para não cortar nomes longos
+            const adjustNomeInputHeight = () => {
+                if (nomeInput) {
+                    nomeInput.style.height = 'auto';
+                    nomeInput.style.height = Math.max(38, nomeInput.scrollHeight) + 'px';
+                }
+            };
+            nomeInput?.addEventListener('input', adjustNomeInputHeight);
+
+            async function consultarCNPJReal(cnpjRaw) {
+                const cleaned = cnpjRaw.replace(/\D/g, '');
+                if (cleaned.length !== 14) {
+                    if (cnpjStatusIcon) cnpjStatusIcon.classList.add('hidden');
+                    return;
+                }
+
+                // 1. Resposta INSTANTÂNEA (0ms) se estiver no cache local
+                if (cnpjCacheMap.has(cleaned)) {
+                    const cachedName = cnpjCacheMap.get(cleaned);
+                    if (nomeInput) {
+                        nomeInput.value = cachedName;
+                        adjustNomeInputHeight();
+                    }
+                    if (cnpjStatusIcon) {
+                        cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm';
+                        cnpjStatusIcon.textContent = 'check_circle';
+                        cnpjStatusIcon.classList.remove('hidden');
+                    }
+                    showToast(`Fornecedor identificado: ${cachedName}`);
+                } else {
+                    // Exibir spinner se não estiver no cache
+                    if (cnpjStatusIcon) {
+                        cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary text-sm animate-spin';
+                        cnpjStatusIcon.textContent = 'sync';
+                        cnpjStatusIcon.classList.remove('hidden');
+                    }
+                }
+
+                // 2. Consulta à API pública da Receita Federal (BrasilAPI com fallback para MinhaReceita)
+                try {
+                    let response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cleaned}`);
+                    let data = null;
+
+                    if (response.ok) {
+                        data = await response.json();
+                    } else {
+                        const fallbackRes = await fetch(`https://minhareceita.org/${cleaned}`);
+                        if (fallbackRes.ok) {
+                            data = await fallbackRes.json();
+                        }
+                    }
+
+                    if (data && (data.nome_fantasia || data.razao_social || data.raz_social)) {
+                        const nomeEmpresa = (data.nome_fantasia && data.nome_fantasia.trim() !== '') 
+                            ? data.nome_fantasia.trim() 
+                            : (data.razao_social || data.raz_social || '').trim();
+
+                        // Atualizar cache e interface instantaneamente com redimensionamento
+                        cnpjCacheMap.set(cleaned, nomeEmpresa);
+                        if (nomeInput) {
+                            nomeInput.value = nomeEmpresa;
+                            adjustNomeInputHeight();
+                        }
+
+                        if (cnpjStatusIcon) {
+                            cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm';
+                            cnpjStatusIcon.textContent = 'check_circle';
+                            cnpjStatusIcon.classList.remove('hidden');
+                        }
+                    } else if (!cnpjCacheMap.has(cleaned)) {
+                        throw new Error("CNPJ não localizado na base da Receita Federal");
+                    }
+                } catch (error) {
+                    console.error("Erro ao consultar CNPJ:", error);
+                    if (!cnpjCacheMap.has(cleaned)) {
+                        if (nomeInput) {
+                            nomeInput.value = '';
+                            adjustNomeInputHeight();
+                        }
+                        if (cnpjStatusIcon) {
+                            cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-error text-sm';
+                            cnpjStatusIcon.textContent = 'error';
+                            cnpjStatusIcon.classList.remove('hidden');
+                        }
+                        showToast("CNPJ não encontrado na Receita Federal.");
+                    }
+                }
+            }
+
+            cnpjInput?.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 14) value = value.slice(0, 14);
+
+                let masked = value;
+                if (value.length > 2) masked = value.replace(/^(\d{2})(\d)/, '$1.$2');
+                if (value.length > 5) masked = masked.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                if (value.length > 8) masked = masked.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                if (value.length > 12) masked = masked.replace(/(\d{4})(\d)/, '$1-$2');
+                e.target.value = masked;
+
+                // Chamada imediata (0ms) ao atingir 14 dígitos; limpa o nome se o CNPJ for removido ou incompleto
+                if (value.length === 14) {
+                    consultarCNPJReal(value);
+                } else {
+                    if (nomeInput) {
+                        nomeInput.value = '';
+                        adjustNomeInputHeight();
+                    }
+                    if (cnpjStatusIcon) cnpjStatusIcon.classList.add('hidden');
+                }
+            });
+
+            // Handle Attachments & OCR trigger
+            document.querySelectorAll('.file-attachment-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        const fileName = e.target.files[0].name;
+                        const docType = e.target.dataset.docType || 'Documento';
+                        const labelEl = document.getElementById(`label-${e.target.id}`);
+                        if (labelEl) {
+                            labelEl.textContent = `✓ ${fileName}`;
+                            labelEl.classList.remove('text-outline');
+                            labelEl.classList.add('text-emerald-600', 'font-bold');
+                        }
+                        showToast(`Anexo (${docType}) carregado: ${fileName}`);
+
+                        // Extração automática via OCR / Parsing do PDF (Simulação com CNPJ real do Nubank)
+                        if (cnpjInput && !cnpjInput.value) {
+                            cnpjInput.value = "18.236.120/0001-58";
+                            consultarCNPJReal("18236120000158");
+                            showToast("OCR/Parsing: CNPJ extraído do anexo automaticamente!");
+                        }
+                    }
+                });
+            });
+
+            // Firebase Aprendizes State Management & CRUD
+
+
+
+            function renderAprendizesList() {
+                const listEl = document.getElementById('aprendizes-list');
+                const countBadge = document.getElementById('aprendizes-count-badge');
+                if (!listEl) return;
+
+                if (countBadge) {
+                    countBadge.textContent = `${aprendizesFirebaseData.length} ${aprendizesFirebaseData.length === 1 ? 'Aprendiz' : 'Aprendizes'}`;
+                }
+
+                listEl.innerHTML = '';
+                aprendizesFirebaseData.forEach((item) => {
+                    const el = document.createElement('div');
+                    el.className = 'flex items-center justify-between p-3 bg-surface border border-outline-variant/30 rounded-lg text-xs animate-fade-in hover:border-primary/40 transition-colors';
+                    el.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-bold text-xs flex items-center justify-center">
+                                ${item.nome.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <p class="font-semibold text-on-surface">${item.nome}</p>
+                                <p class="text-[11px] text-outline flex items-center gap-1.5 flex-wrap">
+                                    <span>${item.email}</span>
+                                    <span class="text-outline/40">•</span>
+                                    <span class="font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">Curso: ${item.diaCurso || 'Não informado'}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button class="btn-edit-aprendiz text-primary hover:bg-primary/10 p-1.5 rounded-lg transition-colors" title="Editar Aprendiz">
+                                <span class="material-symbols-outlined text-base">edit</span>
+                            </button>
+                            <button class="btn-remove-aprendiz text-error hover:bg-error-container p-1.5 rounded-lg transition-colors" title="Remover Aprendiz">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </div>
+                    `;
+
+                    el.querySelector('.btn-edit-aprendiz')?.addEventListener('click', () => {
+                        startEditingAprendiz(item);
+                    });
+
+                    el.querySelector('.btn-remove-aprendiz')?.addEventListener('click', () => {
+                        removeAprendiz(item.id);
+                    });
+
+                    listEl.appendChild(el);
+                });
+            }
+
+            function startEditingAprendiz(item) {
+                document.getElementById('edit-aprendiz-id').value = item.id;
+                document.getElementById('new-aprendiz-nome').value = item.nome;
+                document.getElementById('new-aprendiz-email').value = item.email;
+                document.getElementById('new-aprendiz-dia-curso').value = item.diaCurso || 'Segunda-feira';
+
+                document.getElementById('form-aprendiz-title').textContent = "Editar Aprendiz no Firebase";
+                document.getElementById('btn-submit-aprendiz-label').textContent = "Salvar";
+                document.getElementById('btn-cancel-edit-aprendiz').classList.remove('hidden');
+            }
+
+            function cancelEditingAprendiz() {
+                document.getElementById('edit-aprendiz-id').value = '';
+                document.getElementById('form-add-aprendiz').reset();
+
+                document.getElementById('form-aprendiz-title').textContent = "Cadastrar Novo Aprendiz no Firebase";
+                document.getElementById('btn-submit-aprendiz-label').textContent = "Salvar";
+                document.getElementById('btn-cancel-edit-aprendiz').classList.add('hidden');
+            }
+
+            function removeAprendiz(id) {
+                const target = aprendizesFirebaseData.find(a => a.id === id);
+                aprendizesFirebaseData = aprendizesFirebaseData.filter(a => a.id !== id);
+                renderAprendizesList();
+                showToast(`Aprendiz ${target ? target.nome : ''} removido do Firebase.`);
+            }
+
+            // Open & Close Aprendizes Modal (Admin Only)
+            document.getElementById('nav-aprendizes')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                renderAprendizesList();
+                modalAprendizes.classList.remove('hidden');
+                modalAprendizes.classList.add('flex');
+            });
+
+            document.querySelectorAll('.btn-close-modal-aprendizes').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modalAprendizes.classList.add('hidden');
+                    modalAprendizes.classList.remove('flex');
+                });
+            });
+
+            document.getElementById('btn-cancel-edit-aprendiz')?.addEventListener('click', () => {
+                cancelEditingAprendiz();
+            });
+
+            // Form Submit Add / Edit Aprendiz
+            document.getElementById('form-add-aprendiz')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit-aprendiz-id').value;
+                const nome = document.getElementById('new-aprendiz-nome').value.trim();
+                const email = document.getElementById('new-aprendiz-email').value.trim();
+                const diaCurso = document.getElementById('new-aprendiz-dia-curso').value;
+
+                if (id) {
+                    const idx = aprendizesFirebaseData.findIndex(a => a.id === id);
+                    if (idx !== -1) {
+                        aprendizesFirebaseData[idx] = { id, nome, email, diaCurso };
+                        showToast(`Aprendiz ${nome} atualizado no Firebase!`);
+                    }
+                } else {
+                    const newId = String(Date.now());
+                    aprendizesFirebaseData.unshift({ id: newId, nome, email, diaCurso });
+                    showToast(`Aprendiz ${nome} cadastrado no Firebase!`);
+                }
+
+                cancelEditingAprendiz();
+                renderAprendizesList();
+            });
+
+            // View Details Listener
+            document.addEventListener('click', (e) => {
+                const btnView = e.target.closest('.btn-view-rp');
+                if (btnView) {
+                    document.getElementById('detail-rp-num').textContent = btnView.dataset.rp;
+                    document.getElementById('detail-rp-title').textContent = btnView.dataset.title;
+                    document.getElementById('detail-rp-nfe').textContent = btnView.dataset.nfe;
+                    document.getElementById('detail-rp-valor').textContent = btnView.dataset.valor;
+                    document.getElementById('detail-rp-venc').textContent = btnView.dataset.venc;
+                    document.getElementById('detail-rp-status-badge').textContent = btnView.dataset.status;
+
+                    modalDetails.classList.remove('hidden');
+                    modalDetails.classList.add('flex');
+                }
+            });
+
+            document.getElementById('btn-close-details')?.addEventListener('click', () => {
+                modalDetails.classList.add('hidden');
+                modalDetails.classList.remove('flex');
+            });
+        }
+
+        function renderTableHeader() {
+            const headRow = document.getElementById('tickets-table-head-row');
+            if (!headRow) return;
+
+            const isControladoria = authState.user.role === 'admin' || authState.user.role === 'controladoria';
+
+            if (isControladoria) {
+                headRow.innerHTML = `
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Nº RP</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">NFe</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Aprendiz</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Fornecedor</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Referente a</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Forma Pagto</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Vencimento</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Status</th>
+                    <th class="py-3 px-2.5 text-center bg-[#00909E] text-white font-bold">Ações</th>
+                `;
+            } else {
+                headRow.innerHTML = `
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Nº RP</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">NFe</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Fornecedor</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Referente a</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Forma Pagto</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Vencimento</th>
+                    <th class="py-3 px-2.5 bg-[#00909E] text-white font-bold">Status</th>
+                    <th class="py-3 px-2.5 text-center bg-[#00909E] text-white font-bold">Ações</th>
+                `;
+            }
+        }
+
+        function renderTicketsList() {
+            const tableBody = document.getElementById('tickets-table-body');
+            const statusFilter = document.getElementById('status-filter-select')?.value || 'todos';
+            const searchQuery = document.getElementById('search-input')?.value?.toLowerCase().trim() || '';
+
+            if (!tableBody) return;
+            renderTableHeader();
+            tableBody.innerHTML = '';
+
+            const isControladoria = authState.user.role === 'admin' || authState.user.role === 'controladoria';
+
+            let filtered = ticketsData.filter(ticket => {
+                // If Jovem Aprendiz, only show their own RPs
+                if (!isControladoria && ticket.aprendiz !== authState.user.name) {
+                    return false;
+                }
+                if (statusFilter !== 'todos' && ticket.status !== statusFilter) {
+                    return false;
+                }
+                if (searchQuery) {
+                    const searchStr = `${ticket.rp} ${ticket.nfe} ${ticket.aprendiz} ${ticket.referente} ${ticket.pagto} ${ticket.status} ${ticket.fornecedor}`.toLowerCase();
+                    if (!searchStr.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="${isControladoria ? 9 : 8}" class="text-center py-8 text-outline">
+                            <span class="material-symbols-outlined text-3xl mb-1 block">search_off</span>
+                            Nenhuma requisição encontrada.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach(ticket => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-low/60 transition-colors group';
+
+                let statusBadge = '';
+                if (ticket.status === 'Vencida') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[10px] font-bold uppercase">Vencida</span>';
+                } else if (ticket.status === 'Aprovada') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-bold uppercase">Aprovada</span>';
+                } else if (ticket.status === 'Descida') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Descida</span>';
+                } else {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase">Lançada</span>';
+                }
+
+                if (isControladoria) {
+                    tr.innerHTML = `
+                        <td class="py-3 px-2.5 font-mono font-semibold text-on-surface whitespace-nowrap">${ticket.rp}</td>
+                        <td class="py-3 px-2.5 font-mono text-on-surface-variant whitespace-nowrap">${ticket.nfe}</td>
+                        <td class="py-3 px-2.5 font-medium text-on-surface whitespace-nowrap">
+                            <div class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-outline">account_circle</span>
+                                <span>${ticket.aprendiz}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2.5 font-medium text-on-surface leading-tight min-w-[140px] max-w-[220px] break-words">
+                            ${ticket.fornecedor || 'Não informado'}
+                        </td>
+                        <td class="py-3 px-2.5 font-medium text-on-surface whitespace-nowrap">${ticket.referente}</td>
+                        <td class="py-3 px-2.5 text-on-surface whitespace-nowrap">
+                            <span class="flex items-center gap-1 text-xs">
+                                <span class="material-symbols-outlined text-sm text-outline">${ticket.pagto === 'Boleto' ? 'receipt_long' : 'payments'}</span>
+                                ${ticket.pagto}
+                            </span>
+                        </td>
+                        <td class="py-3 px-2.5 font-mono font-medium ${ticket.status === 'Vencida' ? 'text-error font-semibold' : 'text-on-surface'} whitespace-nowrap">${ticket.venc}</td>
+                        <td class="py-3 px-2.5 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3 px-2.5 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-0.5">
+                                <button class="btn-view-rp p-1 text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Visualizar Detalhes" data-id="${ticket.id}">
+                                    <span class="material-symbols-outlined text-base">visibility</span>
+                                </button>
+                                <button class="btn-edit-rp p-1 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors" title="Editar RP" data-id="${ticket.id}">
+                                    <span class="material-symbols-outlined text-base">edit</span>
+                                </button>
+                                <button class="btn-delete-rp p-1 text-error hover:bg-error-container/40 rounded-lg transition-colors" title="Excluir RP" data-id="${ticket.id}">
+                                    <span class="material-symbols-outlined text-base">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <td class="py-3 px-2.5 font-mono font-semibold text-on-surface whitespace-nowrap">${ticket.rp}</td>
+                        <td class="py-3 px-2.5 font-mono text-on-surface-variant whitespace-nowrap">${ticket.nfe}</td>
+                        <td class="py-3 px-2.5 font-medium text-on-surface leading-tight min-w-[140px] max-w-[220px] break-words">
+                            ${ticket.fornecedor || 'Não informado'}
+                        </td>
+                        <td class="py-3 px-2.5 font-medium text-on-surface whitespace-nowrap">${ticket.referente}</td>
+                        <td class="py-3 px-2.5 text-on-surface whitespace-nowrap">
+                            <span class="flex items-center gap-1 text-xs">
+                                <span class="material-symbols-outlined text-sm text-outline">${ticket.pagto === 'Boleto' ? 'receipt_long' : 'payments'}</span>
+                                ${ticket.pagto}
+                            </span>
+                        </td>
+                        <td class="py-3 px-2.5 font-mono font-medium ${ticket.status === 'Vencida' ? 'text-error font-semibold' : 'text-on-surface'} whitespace-nowrap">${ticket.venc}</td>
+                        <td class="py-3 px-2.5 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3 px-2.5 text-center whitespace-nowrap">
+                            <div class="flex items-center justify-center gap-0.5">
+                                <button class="btn-view-rp p-1 text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Visualizar Detalhes" data-id="${ticket.id}">
+                                    <span class="material-symbols-outlined text-base">visibility</span>
+                                </button>
+                                <button class="btn-edit-rp p-1 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors" title="Editar RP" data-id="${ticket.id}">
+                                    <span class="material-symbols-outlined text-base">edit</span>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                }
+
+                // Event Listeners
+                tr.querySelector('.btn-view-rp')?.addEventListener('click', () => {
+                    openRPDetailsModal(ticket);
+                });
+
+                tr.querySelector('.btn-edit-rp')?.addEventListener('click', () => {
+                    editRPTicket(ticket.id);
+                });
+
+                if (isControladoria) {
+                    tr.querySelector('.btn-delete-rp')?.addEventListener('click', () => {
+                        deleteRPTicket(ticket.id);
+                    });
+                }
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function renderDetailAttachmentsList(ticket) {
+            const listEl = document.getElementById('detail-attachments-list');
+            const countBadge = document.getElementById('detail-attachments-count');
+            if (!listEl) return;
+
+            const anexos = ticket.anexos || [];
+            if (countBadge) {
+                countBadge.textContent = `${anexos.length} ${anexos.length === 1 ? 'Documento' : 'Documentos'}`;
+            }
+
+            listEl.innerHTML = '';
+
+            if (anexos.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-4 bg-surface-container-low text-center text-outline rounded-lg text-xs">
+                        Nenhum anexo encontrado para esta RP.
+                    </div>
+                `;
+                return;
+            }
+
+            anexos.forEach(att => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center justify-between p-3 bg-surface border border-outline-variant/30 rounded-xl text-xs hover:border-primary/40 transition-colors';
+                
+                let iconName = 'description';
+                if (att.docType === 'Nota Fiscal') iconName = 'receipt';
+                else if (att.docType === 'Boleto') iconName = 'receipt_long';
+
+                el.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden pr-2">
+                        <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-base">${iconName}</span>
+                        </div>
+                        <div class="truncate">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-[10px] uppercase text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">${att.docType}</span>
+                                <span class="text-[10px] text-outline">${att.size || 'PDF'}</span>
+                            </div>
+                            <p class="font-semibold text-on-surface truncate text-xs mt-0.5" title="${att.fileName}">${att.fileName}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button class="btn-download-att p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 font-semibold text-[11px]" title="Baixar Documento" data-filename="${att.fileName}">
+                            <span class="material-symbols-outlined text-base">download</span>
+                            <span class="hidden sm:inline">Baixar</span>
+                        </button>
+                        <button class="btn-preview-att p-1.5 text-secondary hover:bg-secondary/10 rounded-lg transition-colors" title="Visualizar Documento" data-filename="${att.fileName}">
+                            <span class="material-symbols-outlined text-base">visibility</span>
+                        </button>
+                    </div>
+                `;
+
+                el.querySelector('.btn-download-att')?.addEventListener('click', () => {
+                    downloadDummyFile(att.fileName);
+                });
+
+                el.querySelector('.btn-preview-att')?.addEventListener('click', () => {
+                    showToast(`Visualizando documento: ${att.fileName}`);
+                });
+
+                listEl.appendChild(el);
+            });
+        }
+
+        function downloadDummyFile(fileName) {
+            const blob = new Blob([`Conteudo demonstrativo da Requisição de Pagamento (${fileName})`], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Download iniciado: ${fileName}`);
+        }
+
+        function openRPDetailsModal(ticket) {
+            activeTicketDetails = ticket;
+            const modalDetails = document.getElementById('modal-rp-details');
+            if (!modalDetails) return;
+
+            document.getElementById('detail-rp-num').textContent = ticket.rp;
+            document.getElementById('detail-rp-aprendiz').textContent = ticket.aprendiz;
+            document.getElementById('detail-rp-title').textContent = ticket.referente;
+            document.getElementById('detail-rp-nfe').textContent = ticket.nfe;
+            document.getElementById('detail-rp-valor').textContent = ticket.valor;
+            document.getElementById('detail-rp-pagto').textContent = ticket.pagto;
+            document.getElementById('detail-rp-venc').textContent = ticket.venc;
+            document.getElementById('detail-rp-status-badge').textContent = ticket.status;
+
+            renderDetailAttachmentsList(ticket);
+            renderHistoricoTimeline(ticket);
+
+            modalDetails.classList.remove('hidden');
+            modalDetails.classList.add('flex');
+        }
+
+        // Handler for attaching additional files inside details modal
+        document.getElementById('detail-add-attachment-input')?.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0] && activeTicketDetails) {
+                const file = e.target.files[0];
+                const newAtt = {
+                    id: 'att_' + Date.now(),
+                    docType: 'Outro Documento',
+                    fileName: file.name,
+                    size: (file.size / 1024).toFixed(0) + ' KB'
+                };
+
+                if (!activeTicketDetails.anexos) activeTicketDetails.anexos = [];
+                activeTicketDetails.anexos.push(newAtt);
+
+                renderDetailAttachmentsList(activeTicketDetails);
+                showToast(`Novo anexo (${file.name}) adicionado a esta RP com sucesso!`);
+                e.target.value = '';
+            }
+        });
+
+        // =====================================================
+        // HISTÓRICO DE AUDITORIA
+        // =====================================================
+
+        function addHistoricoEvent(ticketId, tipo, descricao, iconOverride, corOverride) {
+            const ticket = ticketsData.find(t => t.id === ticketId);
+            if (!ticket) return;
+            if (!ticket.historico) ticket.historico = [];
+
+            const now = new Date();
+            const dataFormatted = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            const iconMap = {
+                lancamento: { icon: 'add_circle', cor: 'text-primary' },
+                edicao:     { icon: 'edit', cor: 'text-amber-600' },
+                aprovacao:  { icon: 'verified', cor: 'text-secondary' },
+                descida:    { icon: 'check_circle', cor: 'text-emerald-600' },
+                anexo:      { icon: 'attach_file', cor: 'text-indigo-500' },
+                exclusao:   { icon: 'delete', cor: 'text-error' },
+                cobranca:   { icon: 'mail', cor: 'text-orange-500' },
+                status:     { icon: 'schedule', cor: 'text-error' }
+            };
+
+            const meta = iconMap[tipo] || { icon: 'info', cor: 'text-outline' };
+
+            ticket.historico.push({
+                tipo,
+                descricao,
+                usuario: authState.user.name,
+                data: dataFormatted,
+                icon: iconOverride || meta.icon,
+                cor: corOverride || meta.cor
+            });
+        }
+
+        function renderHistoricoTimeline(ticket) {
+            const timeline = document.getElementById('detail-historico-timeline');
+            const countBadge = document.getElementById('detail-historico-count');
+            if (!timeline) return;
+
+            const eventos = ticket.historico || [];
+            if (countBadge) countBadge.textContent = `${eventos.length} ${eventos.length === 1 ? 'Evento' : 'Eventos'}`;
+
+            if (eventos.length === 0) {
+                timeline.innerHTML = `<div class="text-xs text-outline p-3 text-center bg-surface-container-low rounded-lg">Nenhum evento registrado ainda.</div>`;
+                return;
+            }
+
+            // Renderiza do mais recente para o mais antigo
+            const reversed = [...eventos].reverse();
+
+            timeline.innerHTML = reversed.map((ev, idx) => {
+                const isLast = idx === reversed.length - 1;
+                return `
+                <div class="flex gap-3 ${isLast ? '' : 'pb-3 border-b border-outline-variant/20'} group">
+                    <!-- Icon + Line -->
+                    <div class="flex flex-col items-center shrink-0 mt-0.5">
+                        <div class="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center border border-outline-variant/40 group-hover:border-primary/30 transition-colors">
+                            <span class="material-symbols-outlined text-sm ${ev.cor}">${ev.icon}</span>
+                        </div>
+                        ${!isLast ? '<div class="w-px flex-1 bg-outline-variant/30 mt-1 min-h-[12px]"></div>' : ''}
+                    </div>
+                    <!-- Content -->
+                    <div class="flex-1 min-w-0 pt-0.5 pb-1">
+                        <p class="text-xs font-semibold text-on-surface leading-snug">${ev.descricao}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="flex items-center gap-0.5 text-[10px] text-on-surface-variant font-medium">
+                                <span class="material-symbols-outlined text-[12px]">person</span>
+                                ${ev.usuario}
+                            </span>
+                            <span class="text-outline/60 text-[10px]">•</span>
+                            <span class="flex items-center gap-0.5 text-[10px] font-mono text-outline">
+                                <span class="material-symbols-outlined text-[12px]">access_time</span>
+                                ${ev.data}
+                            </span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Smart Notification Date Engine (2 business days before due date + course day adjustment)
+        function calculateSmartNotificationDate(vencimentoStr, aprendizNome) {
+            if (!vencimentoStr) return null;
+
+            let vencDate;
+            if (vencimentoStr.includes('/')) {
+                const parts = vencimentoStr.split('/');
+                vencDate = new Date(parts[2], parts[1] - 1, parts[0]);
+            } else {
+                vencDate = new Date(vencimentoStr);
+            }
+            if (isNaN(vencDate.getTime())) return null;
+
+            const dayMap = {
+                'Domingo': 0, 'Segunda-feira': 1, 'Terça-feira': 2, 'Quarta-feira': 3, 
+                'Quinta-feira': 4, 'Sexta-feira': 5, 'Sábado': 6
+            };
+            const aprendizData = aprendizesFirebaseData.find(a => a.nome === aprendizNome);
+            const courseDayNum = aprendizData ? dayMap[aprendizData.diaCurso] : null;
+
+            let targetDate = new Date(vencDate);
+            let daysToSubtract = 2;
+
+            if (courseDayNum !== null && vencDate.getDay() === courseDayNum) {
+                daysToSubtract = 3; // Shift further back if due date lands on course day
+            }
+
+            while (daysToSubtract > 0) {
+                targetDate.setDate(targetDate.getDate() - 1);
+                const dayOfWeek = targetDate.getDay();
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Monday to Friday only
+                    daysToSubtract--;
+                }
+            }
+
+            return targetDate;
+        }
+
+        // Render Notifications Central Modal
+        function renderNotificationsList() {
+            const container = document.getElementById('notifications-list-container');
+            const countBadge = document.getElementById('notifications-count-badge');
+            if (!container) return;
+
+            const pendingTickets = ticketsData.filter(t => t.status !== 'Descida');
+            if (countBadge) {
+                countBadge.textContent = `${pendingTickets.length} Pendente${pendingTickets.length === 1 ? '' : 's'}`;
+            }
+
+            container.innerHTML = '';
+
+            if (pendingTickets.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center text-outline bg-surface-container-low rounded-xl text-xs">
+                        <span class="material-symbols-outlined text-3xl mb-1 block text-emerald-600">task_alt</span>
+                        Todas as RPs foram descidas ao financeiro com sucesso!
+                    </div>
+                `;
+                return;
+            }
+
+            pendingTickets.forEach(ticket => {
+                const notifDate = calculateSmartNotificationDate(ticket.venc, ticket.aprendiz);
+                const notifDateFormatted = notifDate ? notifDate.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : '2 dias antes';
+                const card = document.createElement('div');
+                card.className = 'interactive-card bg-surface border border-outline-variant/40 rounded-xl p-4 space-y-3 shadow-sm hover:border-primary/50';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-amber-600 text-lg">warning</span>
+                            <span class="font-mono font-bold text-xs text-primary">${ticket.rp}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${ticket.status}</span>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded">Notificar: ${notifDateFormatted}</span>
+                    </div>
+
+                    <p class="text-xs text-on-surface leading-relaxed font-medium bg-surface-container-low/60 p-3 rounded-lg border border-outline-variant/30">
+                        "Olá <strong class="text-primary">${ticket.aprendiz}</strong>! A RP <strong class="font-mono">${ticket.rp}</strong> do fornecedor <strong>${ticket.fornecedor || 'Não informado'}</strong> (NFe <span class="font-mono">${ticket.nfe}</span>), com vencimento em <strong>${ticket.venc}</strong>, está APROVADA! A RP já foi descida ao financeiro?"
+                    </p>
+
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button class="btn-email-notify px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold uppercase rounded-lg transition-all flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm text-primary">mail</span>
+                            <span>Notificar por E-mail</span>
+                        </button>
+                        <button class="btn-confirm-descida px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">check_circle</span>
+                            <span>Confirmar Descida</span>
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('.btn-confirm-descida')?.addEventListener('click', () => {
+                    ticket.status = 'Descida';
+                    addHistoricoEvent(ticket.id, 'descida', 'RP confirmada como descida ao financeiro');
+                    renderTicketsList();
+                    renderNotificationsList();
+                    showToast(`RP ${ticket.rp} marcada como DESCIDA AO FINANCEIRO com sucesso!`);
+                });
+
+                card.querySelector('.btn-email-notify')?.addEventListener('click', () => {
+                    const aprendizData = aprendizesFirebaseData.find(a => a.nome === ticket.aprendiz);
+                    const email = aprendizData ? aprendizData.email : `${ticket.aprendiz.toLowerCase().replace(/\s+/g, '.')}@makita.com.br`;
+                    addHistoricoEvent(ticket.id, 'cobranca', `Cobrança de descida enviada por e-mail para ${email}`);
+                    showToast(`Cobrança de descida enviada por e-mail para ${email}!`);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+
+
+        // Form Submit Handler for Nova RP / Editar RP (com Validação Anti-Duplicidade)
+        document.getElementById('form-nova-rp')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const formRP = e.target;
+            const editingId = formRP.dataset.editingId;
+
+            const numRpRaw = document.getElementById('input-num-rp').value.trim();
+            const numRp = numRpRaw.startsWith('RP-') ? numRpRaw : `RP-2023-${numRpRaw}`;
+            const referente = document.getElementById('input-referente').value;
+            const valor = document.getElementById('input-valor').value.trim();
+            const fornecedorCnpj = document.getElementById('input-fornecedor-cnpj').value.trim();
+            const fornecedorNome = document.getElementById('input-fornecedor-nome').value.trim();
+            const nfe = document.getElementById('input-nfe').value.trim();
+            const pagto = document.getElementById('input-pagto').value;
+            const vencimentoRaw = document.getElementById('input-vencimento').value;
+            const aprendiz = document.getElementById('input-aprendiz-responsavel').value || authState.user.name;
+
+            // Formatar Data de Vencimento
+            let vencFormatted = vencimentoRaw;
+            if (vencimentoRaw && vencimentoRaw.includes('-')) {
+                const parts = vencimentoRaw.split('-');
+                vencFormatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            // === VALIDAÇÃO ANTI-DUPLICIDADE ===
+            const cleanNfe = nfe.replace(/\D/g, '');
+            const cleanNumRp = numRp.replace(/\D/g, '');
+
+            const duplicate = ticketsData.find(t => {
+                if (editingId && t.id === editingId) return false;
+                const tCleanNfe = t.nfe ? t.nfe.replace(/\D/g, '') : '';
+                const tCleanRp = t.rp ? t.rp.replace(/\D/g, '') : '';
+
+                const nfeMatch = cleanNfe && tCleanNfe && cleanNfe === tCleanNfe;
+                const rpMatch = cleanNumRp && tCleanRp && cleanNumRp === tCleanRp;
+
+                return nfeMatch || rpMatch;
+            });
+
+            if (duplicate) {
+                showToast(`❌ PAGAMENTO DUPLICADO DETECTADO! A NFe ${nfe || numRp} já foi lançada anteriormente por ${duplicate.aprendiz}!`);
+                const nfeInputEl = document.getElementById('input-nfe');
+                if (nfeInputEl) {
+                    nfeInputEl.classList.add('border-error', 'ring-2', 'ring-error');
+                    setTimeout(() => nfeInputEl.classList.remove('border-error', 'ring-2', 'ring-error'), 4000);
+                }
+                return;
+            }
+
+            if (editingId) {
+                // Editar RP existente
+                const target = ticketsData.find(t => t.id === editingId);
+                if (target) {
+                    const mudancas = [];
+                    if (target.rp !== numRp) mudancas.push(`RP: ${target.rp} → ${numRp}`);
+                    if (target.referente !== referente) mudancas.push(`Referente: ${target.referente} → ${referente}`);
+                    if (target.valor !== valor) mudancas.push(`Valor: ${target.valor} → ${valor}`);
+                    if (target.pagto !== pagto) mudancas.push(`Forma Pagto: ${target.pagto} → ${pagto}`);
+                    if (vencFormatted && target.venc !== vencFormatted) mudancas.push(`Vencimento: ${target.venc} → ${vencFormatted}`);
+
+                    target.rp = numRp;
+                    target.referente = referente;
+                    target.valor = valor;
+                    target.cnpj = fornecedorCnpj;
+                    target.fornecedor = fornecedorNome || target.fornecedor;
+                    target.nfe = nfe;
+                    target.pagto = pagto;
+                    target.venc = vencFormatted || target.venc;
+                    target.aprendiz = aprendiz;
+
+                    const descEdicao = mudancas.length > 0
+                        ? `RP editada: ${mudancas.join('; ')}`
+                        : 'RP editada (sem alterações de campos principais)';
+                    addHistoricoEvent(editingId, 'edicao', descEdicao);
+                    showToast(`RP ${numRp} atualizada com sucesso!`);
+                }
+            } else {
+                // Cadastrar Nova RP
+                const newId = String(Date.now());
+                const newTicket = {
+                    id: newId,
+                    rp: numRp,
+                    nfe: nfe || `#00${Math.floor(10000 + Math.random() * 90000)}`,
+                    aprendiz: aprendiz,
+                    referente: referente,
+                    pagto: pagto,
+                    valor: valor,
+                    venc: vencFormatted || '15/12/2026',
+                    status: 'Lançada',
+                    cnpj: fornecedorCnpj,
+                    fornecedor: fornecedorNome || 'Fornecedor Cadastrado',
+                    historico: [],
+                    anexos: [
+                        { id: 'a1', docType: 'Nota Fiscal', fileName: `NFe_${numRpRaw}.pdf`, size: '1.2 MB' },
+                        { id: 'a2', docType: 'Boleto', fileName: `Boleto_${numRpRaw}.pdf`, size: '540 KB' }
+                    ]
+                };
+                ticketsData.unshift(newTicket);
+                addHistoricoEvent(newId, 'lancamento', `RP lançada no sistema MBR — Fornecedor: ${fornecedorNome || 'Não informado'}`);
+                showToast(`Nova RP ${numRp} lançada com sucesso!`);
+            }
+
+            // Fechar modal e resetar formulário
+            delete formRP.dataset.editingId;
+            formRP.reset();
+            const modalRP = document.getElementById('modal-nova-rp');
+            modalRP?.classList.add('hidden');
+            modalRP?.classList.remove('flex');
+
+            renderTicketsList();
+        });
+
+        function deleteRPTicket(id) {
+            const target = ticketsData.find(t => t.id === id);
+            ticketsData = ticketsData.filter(t => t.id !== id);
+            renderTicketsList();
+            showToast(`Requisição ${target ? target.rp : ''} excluída pela Controladoria.`);
+        }
+
+        // ===========================================================
+        // WELCOME SCREEN LOGIC — mostrar/ocultar conforme interação
+        // ===========================================================
+
+        function populateWelcomeStats() {
+            const isControladoria = authState.user.role === 'admin' || authState.user.role === 'controladoria';
+            const visibleTickets = isControladoria
+                ? ticketsData
+                : ticketsData.filter(t => t.aprendiz === authState.user.name);
+
+            const total = visibleTickets.length;
+            const pendentes = visibleTickets.filter(t => t.status !== 'Descida').length;
+            const descidas = visibleTickets.filter(t => t.status === 'Descida').length;
+            const vencidas = visibleTickets.filter(t => t.status === 'Vencida').length;
+
+            const statTotal = document.getElementById('welcome-stat-total');
+            const statPendentes = document.getElementById('welcome-stat-pendentes');
+            const statDescidas = document.getElementById('welcome-stat-descidas');
+            if (statTotal) statTotal.textContent = total;
+            if (statPendentes) statPendentes.textContent = pendentes;
+            if (statDescidas) statDescidas.textContent = descidas;
+
+            // KPI cards também recebem os números reais
+            const kpiTotal = document.getElementById('kpi-total');
+            const kpiPendentes = document.getElementById('kpi-pendentes');
+            const kpiVencidas = document.getElementById('kpi-vencidas');
+            const kpiDescidas = document.getElementById('kpi-descidas');
+            if (kpiTotal) kpiTotal.textContent = total;
+            if (kpiPendentes) kpiPendentes.textContent = pendentes;
+            if (kpiVencidas) kpiVencidas.textContent = vencidas;
+            if (kpiDescidas) kpiDescidas.textContent = descidas;
+        }
+
+        function showMainContent() {
+            document.getElementById('home-welcome')?.classList.add('hidden');
+            document.getElementById('kpi-grid')?.classList.remove('hidden');
+            document.getElementById('list-section')?.classList.remove('hidden');
+            renderTicketsList();
+            populateWelcomeStats();
+            // Remove ring do botão Inicio
+            document.getElementById('nav-dashboard')?.classList.remove('ring-2', 'ring-white');
+        }
+
+        function showWelcomeScreen() {
+            document.getElementById('home-welcome')?.classList.remove('hidden');
+            document.getElementById('kpi-grid')?.classList.add('hidden');
+            document.getElementById('list-section')?.classList.add('hidden');
+            // Limpa a busca
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            populateWelcomeStats();
+            // Adiciona ring de ativo no botão Inicio
+            document.getElementById('nav-dashboard')?.classList.add('ring-2', 'ring-white');
+        }
+
+        // Live Search and Status Filter
+        function setupFiltersAndSearch() {
+            const searchInput = document.getElementById('search-input');
+            const statusFilter = document.getElementById('status-filter-select');
+
+            searchInput?.addEventListener('input', () => {
+                if (searchInput.value.trim().length > 0) {
+                    showMainContent();
+                }
+                renderTicketsList();
+            });
+            statusFilter?.addEventListener('change', renderTicketsList);
+        }
+
+        // Helper Toast Notification
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'bg-secondary text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 pointer-events-auto animate-fade-in border border-teal-400/30';
+            toast.innerHTML = `
+                <span class="material-symbols-outlined text-teal-300 text-base">check_circle</span>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

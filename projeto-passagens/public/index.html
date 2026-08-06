@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Makita - Gestão de Passagens</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.default.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* PALETA DE CORES E BASE */
+        body { font-family: 'Inter', sans-serif; background-color: #f5f5f5; margin: 0; padding: 0; color: #001011; display: flex; flex-direction: column; min-height: 100vh; }
+        .top-navbar { background-color: #00909E; color: #ffffff; display: flex; align-items: center; justify-content: flex-end; padding: 12px 24px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15); }
+        .navbar-brand { display: flex; align-items: center; font-weight: 700; font-size: 18px; letter-spacing: 0.5px; }
+        .navbar-brand svg { width: 24px; height: 24px; margin-right: 12px; fill: #ffffff; }
+        .nav-btn { background: transparent; border: 1px solid #ffffff; color: #ffffff; padding: 6px 14px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .nav-btn:hover { background-color: #00454A; border-color: #00454A; }
+
+        /* TELA DE LOGIN ESTILO MICROSOFT */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 200;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 16px; background-color: #f2f4f6;
+            background-image: url('https://aadcdn.msauth.net/shared/1.0/content/images/backgrounds/2_bc3d32a696895f78c19df6c717586a5d.svg');
+            background-size: cover; background-position: center;
+        }
+        .ms-card { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); max-width: 440px; width: 100%; padding: 44px; box-sizing: border-box; }
+        .ms-logo-row { display: flex; align-items: center; margin-bottom: 24px; }
+        .ms-logo-row svg { width: 24px; height: 24px; margin-right: 8px; }
+        .ms-logo-row span { color: #737373; font-weight: 600; font-size: 15px; }
+        .ms-title { font-size: 24px; font-weight: 600; color: #1b1b1b; margin: 0 0 8px; letter-spacing: -0.2px; }
+        .ms-error { color: #e81123; font-size: 13px; margin: 0 0 8px; }
+        #login-email { width: 100%; border: none; border-bottom: 1px solid #000; font-size: 15px; padding: 8px 0 6px 0; background: transparent; outline: none; font-family: inherit; box-sizing: border-box; }
+        #login-email:focus { border-bottom: 2px solid #0067b8; }
+        .ms-links { padding-top: 16px; }
+        .ms-links a { display: block; font-size: 13px; color: #0067b8; text-decoration: none; margin-bottom: 10px; cursor: pointer; }
+        .ms-links a:hover { color: #333; text-decoration: underline; }
+        .ms-actions { display: flex; justify-content: flex-end; gap: 4px; padding-top: 28px; }
+        .ms-btn-disabled { background: #cccccc; color: #666666; border: none; padding: 6px 32px; font-size: 15px; cursor: not-allowed; }
+        .ms-btn-next { background: #0067b8; color: #fff; border: none; padding: 6px 32px; font-size: 15px; cursor: pointer; min-width: 108px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .ms-btn-next:hover { background: #005da6; }
+        .ms-options-box { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); max-width: 440px; width: 100%; padding: 12px 44px; margin-top: 24px; display: flex; align-items: center; box-sizing: border-box; }
+        .ms-options-box i { font-size: 20px; color: #555; margin-right: 16px; transform: scaleX(-1); }
+        .ms-options-box span { font-size: 15px; color: #1b1b1b; }
+        
+        /* LAYOUT PRINCIPAL E DASHBOARD */
+        .main-content { padding: 40px 24px; max-width: 1400px; margin: 0 auto; width: 100%; box-sizing: border-box; flex: 1; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .dashboard-header h2 { margin: 0; color: #00454A; font-size: 24px; }
+        
+        .btn-primary { background-color: #00909E; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 3px 6px rgba(0,0,0,0.15); }
+        .btn-primary:hover { background-color: #00454A; box-shadow: 0 5px 10px rgba(0,0,0,0.25); transform: translateY(-1px); }
+        .btn-pdf { background-color: #e11d48; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(225, 29, 72, 0.3); }
+        .btn-pdf:hover { background-color: #be123c; box-shadow: 0 4px 8px rgba(225, 29, 72, 0.4); transform: translateY(-1px); }
+        .btn-delete { background: none; border: none; color: #ef4444; font-size: 18px; cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: 0.2s; font-weight: bold; }
+        .btn-delete:hover { background: #fee2e2; }
+        .btn-anexo { background-color: #f59e0b; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s; display: flex; align-items: center; justify-content: center;}
+        .btn-anexo:hover { background-color: #d97706; }
+        
+        .table-container { background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background-color: #00909E; color: #ffffff; padding: 10px; font-weight: 600; font-size: 13px; border-bottom: 2px solid #e0dede; white-space: nowrap; }
+        td { padding: 10px; font-size: 13px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+        tbody tr:hover { background-color: #fafafa; }
+        
+        .badge { padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; text-align: center; }
+        .badge-pendente { background-color: #fef3c7; color: #b45309; }
+        .badge-aprovado { background-color: #dbeafe; color: #1d4ed8; }
+        .badge-emitido { background-color: #dcfce7; color: #047857; }
+        .badge-cancelado { background-color: #fee2e2; color: #b91c1c; }
+        
+        .action-btns { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-start; }
+        .btn-action { background: #fff; border: 1px solid #ddd; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; transition: 0.2s; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
+        .btn-action:hover { background: #f9f9f9; box-shadow: 0 4px 8px rgba(0,0,0,0.12); transform: translateY(-1px); }
+
+        /* MODAIS */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #fff; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); padding: 30px; position: relative; transform: translateY(-20px); transition: 0.3s; }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; color: #666; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .form-row .form-group { flex: 1; margin-bottom: 0; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #00454A; font-size: 14px; }
+        .asterisco { color: #ef4444; font-weight: bold; margin-left: 3px; }
+        input[type="text"], input[type="email"], input[type="date"], select, textarea { width: 100%; padding: 12px 15px; border: 1px solid #7de2e9d6; border-radius: 6px; font-size: 15px; font-family: inherit; color: #001011; box-sizing: border-box; background-color: #fdfdfd; }
+        input:read-only, input:disabled, select:disabled, textarea:disabled { background-color: #f0f0f0; color: #666; cursor: not-allowed; border-color: #ddd; }
+        textarea { resize: vertical; min-height: 80px; }
+        .radio-group { display: flex; gap: 25px; margin-top: 5px; }
+        .radio-label { display: flex; align-items: center; font-weight: 500; font-size: 15px; cursor: pointer; }
+        .radio-label input { margin-right: 8px; accent-color: #00909E; }
+        .admin-panel { background: #fef3c7; border: 1px dashed #fbbf24; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .hidden { display: none !important; }
+
+        /* NOVO SELECT COM BUSCA 100% NATIVO */
+        .searchable-select-container { position: relative; width: 100%; }
+        .searchable-input { width: 100%; padding: 12px 35px 12px 15px !important; border: 1px solid #7de2e9d6; border-radius: 6px; font-size: 15px; font-family: inherit; color: #001011; background-color: #fdfdfd; box-sizing: border-box; cursor: text; outline: none; }
+        .searchable-input:focus { border-color: #00909E; box-shadow: 0 0 0 3px rgba(0, 144, 158, 0.2); }
+        .searchable-input:disabled { background-color: #f0f0f0; cursor: not-allowed; }
+        .searchable-arrow { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #00909E; font-size: 12px; }
+        .searchable-list { position: absolute; z-index: 1000; top: 100%; left: 0; right: 0; background: #ffffff; border: 1px solid #00909E; border-top: none; border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.15); margin: 0; padding: 0; list-style: none; display: none; }
+        .searchable-list.active { display: block; }
+        .searchable-list li { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: #001011; }
+        .searchable-list li:hover { background-color: #E6F7F8; color: #00454A; font-weight: 600; }
+        .searchable-list li:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+
+    <div class="top-navbar">
+        <div class="navbar-actions hidden" id="navActions">
+            <span id="userEmailNav" style="margin-right: 15px; font-size: 14px;"></span>
+            <button class="nav-btn" onclick="fazerLogout()">Sair</button>
+        </div>
+    </div>
+
+    <!-- ================= TELA DE LOGIN MICROSOFT ================= -->
+    <div id="login-screen">
+        <div class="ms-card">
+            <div class="ms-logo-row">
+                <svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                </svg>
+                <span>Microsoft</span>
+            </div>
+
+            <h2 class="ms-title">Iniciar sessão</h2>
+
+            <p id="login-error" class="ms-error hidden"></p>
+
+            <input type="email" id="login-email" placeholder="E-mail, telefone ou Skype" autocomplete="off">
+
+            <div class="ms-links">
+                <a onclick="return false;">Nenhuma conta? Crie uma!</a>
+                <a onclick="return false;">Não consegue aceder à sua conta?</a>
+            </div>
+
+            <div class="ms-actions">
+                <button disabled class="ms-btn-disabled">Anterior</button>
+                <button id="btn-seguinte" onclick="handleLogin()" class="ms-btn-next">Seguinte</button>
+            </div>
+        </div>
+
+        <div class="ms-options-box">
+            <i class="fa-solid fa-key"></i>
+            <span>Opções de início de sessão</span>
+        </div>
+    </div>
+
+    <!-- TELA DASHBOARD -->
+    <div id="tela-dashboard" class="main-content hidden">
+        <div class="dashboard-header">
+            <h2 id="tituloDashboard">Minhas Solicitações</h2>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="abrirModalSolicitacao()">+ Nova Solicitação</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data Solicit.</th>
+                        <th class="col-adm hidden">Solicitante</th>
+                        <th>Destino</th>
+                        <th>Datas (Ida / Volta)</th>
+                        <th>Status</th>
+                        <th class="col-adm hidden">Baixar PDF</th>
+                        <th style="text-align: left;">Ações</th>
+                        <th class="col-adm hidden" style="width: 40px; text-align: center;">Excluir</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaDados">
+                    <!-- Preenchido via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL PRINCIPAL (CRIAR/EDITAR PASSAGEM) -->
+    <div id="modalSolicitacao" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="fecharModal('modalSolicitacao')">✖</button>
+            <h3 id="modalTitle" style="margin-top:0; color:#00454A;">Nova Passagem</h3>
+            
+            <form id="formViagem">
+                <input type="hidden" id="docId"> 
+                <input type="hidden" id="emailUsuarioOriginal"> 
+                <input type="hidden" id="idPassagemOculto"> 
+                
+                <!-- PAINEL ADM -->
+                <div id="painelAdmin" class="admin-panel hidden">
+                    <label>Alterar Status da Solicitação:</label>
+                    <select id="statusAdmin">
+                        <option value="pendente">Pendente</option>
+                        <option value="aprovado">Aprovado (Iniciando emissão)</option>
+                        <option value="emitido">Emitido</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nome do Solicitante</label>
+                    <input type="text" id="nomeColaborador" readonly title="O nome é preenchido automaticamente com base no seu login">
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Passagem<span class="asterisco">*</span></label>
+                    <select id="tipoPassagem" onchange="toggleRetorno()" required>
+                        <option value="ida-volta">Ida e Volta</option>
+                        <option value="ida">Somente Ida</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cidadeOrigem">Cidade de Origem<span class="asterisco">*</span></label>
+                    <div class="searchable-select-container">
+                        <input type="text" id="cidadeOrigem" class="searchable-input" placeholder="Carregando cidades..." autocomplete="off" required>
+                        <span class="searchable-arrow">▼</span>
+                        <ul id="listaOrigem" class="searchable-list"></ul>
+                    </div>
+                </div>
+
+                <!-- NOVA INTEGRAÇÃO: Aeroporto Dinâmico Origem (Oculto por padrão) -->
+                <div class="form-group hidden" id="grupoAeroportoOrigem">
+                    <label>Selecione o Aeroporto de Origem<span class="asterisco">*</span></label>
+                    <select id="selectAeroportoOrigem" style="background-color: #E6F7F8;">
+                        <option value="" disabled selected>Escolha o aeroporto...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cidadeDestino">Cidade de Destino<span class="asterisco">*</span></label>
+                    <div class="searchable-select-container">
+                        <input type="text" id="cidadeDestino" class="searchable-input" placeholder="Carregando cidades..." autocomplete="off" required>
+                        <span class="searchable-arrow">▼</span>
+                        <ul id="listaDestino" class="searchable-list"></ul>
+                    </div>
+                </div>
+
+                <!-- NOVA INTEGRAÇÃO: Aeroporto Dinâmico Destino (Oculto por padrão) -->
+                <div class="form-group hidden" id="grupoAeroportoDestino">
+                    <label>Selecione o Aeroporto de Destino<span class="asterisco">*</span></label>
+                    <select id="selectAeroportoDestino" style="background-color: #E6F7F8;">
+                        <option value="" disabled selected>Escolha o aeroporto...</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data de Ida<span class="asterisco">*</span></label>
+                        <input type="date" id="dataIda" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Turno da Ida<span class="asterisco">*</span></label>
+                        <select id="periodoIda" required>
+                            <option value="" disabled selected>Escolha o turno...</option>
+                                <option value="Madrugada">Madrugada</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noite">Noite</option>
+                                <option value="Indiferente">Indiferente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" id="blocoRetorno">
+                    <div class="form-group">
+                        <label>Data de Retorno<span class="asterisco">*</span></label>
+                        <input type="date" id="dataVolta" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Turno do Retorno<span class="asterisco">*</span></label>
+                        <select id="periodoVolta" required>
+                            <option value="" disabled selected>Escolha o turno...</option>
+                                <option value="Madrugada">Madrugada</option>
+                                <option value="Manhã">Manhã</option>
+                                <option value="Tarde">Tarde</option>
+                                <option value="Noite">Noite</option>
+                                <option value="Indiferente">Indiferente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Solicitar com Bagagem?<span class="asterisco">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="bagagem" value="Sim" required> Sim
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="bagagem" value="Nao" required> Não
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Motivo da Solicitação<span class="asterisco">*</span></label>
+                    <textarea id="motivo" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%;" id="btnSalvarForm">Salvar Solicitação</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE ANEXO (EXCLUSIVO ADM) -->
+    <div id="modalAnexo" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px; text-align: center;">
+            <h3 style="color:#047857;">Passagem Emitida!</h3>
+            <p style="font-size: 14px; color:#666;">Selecione o arquivo PDF da passagem. Ele será salvo na nuvem corporativa (Google Drive) e anexado ao e-mail do colaborador automaticamente.</p>
+            <input type="hidden" id="anexoDocId">
+            <input type="file" id="arquivoPDF" accept="application/pdf" style="margin-bottom: 20px; width: 100%;">
+            <button class="modal-close" onclick="fecharModal('modalAnexo')">✖</button>
+            <button class="btn-primary" onclick="salvarCaminhoAnexo()" style="width:100%;" id="btnSincronizar">Vincular e Enviar E-mail</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { getFirestore, initializeFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD9qMAvH3uw_r_X3Nz0hWjUbNO26GMOJS8",
+            authDomain: "makita-passagens.firebaseapp.com",
+            projectId: "makita-passagens"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        window.__auth = getAuth(app);
+        
+        window.__db = initializeFirestore(app, {
+            experimentalForceLongPolling: true
+        });
+
+        // A autenticação "visível" agora é 100% controlada pela tela de login customizada.
+        onAuthStateChanged(window.__auth, (user) => {
+            if (!user) {
+                signInAnonymously(window.__auth).catch(err => console.error("Erro ao iniciar sessão anônima do Firestore:", err));
+            }
+        });
+        
+        // Funções do Banco de Dados exportadas para a janela global
+        window.__addDoc = (data) => addDoc(collection(window.__db, "solicitacoes"), data);
+        window.__updateDoc = (id, data) => updateDoc(doc(window.__db, "solicitacoes", id), data);
+        window.__deleteDoc = (id) => deleteDoc(doc(window.__db, "solicitacoes", id));
+        window.__getDocs = getDocs;
+        window.__query = query;
+        window.__where = where;
+        window.__collection = collection;
+    </script>
+
+    <!-- LÓGICA DO SISTEMA -->
+    <script>
+        const URL_DO_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbwjT83XFv-HWJ2GrqGYg0lQIW7oF3RumNoxWNlBaKSHTIB7t_aoxVqT62bYjdy8fXKhtQ/exec";
+        
+        const MAPA_COLABORADORES = {
+            "promotoria.mkta@gmail.com": "Jonathan Melgaço",
+            "jmelgaco18@gmail.com": "Jonathan Melgaço",
+            "raphaellopesfre@gmail.com": "Raphael Lopes Freire",
+            "wanzolini@gmail.com": "Wellington Anzolini",
+            "fernando_gomes@makita.com.br": "Fernando Gomes",
+            "s_oliveira@makita.com.br": "Sérgio Sena",
+            "r_sousa@makita.com.br": "Rodrigo Sousa",
+            "diego_costa@makita.com.br": "Diego Costa"
+        };
+
+        // NOVA INTEGRAÇÃO: Base de Aeroportos Geográfica
+        const RAIO_TERRA_KM = 6371;
+        const RAIO_TOLERANCIA_KM = 40; 
+
+        function toRad(graus) { return (graus * Math.PI) / 180; }
+        function distanciaKm(lat1, lon1, lat2, lon2) {
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return RAIO_TERRA_KM * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        const BASE_AEROPORTOS = [
+            { "iata": "AAX", "nome": "Aeroporto de Araxa", "latitude": -19.5632, "longitude": -46.9604, "grupo_metro": null },
+            { "iata": "AJU", "nome": "Aeroporto Santa Maria", "latitude": -10.9840, "longitude": -37.0703, "grupo_metro": null },
+            { "iata": "AQA", "nome": "Aeroporto de Araraquara", "latitude": -21.8120, "longitude": -48.1330, "grupo_metro": null },
+            { "iata": "BEL", "nome": "Aeroporto Internacional Val de Cans", "latitude": -1.3792, "longitude": -48.4763, "grupo_metro": null },
+            { "iata": "BSB", "nome": "Aeroporto Internacional Pres. Juscelino Kubitschek", "latitude": -15.8691, "longitude": -47.9208, "grupo_metro": null },
+            { "iata": "CGB", "nome": "Aeroporto Marechal Rondon", "latitude": -15.6528, "longitude": -56.1167, "grupo_metro": null },
+            { "iata": "CGH", "nome": "Aeroporto de São Paulo/Congonhas", "latitude": -23.6261, "longitude": -46.6564, "grupo_metro": "SP" },
+            { "iata": "GRU", "nome": "Aeroporto Internacional de SP/Guarulhos", "latitude": -23.4355, "longitude": -46.4731, "grupo_metro": "SP" },
+            { "iata": "CNF", "nome": "Aeroporto Internacional Tancredo Neves", "latitude": -19.6244, "longitude": -43.9719, "grupo_metro": null },
+            { "iata": "PLU", "nome": "Aeroporto de Belo Horizonte/Pampulha", "latitude": -19.8512, "longitude": -43.9506, "grupo_metro": null },
+            { "iata": "VCP", "nome": "Aeroporto Internacional de Viracopos", "latitude": -23.0074, "longitude": -47.1345, "grupo_metro": "SP" },
+            { "iata": "FLN", "nome": "Aeroporto Internacional Hercilio Luz", "latitude": -27.6702, "longitude": -48.5525, "grupo_metro": null },
+            { "iata": "FOR", "nome": "Aeroporto Internacional Pinto Martins", "latitude": -3.7762, "longitude": -38.5326, "grupo_metro": null },
+            { "iata": "GIG", "nome": "Aeroporto Int. do Rio de Janeiro/Galeão", "latitude": -22.8100, "longitude": -43.2505, "grupo_metro": "RJ" },
+            { "iata": "SDU", "nome": "Aeroporto Santos Dumont", "latitude": -22.9105, "longitude": -43.1631, "grupo_metro": "RJ" },
+            { "iata": "MAO", "nome": "Aeroporto Internacional Eduardo Gomes", "latitude": -3.0386, "longitude": -60.0497, "grupo_metro": null },
+            { "iata": "POA", "nome": "Aeroporto Internacional de Porto Alegre", "latitude": -29.9944, "longitude": -51.1714, "grupo_metro": null },
+            { "iata": "REC", "nome": "Aeroporto Internacional do Recife", "latitude": -8.1264, "longitude": -34.9236, "grupo_metro": null },
+            { "iata": "SSA", "nome": "Aeroporto Int. Deputado Luiz Eduardo Magalhaes", "latitude": -12.9086, "longitude": -38.3225, "grupo_metro": null },
+            { "iata": "CWB", "nome": "Aeroporto Internacional Afonso Pena", "latitude": -25.5285, "longitude": -49.1758, "grupo_metro": null },
+            { "iata": "VIX", "nome": "Aeroporto Eurico de Aguiar Salles", "latitude": -20.2580, "longitude": -40.2863, "grupo_metro": null },
+            { "iata": "BAT", "nome": "Aeroporto Chafei Amsei", "latitude": -20.5844, "longitude": -48.5941, "grupo_metro": null },
+            { "iata": "BPS", "nome": "Aeroporto de Porto Seguro", "latitude": -16.4386, "longitude": -39.0808, "grupo_metro": null },
+            { "iata": "BVB", "nome": "Aeroporto Internacional de Boa Vista", "latitude": 2.8413, "longitude": -60.6922, "grupo_metro": null },
+            { "iata": "CFB", "nome": "Aeroporto de Cabo Frio", "latitude": -22.9216, "longitude": -42.0742, "grupo_metro": null },
+            { "iata": "CGR", "nome": "Aeroporto de Campo Grande", "latitude": -20.4687, "longitude": -54.6725, "grupo_metro": null },
+            { "iata": "CKS", "nome": "Aeroporto de Carajas", "latitude": -6.1152, "longitude": -50.0013, "grupo_metro": null },
+            { "iata": "CMG", "nome": "Aeroporto Internacional de Corumba", "latitude": -19.0119, "longitude": -57.6713, "grupo_metro": null },
+            { "iata": "CXJ", "nome": "Aeroporto Campo dos Bugres", "latitude": -29.1970, "longitude": -51.1875, "grupo_metro": null },
+            { "iata": "CZS", "nome": "Aeroporto de Cruzeiro do Sul", "latitude": -7.5999, "longitude": -72.7695, "grupo_metro": null },
+            { "iata": "FEN", "nome": "Aeroporto de Fernando de Noronha", "latitude": -3.8549, "longitude": -32.4233, "grupo_metro": null },
+            { "iata": "GYN", "nome": "Aeroporto Santa Genoveva", "latitude": -16.6319, "longitude": -49.2206, "grupo_metro": null },
+            { "iata": "IMP", "nome": "Aeroporto Prefeito Renato Moreira", "latitude": -5.5312, "longitude": -47.4599, "grupo_metro": null },
+            { "iata": "IOS", "nome": "Aeroporto Jorge Amado", "latitude": -14.8159, "longitude": -39.0331, "grupo_metro": null },
+            { "iata": "IZA", "nome": "Aeroporto Presidente Itamar Franco", "latitude": -21.5130, "longitude": -43.1730, "grupo_metro": null },
+            { "iata": "JDO", "nome": "Aeroporto Orlando Bezerra de Menezes", "latitude": -7.2189, "longitude": -39.2700, "grupo_metro": null },
+            { "iata": "JOI", "nome": "Aeroporto Lauro Carneiro de Loyola", "latitude": -26.2245, "longitude": -48.7974, "grupo_metro": null },
+            { "iata": "JPA", "nome": "Aeroporto Presidente Castro Pinto", "latitude": -7.1458, "longitude": -34.9486, "grupo_metro": null },
+            { "iata": "JPR", "nome": "Aeroporto de Ji-Parana", "latitude": -10.8708, "longitude": -61.8465, "grupo_metro": null },
+            { "iata": "LDB", "nome": "Aeroporto Governador Jose Richa", "latitude": -23.3335, "longitude": -51.1301, "grupo_metro": null },
+            { "iata": "MCP", "nome": "Aeroporto Alberto Alcolumbre", "latitude": 0.0506, "longitude": -51.0722, "grupo_metro": null },
+            { "iata": "MCZ", "nome": "Aeroporto Zumbi dos Palmares", "latitude": -9.5108, "longitude": -35.7916, "grupo_metro": null },
+            { "iata": "MGF", "nome": "Aeroporto Regional de Maringa", "latitude": -23.4794, "longitude": -52.0122, "grupo_metro": null },
+            { "iata": "MOC", "nome": "Aeroporto Mario Ribeiro", "latitude": -16.7068, "longitude": -43.8189, "grupo_metro": null },
+            { "iata": "NAT", "nome": "Aeroporto Augusto Severo", "latitude": -5.9114, "longitude": -35.2476, "grupo_metro": null },
+            { "iata": "NVT", "nome": "Aeroporto Internacional de Navegantes", "latitude": -26.8799, "longitude": -48.6514, "grupo_metro": null },
+            { "iata": "OPS", "nome": "Aeroporto Pres. Joao Batista Figueiredo", "latitude": -11.8850, "longitude": -55.5861, "grupo_metro": null },
+            { "iata": "PNZ", "nome": "Aeroporto Senador Nilo Coelho", "latitude": -9.3624, "longitude": -40.5690, "grupo_metro": null },
+            { "iata": "PVH", "nome": "Aeroporto Gov. Jorge Teixeira de Oliveira", "latitude": -8.7092, "longitude": -63.9023, "grupo_metro": null },
+            { "iata": "RAO", "nome": "Aeroporto Leite Lopes", "latitude": -21.1363, "longitude": -47.7766, "grupo_metro": null },
+            { "iata": "RBR", "nome": "Aeroporto Placido de Castro", "latitude": -9.8688, "longitude": -67.8980, "grupo_metro": null },
+            { "iata": "SJK", "nome": "Aeroporto Prof. Urbano Ernesto Stumpf", "latitude": -23.2292, "longitude": -45.8614, "grupo_metro": null },
+            { "iata": "SJP", "nome": "Aeroporto de Sao Jose do Rio Preto", "latitude": -20.8166, "longitude": -49.4065, "grupo_metro": null },
+            { "iata": "SLZ", "nome": "Aeroporto Int. Marechal Cunha Machado", "latitude": -2.5853, "longitude": -44.2341, "grupo_metro": null },
+            { "iata": "STM", "nome": "Aeroporto Maestro Wilson Fonseca", "latitude": -2.4247, "longitude": -54.7858, "grupo_metro": null },
+            { "iata": "THE", "nome": "Aeroporto Senador Petronio Portela", "latitude": -5.0599, "longitude": -42.8235, "grupo_metro": null },
+            { "iata": "UDI", "nome": "Aeroporto Ten. Cel. Aviador Cesar Bombonato", "latitude": -18.8836, "longitude": -48.2252, "grupo_metro": null },
+            { "iata": "XAP", "nome": "Aeroporto de Chapeco", "latitude": -27.1341, "longitude": -52.6566, "grupo_metro": null }
+        ];
+
+        function resolverAeroportoDaCidadePorNome(nomeCidadeUf, dadosCidadesJson) {
+            const cidadeObj = dadosCidadesJson.find(c => {
+                const nomeM = c.nome || c.Nome || c.cidade || c.Cidade || "";
+                const ufM = c?.microrregiao?.mesorregiao?.UF?.sigla || c.UF || c.uf || c.sigla || c.estado || c.Estado || "";
+                const formatado = ufM ? `${nomeM.toUpperCase()} - ${ufM.toUpperCase()}` : nomeM.toUpperCase();
+                return formatado === nomeCidadeUf.toUpperCase();
+            });
+
+            if (!cidadeObj || !cidadeObj.latitude) {
+                return { tipo: "unico", aeroporto: { nome: "Principal/Mais Próximo", iata: "GEN" } };
+            }
+
+            const comDistancia = BASE_AEROPORTOS.map(ap => ({
+                aeroporto: ap,
+                distanciaKm: distanciaKm(cidadeObj.latitude, cidadeObj.longitude, ap.latitude, ap.longitude)
+            })).sort((a, b) => a.distanciaKm - b.distanciaKm);
+
+            const maisProximo = comDistancia[0];
+            if (!maisProximo) return { tipo: "nenhum", opcoes: [] };
+
+            const candidatos = [maisProximo];
+            for (let i = 1; i < comDistancia.length; i++) {
+                const atual = comDistancia[i];
+                const mesmoGrupoMetro = atual.aeroporto.grupo_metro && atual.aeroporto.grupo_metro === maisProximo.aeroporto.grupo_metro;
+                const dentroDaTolerancia = (atual.distanciaKm - maisProximo.distanciaKm) <= RAIO_TOLERANCIA_KM;
+
+                if (mesmoGrupoMetro || dentroDaTolerancia) {
+                    candidatos.push(atual);
+                } else {
+                    break;
+                }
+            }
+
+            if (candidatos.length === 1) return { tipo: "unico", aeroporto: candidatos[0].aeroporto };
+            return { tipo: "multiplo", opcoes: candidatos.map(c => ({ ...c.aeroporto, distanciaKm: Math.round(c.distanciaKm) })) };
+        }
+
+        function processarAeroportoDinamico(campoId, valorSalvo = null) {
+            const isOrigem = campoId === 'cidadeOrigem';
+            const cidadeValor = document.getElementById(campoId).value;
+            const grupoDiv = document.getElementById(isOrigem ? 'grupoAeroportoOrigem' : 'grupoAeroportoDestino');
+            const selectEl = document.getElementById(isOrigem ? 'selectAeroportoOrigem' : 'selectAeroportoDestino');
+
+            if (!cidadeValor) {
+                grupoDiv.classList.add('hidden');
+                return;
+            }
+
+            const resultado = resolverAeroportoDaCidadePorNome(cidadeValor, cidadesOficiaisDados);
+
+            if (resultado.tipo === 'multiplo') {
+                selectEl.innerHTML = '<option value="" disabled selected>Múltiplos aeroportos. Selecione a preferência:</option>';
+                resultado.opcoes.forEach(op => {
+                    const textVal = `${op.nome} (${op.iata})`;
+                    const isSelected = (valorSalvo === textVal) ? 'selected' : '';
+                    selectEl.innerHTML += `<option value="${textVal}" ${isSelected}>${textVal} — aprox. ${op.distanciaKm}km</option>`;
+                });
+                grupoDiv.classList.remove('hidden');
+                selectEl.required = true;
+            } else if (resultado.tipo === 'unico') {
+                const textVal = `${resultado.aeroporto.nome} (${resultado.aeroporto.iata})`;
+                selectEl.innerHTML = `<option value="${textVal}" selected>${textVal}</option>`;
+                grupoDiv.classList.add('hidden');
+                selectEl.required = false;
+            } else {
+                selectEl.innerHTML = `<option value="Principal/Mais Próximo (GEN)" selected>Principal/Mais Próximo (GEN)</option>`;
+                grupoDiv.classList.add('hidden');
+                selectEl.required = false;
+            }
+        }
+        // FIM DA NOVA INTEGRAÇÃO
+
+        window.dadosGlobaisDaTabela = {};
+        let currentUser = null;
+        let isCurrentUserAdmin = false;
+        let cidadesOficiaisDados = []; 
+
+        function getSaudacao() {
+            const hora = new Date().getHours();
+            if (hora >= 5 && hora < 12) return "Bom dia";
+            if (hora >= 12 && hora < 18) return "Boa tarde";
+            return "Boa noite";
+        }
+
+        function gerarIdNumerico(firebaseId) {
+            if (!firebaseId) return "00000";
+            let hash = 0;
+            for (let i = 0; i < firebaseId.length; i++) {
+                hash = firebaseId.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return Math.abs(hash).toString().substring(0, 5).padStart(5, '0');
+        }
+
+        function baixarPDF(idDoc) {
+            const dados = window.dadosGlobaisDaTabela[idDoc];
+            if(!dados) return alert("Erro ao localizar os dados para PDF.");
+
+            const idExibicao = dados.idPassagem || gerarIdNumerico(idDoc);
+            const dataSol = dados.dataCriacao ? formatarData(dados.dataCriacao.split('T')[0]) : "Não informada";
+
+            const elemento = document.createElement('div');
+            elemento.innerHTML = `
+                <div style="padding: 40px; font-family: Arial, sans-serif; color: #333;">
+                    <h2 style="color: #444444; border-bottom: 2px solid #00909E; padding-bottom: 10px; text-align: center;">Solicitação de Passagem Aérea #${idExibicao}</h2>
+                    <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                        <p><strong>Data da Solicitação:</strong> ${dataSol}</p>
+                        <p><strong>Status Atual:</strong> ${dados.status ? dados.status.toUpperCase() : 'PENDENTE'}</p>
+                    </div>
+                    <h3 style="color: #00909E; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Dados do Solicitante</h3>
+                    <p><strong>Nome:</strong> ${dados.nomeColaborador}</p>
+                    <p><strong>E-mail:</strong> ${dados.emailUsuario}</p>
+                    <h3 style="color: #00909E; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Detalhes da Viagem</h3>
+                    <p><strong>Tipo de Passagem:</strong> ${dados.tipoPassagem === 'ida-volta' ? 'Ida e Volta' : 'Somente Ida'}</p>
+                    <p><strong>Origem:</strong> ${dados.cidadeOrigem} <br><small style="color:#666;">Aeroporto: ${dados.aeroportoOrigem || 'Padrão / Mais próximo'}</small></p>
+                    <p><strong>Destino:</strong> ${dados.cidadeDestino} <br><small style="color:#666;">Aeroporto: ${dados.aeroportoDestino || 'Padrão / Mais próximo'}</small></p>
+                    <p><strong>Data de Ida:</strong> ${formatarData(dados.dataIda)} (Turno: ${dados.periodoIda})</p>
+                    ${dados.tipoPassagem === 'ida-volta' ? `<p><strong>Data de Volta:</strong> ${formatarData(dados.dataVolta)} (Turno: ${dados.periodoVolta})</p>` : ''}
+                    <p><strong>Solicitou Bagagem:</strong> ${dados.bagagem}</p>
+                    <h3 style="color: #00909E; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Motivo</h3>
+                    <p style="background: #f9f9f9; padding: 15px; border-radius: 4px;">${dados.motivo}</p>
+
+                    <!-- ASSINATURAS E APROVAÇÕES -->
+                    <div style="border: 1px solid #d9d9d9; border-radius: 8px; overflow: hidden; page-break-inside: avoid; margin-top: 120px;">
+                        <div style="background-color: #666; color: white; padding: 8px 15px; font-size: 10pt; font-weight: bold; text-transform: uppercase;">• Assinaturas e Aprovações</div>
+                        <div style="padding: 120px 15px 15px 15px;"> <!-- Padding grande para dar espaço para a assinatura -->
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                                        <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Analista de Acessórios</div>
+                                    </td>
+                                    <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                                        <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Líder de Produtos</div>
+                                    </td>
+                                    <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                                        <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Subgerente de MKT</div>
+                                    </td>
+                                    <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                                        <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Diretor</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="padding: 15px 15px 15px; font-size: 7.5pt; color: #888;">Responsável pelo preenchimento: ${dados.nomeColaborador}</div>
+                    </div>
+
+                    <div style="text-align: center; color: #999; font-size: 11px; margin-top: 30px;">
+                        Documento gerado automaticamente pelo Sistema de Gestão de Passagens - Makita do Brasil
+                    </div>
+                </div>
+            `;
+
+            const opt = {
+                margin:       10,
+                filename:     `Solicitacao_${idExibicao}_${dados.nomeColaborador}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(elemento).save();
+        }
+
+        async function enviarEmailParaGoogle(payload) {
+            try {
+                const resposta = await fetch(URL_DO_GOOGLE_SCRIPT, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+                return await resposta.json();
+            } catch (error) {
+                console.log("Notificação enviada em modo offline ou restrito", error);
+                return null;
+            }
+        }
+
+        function enviarEmailNovaSolicitacao(dados) {
+            let payload = {
+                acao: 'nova_solicitacao',
+                idPassagem: dados.idPassagem,
+                emailUsuario: dados.emailUsuario,
+                nomeColaborador: dados.nomeColaborador,
+                cidadeOrigem: dados.cidadeOrigem,
+                aeroportoOrigem: dados.aeroportoOrigem || "Padrão",
+                cidadeDestino: dados.cidadeDestino,
+                aeroportoDestino: dados.aeroportoDestino || "Padrão",
+                dataIda: formatarData(dados.dataIda),
+                periodoIda: dados.periodoIda,
+                dataVolta: dados.dataVolta ? formatarData(dados.dataVolta) : "Não aplicável",
+                periodoVolta: dados.periodoVolta || "Não aplicável",
+                bagagem: dados.bagagem,
+                motivo: dados.motivo,
+                tipoPassagem: dados.tipoPassagem === 'ida-volta' ? 'Ida e Volta' : 'Somente Ida',
+                saudacao: getSaudacao()
+            };
+            enviarEmailParaGoogle(payload);
+        }
+
+        function enviarAtualizacaoStatus(status, dadosObjeto) {
+            let statusFormatado = status.toLowerCase();
+            let msgStatus = "";
+            let obsStatus = "";
+            let icone = "";
+            let nomeStatus = "";
+
+            if (statusFormatado === 'pendente') {
+                icone = "&#128993;";
+                nomeStatus = "Pendente de Aprovação";
+                msgStatus = "Cotações já foram enviadas para a gerência/diretoria aprovar o custo e o bilhete ser emitido.";
+                obsStatus = "Favor aguardar a notificação de aprovação da passagem.";
+            } else if (statusFormatado === 'aprovado') {
+                icone = "&#128309;"; 
+                nomeStatus = "Aprovado";
+                msgStatus = "A gerência aprovou o custo e o bilhete começou a ser emitido!!";
+                obsStatus = "Atenção: Esta solicitação encontra-se bloqueada para edições ou cancelamentos, favor avisar o administrativo se necessário.";
+            } else if (statusFormatado === 'cancelado') {
+                icone = "&#128308;";
+                nomeStatus = "Cancelado";
+                msgStatus = "A solicitação foi encerrada conforme desistência/cancelamento.";
+                obsStatus = "";
+            }
+
+            let payload = {
+                acao: 'atualizacao_status',
+                idPassagem: dadosObjeto.idPassagem || gerarIdNumerico(dadosObjeto.id),
+                emailUsuario: dadosObjeto.emailUsuario,
+                nomeColaborador: dadosObjeto.nomeColaborador,
+                cidadeOrigem: dadosObjeto.cidadeOrigem,
+                cidadeDestino: dadosObjeto.cidadeDestino,
+                dataIda: formatarData(dadosObjeto.dataIda),
+                dataVolta: dadosObjeto.dataVolta ? formatarData(dadosObjeto.dataVolta) : "Não aplicável",
+                saudacao: getSaudacao(),
+                status: statusFormatado,
+                status_nome: nomeStatus,
+                status_icone: icone,
+                conteudo_status: msgStatus,
+                observacao_status: obsStatus
+            };
+            
+            if (statusFormatado !== 'emitido') {
+                enviarEmailParaGoogle(payload);
+            }
+        }
+
+        // ===================================================================================
+        // LOGIN CUSTOMIZADO (estilo Microsoft) - substitui o antigo login com popup do Google
+        // ===================================================================================
+        async function handleLogin() {
+            const emailInput = document.getElementById('login-email');
+            const erroEl = document.getElementById('login-error');
+            const btn = document.getElementById('btn-seguinte');
+            const email = emailInput.value.trim().toLowerCase();
+
+            erroEl.classList.add('hidden');
+
+            if (!email || !email.includes('@')) {
+                erroEl.textContent = "Insira um endereço de e-mail válido.";
+                erroEl.classList.remove('hidden');
+                return;
+            }
+
+            const textoOriginal = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+            try {
+                // 1. Verifica se o usuário é Administrador VIP na coleção "isAdmin" (Bypass)
+                isCurrentUserAdmin = false;
+                let adminNome = null;
+                try {
+                    const qAdmin = window.__query(window.__collection(window.__db, "isAdmin"), window.__where("email", "==", email));
+                    const snapAdmin = await window.__getDocs(qAdmin);
+                    if (!snapAdmin.empty) {
+                        const adminData = snapAdmin.docs[0].data();
+                        if (adminData.role === "ADM") {
+                            isCurrentUserAdmin = true;
+                            adminNome = adminData.nome;
+                        }
+                    }
+                } catch(err) {
+                    console.error("Erro ao verificar admin no Firebase:", err);
+                }
+
+                // 2. Consulta ao Firestore na coleção "usuarios" (Comum)
+                const q = window.__query(window.__collection(window.__db, "usuarios"), window.__where("email", "==", email));
+                const querySnapshot = await window.__getDocs(q);
+
+                if (querySnapshot.empty && !isCurrentUserAdmin) {
+                    erroEl.textContent = "Usuário não autorizado ou não encontrado no sistema.";
+                    erroEl.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerHTML = textoOriginal;
+                    return;
+                }
+
+                const dadosUsuario = querySnapshot.empty ? {} : querySnapshot.docs[0].data();
+
+                if (!querySnapshot.empty && dadosUsuario.ativo === false && !isCurrentUserAdmin) {
+                    erroEl.textContent = "Esta conta está desativada.";
+                    erroEl.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerHTML = textoOriginal;
+                    return;
+                }
+
+                let fallbackName = MAPA_COLABORADORES[email] || email;
+                currentUser = { email: email, displayName: adminNome || dadosUsuario.nome || fallbackName };
+                
+                // Suporte legado: Se a pessoa ainda tiver isAdmin=true na tabela velha, mantemos
+                if (!isCurrentUserAdmin && dadosUsuario.isAdmin === true) {
+                    isCurrentUserAdmin = true;
+                }
+
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('tela-dashboard').classList.remove('hidden');
+                document.getElementById('navActions').classList.remove('hidden');
+                document.getElementById('userEmailNav').textContent = email;
+
+                aplicarVisibilidadeAdmin();
+                await carregarTabela();
+
+            } catch (error) {
+                console.error("Erro na autenticação:", error);
+                erroEl.textContent = "Erro de conexão com o banco de dados. Tente novamente.";
+                erroEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = textoOriginal;
+                emailInput.value = '';
+            }
+        }
+
+        function aplicarVisibilidadeAdmin() {
+            const colunasAdmin = document.querySelectorAll('.col-adm');
+            colunasAdmin.forEach(col => {
+                if (isCurrentUserAdmin) {
+                    col.classList.remove('hidden');
+                } else {
+                    col.classList.add('hidden');
+                }
+            });
+        }
+
+        function fazerLogout() {
+            currentUser = null;
+            isCurrentUserAdmin = false;
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('tela-dashboard').classList.add('hidden');
+            document.getElementById('navActions').classList.add('hidden');
+        }
+
+        async function carregarTabela() {
+            const tbody = document.getElementById('tabelaDados');
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Carregando dados...</td></tr>';
+            window.dadosGlobaisDaTabela = {}; 
+            
+            let q = isCurrentUserAdmin ? window.__collection(window.__db, "solicitacoes") : window.__query(window.__collection(window.__db, "solicitacoes"), window.__where("emailUsuario", "==", currentUser.email));
+
+            try {
+                const querySnapshot = await window.__getDocs(q);
+                tbody.innerHTML = '';
+                
+                if(querySnapshot.empty) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Nenhuma solicitação encontrada.</td></tr>';
+                    return;
+                }
+
+                // LÓGICA DE ORDENAÇÃO: Guarda tudo numa lista para ordenar pela Data de Criação
+                let listaDocs = [];
+                querySnapshot.forEach((doc) => {
+                    listaDocs.push({ idDoc: doc.id, data: doc.data() });
+                });
+
+                // Ordena da mais recente para a mais antiga (Z -> A)
+                listaDocs.sort((a, b) => {
+                    const dataA = a.data.dataCriacao || "";
+                    const dataB = b.data.dataCriacao || "";
+                    return dataB.localeCompare(dataA);
+                });
+
+                // Agora desenha a tabela com a ordem correta
+                listaDocs.forEach((item) => {
+                    const data = item.data;
+                    const idDoc = item.idDoc;
+                    
+                    window.dadosGlobaisDaTabela[idDoc] = { ...data, id: idDoc };
+                    
+                    const statusVal = data.status || 'pendente';
+                    const statusClass = `badge-${statusVal}`;
+                    const statusLabel = statusVal.charAt(0).toUpperCase() + statusVal.slice(1);
+                    
+                    const idExibicao = data.idPassagem || gerarIdNumerico(idDoc);
+                    let dataCriacaoFormatada = data.dataCriacao ? formatarData(data.dataCriacao.split('T')[0]) : "S/ Data";
+
+                    let botoes = '';
+                    if (statusVal === 'pendente') {
+                        botoes += `<button class="btn-action" onclick="abrirModalEdicao('${idDoc}')">✏️ Editar</button>`;
+                        botoes += `<button class="btn-action" onclick="alterarStatus('${idDoc}', 'cancelado')">❌ Cancelar</button>`;
+                    } else {
+                        botoes += `<button class="btn-action" onclick="abrirModalEdicao('${idDoc}')">👀 Ver</button>`;
+                    }
+
+                    if (statusVal === 'emitido' && data.caminhoPassagem) {
+                        botoes += `<a href="${data.caminhoPassagem}" target="_blank" class="btn-action" style="text-decoration:none; background-color:transparent !important; color:#333 !important; font-weight:normal; border: 1px solid #ccc !important;">📥 Baixar Bilhete</a>`;
+                    }
+
+                    if (isCurrentUserAdmin && statusVal === 'emitido') {
+                        botoes += `<button class="btn-action" style="background-color:transparent !important; color:#333 !important; font-weight:normal; border: 1px solid #ccc !important;" onclick="abrirModalUpload('${idDoc}')">📌 Anexar PDF</button>`;
+                    }
+
+                    let btnPdf = '';
+                    let btnExcluir = '';
+                    if (isCurrentUserAdmin) {
+                        btnPdf = `<button class="btn-pdf" onclick="baixarPDF('${idDoc}')">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> PDF
+                                  </button>`;
+                        btnExcluir = `<button class="btn-delete" onclick="excluirSolicitacao('${idDoc}')" title="Excluir Definitivamente">✖</button>`;
+                    }
+
+                    const linha = `
+                        <tr>
+                            <td><strong>#${idExibicao}</strong></td>
+                            <td>${dataCriacaoFormatada}</td>
+                            ${isCurrentUserAdmin ? `<td><strong>${data.nomeColaborador || 'Não informado'}</strong><br><small>${data.emailUsuario || '-'}</small></td>` : ''}
+                            <td style="white-space: nowrap;">${data.cidadeDestino || 'N/A'}</td>
+                            <td style="white-space: nowrap;">Ida: ${formatarData(data.dataIda)}<br>${data.tipoPassagem === 'ida-volta' ? `Volta: ${formatarData(data.dataVolta)}` : '<span style="color: #666;">Somente Ida</span>'}</td>
+                            <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+                            ${isCurrentUserAdmin ? `<td>${btnPdf}</td>` : ''}
+                            <td style="text-align: left;">
+                                <div style="display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-start; align-items: center; width: 100%;">
+                                    ${botoes}
+                                </div>
+                            </td>
+                            ${isCurrentUserAdmin ? `<td style="text-align: center;">${btnExcluir}</td>` : ''}
+                        </tr>
+                    `;
+                    tbody.innerHTML += linha;
+                });
+            } catch (error) {
+                console.error("Erro fatal ao carregar solicitações:", error);
+                
+                const msgErroDetalhada = error.message ? error.message : '';
+                const semPermissao = error && (error.code === 'permission-denied' || /permission/i.test(msgErroDetalhada));
+                
+                const mensagemUsuario = semPermissao
+                    ? 'Clique em "+ Nova Solicitação" para iniciar uma nova solicitação de passagem.'
+                    : `Erro ao renderizar tabela: ${msgErroDetalhada}`;
+                    
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:red; padding:20px;"><strong>${mensagemUsuario}</strong></td></tr>`;
+            }
+        }
+
+        async function salvarCaminhoAnexo() {
+            const fileInput = document.getElementById('arquivoPDF');
+            const idDoc = document.getElementById('anexoDocId').value;
+            if (fileInput.files.length === 0) return alert("Por favor, selecione o arquivo PDF.");
+            const file = fileInput.files[0];
+            const dadosObjeto = window.dadosGlobaisDaTabela[idDoc];
+            const btn = document.getElementById('btnSincronizar');
+            btn.textContent = "Processando...";
+            btn.disabled = true;
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+
+            reader.onload = async () => {
+                const base64String = reader.result;
+                let payload = {
+                    acao: 'atualizacao_status',
+                    idPassagem: dadosObjeto.idPassagem || gerarIdNumerico(idDoc),
+                    emailUsuario: dadosObjeto.emailUsuario,
+                    nomeColaborador: dadosObjeto.nomeColaborador,
+                    cidadeOrigem: dadosObjeto.cidadeOrigem,
+                    cidadeDestino: dadosObjeto.cidadeDestino,
+                    dataIda: formatarData(dadosObjeto.dataIda),
+                    dataVolta: dadosObjeto.dataVolta ? formatarData(dadosObjeto.dataVolta) : "Não aplicável",
+                    saudacao: getSaudacao(),
+                    status: 'emitido',
+                    status_nome: 'Emitido',
+                    status_icone: '&#128994;',
+                    conteudo_status: "Sua passagem foi emitida com sucesso e já está anexada a este e-mail.",
+                    observacao_status: "A passagem também está salva na nuvem corporativa.",
+                    arquivoBase64: base64String
+                };
+
+                try {
+                    const respostaGoogle = await enviarEmailParaGoogle(payload);
+                    let linkDrive = respostaGoogle ? respostaGoogle.urlDrive : "";
+                    await window.__updateDoc(idDoc, { caminhoPassagem: linkDrive, status: 'emitido' });
+                    fecharModal('modalAnexo');
+                    carregarTabela();
+                    alert("Sucesso absoluto! Passagem enviada por e-mail com anexo e salva no Google Drive.");
+                } catch (error) {
+                    console.error(error);
+                    alert("Aviso: Houve uma instabilidade na comunicação com o Drive, mas o status foi atualizado.");
+                } finally {
+                    btn.textContent = "Vincular e Enviar E-mail";
+                    btn.disabled = false;
+                }
+            };
+
+            reader.onerror = () => {
+                alert("Não foi possível ler o arquivo PDF.");
+                btn.textContent = "Vincular e Enviar E-mail";
+                btn.disabled = false;
+            };
+        }
+
+        async function excluirSolicitacao(idDoc) {
+            if(confirm("⚠ Tem certeza que deseja EXCLUIR DEFINITIVAMENTE esta solicitação? Essa ação NÃO pode ser desfeita.")) {
+                await window.__deleteDoc(idDoc);
+                carregarTabela();
+            }
+        }
+
+        function abrirModalSolicitacao() {
+            document.getElementById('formViagem').reset();
+            document.getElementById('docId').value = '';
+            document.getElementById('idPassagemOculto').value = '';
+            window.__modoFormulario = 'novo';
+            const emailOrig = document.getElementById('emailUsuarioOriginal');
+            if (emailOrig) emailOrig.value = '';
+            
+            // Zera o layout de aeroportos
+            document.getElementById('grupoAeroportoOrigem').classList.add('hidden');
+            document.getElementById('selectAeroportoOrigem').innerHTML = '<option value="" disabled selected>Escolha o aeroporto...</option>';
+            document.getElementById('grupoAeroportoDestino').classList.add('hidden');
+            document.getElementById('selectAeroportoDestino').innerHTML = '<option value="" disabled selected>Escolha o aeroporto...</option>';
+
+            document.getElementById('modalTitle').textContent = 'Nova Passagem';
+            document.getElementById('painelAdmin').classList.add('hidden');
+            travarCampos(false);
+            document.getElementById('btnSalvarForm').style.display = 'block';
+            document.getElementById('nomeColaborador').value = MAPA_COLABORADORES[currentUser.email] || currentUser.displayName || "Usuário";
+            document.getElementById('modalSolicitacao').classList.add('active');
+            toggleRetorno();
+        }       
+
+        function abrirModalEdicao(idDoc) {
+            const dados = window.dadosGlobaisDaTabela[idDoc];
+            window.__modoFormulario = 'edicao';
+            document.getElementById('modalTitle').textContent = `Passagem #${dados.idPassagem || gerarIdNumerico(idDoc)}`;
+            document.getElementById('docId').value = dados.id;
+            document.getElementById('idPassagemOculto').value = dados.idPassagem || '';
+            const emailOrig = document.getElementById('emailUsuarioOriginal');
+            if (emailOrig) emailOrig.value = dados.emailUsuario; 
+            document.getElementById('nomeColaborador').value = dados.nomeColaborador || 'Usuário';
+            document.getElementById('tipoPassagem').value = dados.tipoPassagem || 'ida-volta';
+            document.getElementById('cidadeOrigem').value = dados.cidadeOrigem || '';
+            document.getElementById('cidadeDestino').value = dados.cidadeDestino || '';
+            document.getElementById('dataIda').value = dados.dataIda || '';
+            document.getElementById('periodoIda').value = dados.periodoIda || '';
+            document.getElementById('motivo').value = dados.motivo || '';
+            
+            if (dados.cidadeOrigem) processarAeroportoDinamico('cidadeOrigem', dados.aeroportoOrigem);
+            if (dados.cidadeDestino) processarAeroportoDinamico('cidadeDestino', dados.aeroportoDestino);
+
+            if(dados.bagagem) {
+                const rb = document.querySelector(`input[name="bagagem"][value="${dados.bagagem}"]`);
+                if(rb) rb.checked = true;
+            }
+            if(dados.tipoPassagem === 'ida-volta' && dados.dataVolta){
+                document.getElementById('dataVolta').value = dados.dataVolta;
+                document.getElementById('periodoVolta').value = dados.periodoVolta;
+            }
+            
+            const statusAtual = dados.status || 'pendente';
+            const podeEditar = (statusAtual === 'pendente' || isCurrentUserAdmin);
+            travarCampos(!podeEditar);
+            
+            if (isCurrentUserAdmin) {
+                document.getElementById('painelAdmin').classList.remove('hidden');
+                document.getElementById('statusAdmin').value = statusAtual;
+            } else {
+                document.getElementById('painelAdmin').classList.add('hidden');
+            }
+            
+            document.getElementById('btnSalvarForm').style.display = podeEditar ? 'block' : 'none';
+            document.getElementById('modalSolicitacao').classList.add('active');
+            toggleRetorno();
+        }
+
+        function abrirModalUpload(idDoc) {
+            document.getElementById('anexoDocId').value = idDoc;
+            document.getElementById('modalAnexo').classList.add('active');
+        }
+
+        function travarCampos(travar) {
+            const campos = document.querySelectorAll('#formViagem input:not(#docId):not(#idPassagemOculto):not(#emailUsuarioOriginal):not(#nomeColaborador), #formViagem select:not(#statusAdmin), #formViagem textarea');
+            campos.forEach(c => c.disabled = travar);
+            document.querySelectorAll('input[name="bagagem"]').forEach(r => r.disabled = travar);
+        }
+
+        function fecharModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function toggleRetorno() {
+            const tipo = document.getElementById('tipoPassagem').value;
+            const blocoRetorno = document.getElementById('blocoRetorno');
+            const inputDataVolta = document.getElementById('dataVolta');
+            const inputPeriodoVolta = document.getElementById('periodoVolta');
+            if (tipo === 'ida') {
+                if(blocoRetorno) blocoRetorno.classList.add('hidden');
+                if(inputDataVolta) { inputDataVolta.required = false; inputDataVolta.value = ""; }
+                if(inputPeriodoVolta) { inputPeriodoVolta.required = false; inputPeriodoVolta.value = ""; }
+            } else {
+                if(blocoRetorno) blocoRetorno.classList.remove('hidden');
+                if(inputDataVolta) inputDataVolta.required = true;
+                if(inputPeriodoVolta) inputPeriodoVolta.required = true;
+            }
+        }
+
+        document.getElementById('formViagem').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSalvarForm');
+            btn.disabled = true; btn.textContent = 'Salvando...';
+
+            const docId = document.getElementById('docId').value;
+                if (window.__modoFormulario === 'edicao' && !docId) {
+                    alert('Erro: não foi possível identificar a solicitação para atualizar. Atualize e tente novamente (não crie uma nova).');
+                    btn.disabled = false; btn.textContent = 'Salvar Solicitação';
+                    return;
+            }
+            const idPassagemAntigo = document.getElementById('idPassagemOculto').value;
+            const emailOrigElement = document.getElementById('emailUsuarioOriginal');
+            const emailOriginal = emailOrigElement ? emailOrigElement.value : "";
+            let statusSelecionado = isCurrentUserAdmin && docId ? document.getElementById('statusAdmin').value : 'pendente';
+            const bagagemRadio = document.querySelector('input[name="bagagem"]:checked');
+
+            const dados = {
+                nomeColaborador: document.getElementById('nomeColaborador').value,
+                tipoPassagem: document.getElementById('tipoPassagem').value,
+                cidadeOrigem: document.getElementById('cidadeOrigem').value,
+                aeroportoOrigem: document.getElementById('selectAeroportoOrigem').value || "Principal/Mais Próximo",
+                cidadeDestino: document.getElementById('cidadeDestino').value,
+                aeroportoDestino: document.getElementById('selectAeroportoDestino').value || "Principal/Mais Próximo",
+                dataIda: document.getElementById('dataIda').value,
+                periodoIda: document.getElementById('periodoIda').value,
+                dataVolta: document.getElementById('tipoPassagem').value === 'ida-volta' ? document.getElementById('dataVolta').value : null,
+                periodoVolta: document.getElementById('tipoPassagem').value === 'ida-volta' ? document.getElementById('periodoVolta').value : null,
+                bagagem: bagagemRadio ? bagagemRadio.value : "",
+                motivo: document.getElementById('motivo').value,
+                status: statusSelecionado,
+                emailUsuario: docId ? emailOriginal : currentUser.email
+            };
+
+            try {
+                if (docId) { 
+                    dados.idPassagem = idPassagemAntigo; 
+                    await window.__updateDoc(docId, dados);
+                    if (isCurrentUserAdmin && statusSelecionado === 'emitido') {
+                        fecharModal('modalSolicitacao');
+                        abrirModalUpload(docId); 
+                    } else {
+                        enviarAtualizacaoStatus(statusSelecionado, dados);
+                        fecharModal('modalSolicitacao');
+                    }
+                } else { 
+                    dados.dataCriacao = new Date().toISOString();
+                    dados.idPassagem = Math.floor(10000 + Math.random() * 90000).toString(); 
+                    dados.status = 'pendente'; 
+                    await window.__addDoc(dados);
+                    enviarEmailNovaSolicitacao(dados); 
+                    fecharModal('modalSolicitacao');
+                }
+                if(document.getElementById('cidadeOrigem')) document.getElementById('cidadeOrigem').value = '';
+                if(document.getElementById('cidadeDestino')) document.getElementById('cidadeDestino').value = '';
+                await carregarTabela();
+            } catch (error) {
+                console.error(error); alert("Erro ao salvar.");
+            } finally {
+                btn.disabled = false; btn.textContent = 'Salvar Solicitação';
+            }
+        });
+
+        async function alterarStatus(idDoc, novoStatus) {
+            const dadosObjeto = window.dadosGlobaisDaTabela[idDoc];
+            if(confirm(`Tem certeza que deseja marcar como ${novoStatus}?`)) {
+                await window.__updateDoc(idDoc, { status: novoStatus });
+                if (novoStatus === 'emitido') {
+                    abrirModalUpload(idDoc);
+                } else {
+                    enviarAtualizacaoStatus(novoStatus, dadosObjeto);
+                }
+                carregarTabela();
+            }
+        }
+
+        function formatarData(dataISO) {
+            if(!dataISO) return '';
+            const [ano, mes, dia] = dataISO.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function normalizarParaBusca(texto) { return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+        function configurarBusca(inputId, listaId) {
+            const input = document.getElementById(inputId);
+            const lista = document.getElementById(listaId);
+            
+            input.addEventListener('focus', function() { if(this.disabled) return; renderizarLista(this.value, input, lista); lista.classList.add('active'); });
+            input.addEventListener('input', function() { if(this.disabled) return; renderizarLista(this.value, input, lista); lista.classList.add('active'); });
+            document.addEventListener('click', function(e) { if (e.target !== input && e.target !== lista) lista.classList.remove('active'); });
+
+            input.addEventListener('blur', function() {
+                setTimeout(() => {
+                    if (input.value.trim() !== "") {
+                        const valorDigitado = input.value.trim().toUpperCase();
+                        const cidadeEncontrada = cidadesOficiais.find(c => c.toUpperCase() === valorDigitado);
+                        
+                        if (cidadeEncontrada) {
+                            input.value = cidadeEncontrada;
+                            processarAeroportoDinamico(input.id);
+                        } else {
+                            alert("⚠️ Cidade inválida! Por favor, selecione uma opção que aparece na lista.");
+                            input.value = ""; 
+                            processarAeroportoDinamico(input.id);
+                        }
+                    }
+                }, 250); 
+            });
+        }
+        function renderizarLista(busca, input, lista) {
+            lista.innerHTML = '';
+            const valorDigitado = normalizarParaBusca(busca.trim());
+            const resultados = cidadesOficiais.filter(cidade => normalizarParaBusca(cidade).includes(valorDigitado)).slice(0, 50);
+            if (resultados.length === 0) {
+                const li = document.createElement('li'); li.textContent = "Nenhuma cidade encontrada"; li.style.color = "#ef4444"; lista.appendChild(li); return;
+            }
+            resultados.forEach(cidade => {
+                const li = document.createElement('li'); li.textContent = cidade;
+                li.addEventListener('click', function() { 
+                    input.value = cidade; 
+                    lista.classList.remove('active'); 
+                    processarAeroportoDinamico(input.id);
+                });
+                lista.appendChild(li);
+            });
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputOrigem = document.getElementById('cidadeOrigem');
+            const inputDestino = document.getElementById('cidadeDestino');
+            fetch('./cidades.json').then(response => response.json()).then(municipios => {
+                cidadesOficiaisDados = municipios; 
+                cidadesOficiais = municipios.map(m => {
+                    const nome = m.nome || m.Nome || m.cidade || m.Cidade || "Desconhecido";
+                    const uf = m?.microrregiao?.mesorregiao?.UF?.sigla || m.UF || m.uf || m.sigla || m.estado || m.Estado || "";
+                    return uf ? `${nome.toUpperCase()} - ${uf.toUpperCase()}` : nome.toUpperCase();
+                }).filter(Boolean);
+                inputOrigem.placeholder = "Clique ou digite para buscar..."; inputDestino.placeholder = "Clique ou digite para buscar...";
+                configurarBusca('cidadeOrigem', 'listaOrigem'); configurarBusca('cidadeDestino', 'listaDestino');
+            }).catch(e => { inputOrigem.placeholder = "Erro: Salve o arquivo cidades.json"; });
+                
+            const dataIdaInput = document.getElementById('dataIda');
+            const dataVoltaInput = document.getElementById('dataVolta');
+            const hojeObj = new Date();
+            const hojeString = `${hojeObj.getFullYear()}-${String(hojeObj.getMonth() + 1).padStart(2, '0')}-${String(hojeObj.getDate()).padStart(2, '0')}`;
+            const maxString = `${hojeObj.getFullYear() + 1}-12-31`; 
+            dataIdaInput.min = hojeString; dataIdaInput.max = maxString; dataVoltaInput.min = hojeString; dataVoltaInput.max = maxString;
+            function validarLogicaDasDatas(inputAlterado) {
+                if (!inputAlterado.value) return;
+                if (dataIdaInput.value && dataVoltaInput.value) {
+                    if (new Date(dataVoltaInput.value + "T00:00:00") < new Date(dataIdaInput.value + "T00:00:00")) {
+                        alert("Erro: A Data de Retorno não pode ser antes da Data de Ida."); inputAlterado.value = "";
+                    }
+                }
+            }
+            dataIdaInput.addEventListener('change', function() { validarLogicaDasDatas(this); });
+            dataVoltaInput.addEventListener('change', function() { validarLogicaDasDatas(this); });
+
+            // Permite fazer login pressionando Enter no campo de e-mail
+            const loginEmailInput = document.getElementById('login-email');
+            if (loginEmailInput) {
+                loginEmailInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault(); handleLogin(); }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

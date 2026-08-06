@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isResponsavel() {
+      // Pode ser substituído pelo e-mail do gestor de operações
+      return request.auth.token.email == 'responsavel@makita.com.br';
+    }
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    match /aprendizes/{id} {
+      allow read: if isAuthenticated() && (request.auth.token.email == id || isResponsavel());
+      allow write: if isAuthenticated() && isResponsavel();
+    }
+
+    match /rps/{id} {
+      allow read: if isAuthenticated() && (resource.data.aprendizId == request.auth.token.email || isResponsavel());
+      allow create: if isAuthenticated() && (request.resource.data.aprendizId == request.auth.token.email || isResponsavel());
+      allow update: if isAuthenticated() && (resource.data.aprendizId == request.auth.token.email || isResponsavel());
+      allow delete: if isAuthenticated() && isResponsavel();
+    }
+    
+    match /rps_pendentes/{id} {
+      allow read, write: if isAuthenticated() && isResponsavel();
+    }
+
+    match /notificacoes/{id} {
+      allow read: if isAuthenticated() && isResponsavel();
+      allow write: if false;
+    }
+
+    match /config/regras {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isResponsavel();
+    }
+  }
+}
