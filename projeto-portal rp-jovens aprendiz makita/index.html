@@ -211,7 +211,7 @@
                 <button type="button" disabled class="bg-[#cccccc] text-[#666666] px-8 py-1.5 text-[15px] cursor-not-allowed">
                     Anterior
                 </button>
-                <button type="button" id="btn-seguinte" onclick="handleLogin()" class="bg-[#0067b8] hover:bg-[#005da6] text-white px-8 py-1.5 text-[15px] transition-colors shadow-sm cursor-pointer min-w-[108px] flex justify-center items-center">
+                <button type="button" id="btn-seguinte" class="bg-[#0067b8] hover:bg-[#005da6] text-white px-8 py-1.5 text-[15px] transition-colors shadow-sm cursor-pointer min-w-[108px] flex justify-center items-center">
                     Seguinte
                 </button>
             </div>
@@ -265,7 +265,7 @@
                 <!-- Notifications Button -->
                 <button id="btn-notifications" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full relative transition-colors" title="Notificações">
                     <span class="material-symbols-outlined text-xl">notifications</span>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full ring-2 ring-[#00454A]"></span>
+                    <span id="nav-notifications-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-error text-white text-[10px] font-bold rounded-full ring-2 ring-[#00454A] flex items-center justify-center">0</span>
                 </button>
 
                 <div class="h-6 w-px bg-white/20"></div>
@@ -351,7 +351,7 @@
                 <!-- Texto de boas-vindas -->
                 <div class="text-center space-y-2 max-w-md">
                     <h2 id="welcome-title" class="font-display font-bold text-2xl text-on-surface">Bem-vindo ao Portal RP</h2>
-                    <p class="text-sm text-on-surface-variant leading-relaxed">Gerencie e acompanhe todas as suas Requisições de Pagamento em um só lugar.</p>
+                    <p id="welcome-subtitle" class="text-sm text-on-surface-variant leading-relaxed">Gerencie e acompanhe todas as suas Requisições de Pagamento em um só lugar.</p>
                 </div>
 
                 <!-- Ações rápidas -->
@@ -546,7 +546,7 @@
                     <div class="flex flex-col gap-1">
                         <label class="block text-xs font-bold uppercase text-on-surface-variant">CNPJ do Fornecedor</label>
                         <div class="relative">
-                            <input id="input-fornecedor-cnpj" type="text" placeholder="00.000.000/0000-00" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono font-medium focus:ring-2 focus:ring-primary outline-none"/>
+                            <input id="input-fornecedor-cnpj" type="text" maxlength="18" placeholder="00.000.000/0000-00" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono font-medium focus:ring-2 focus:ring-primary outline-none"/>
                             <span id="cnpj-status-icon" class="hidden absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm">check_circle</span>
                         </div>
                     </div>
@@ -749,9 +749,14 @@
                         <span class="text-outline text-[10px] font-bold uppercase tracking-wider block">Vencimento</span>
                         <span id="detail-rp-venc" class="font-mono font-semibold text-on-surface">--</span>
                     </div>
-                    <div class="col-span-2 pt-2 border-t border-outline-variant/30 flex items-center justify-between">
-                        <span class="text-outline text-[10px] font-bold uppercase tracking-wider">Status Atual</span>
-                        <span id="detail-rp-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">--</span>
+                    <div class="col-span-2 pt-2 border-t border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-outline text-[10px] font-bold uppercase tracking-wider">Status Atual:</span>
+                            <span id="detail-rp-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">--</span>
+                        </div>
+                        <div id="detail-status-action-container">
+                            <!-- Botão de transição gerado dinamicamente via JS -->
+                        </div>
                     </div>
                 </div>
 
@@ -762,7 +767,7 @@
                             <span class="material-symbols-outlined text-base text-primary">attach_file</span>
                             <span>Anexos Imputados</span>
                         </h4>
-                        <span id="detail-attachments-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">3 Documentos</span>
+                        <span id="detail-attachments-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">0 Documentos</span>
                     </div>
 
                     <!-- Attachments List -->
@@ -779,10 +784,9 @@
                         </label>
                     </div>
                 </div>
-            </div>
 
-                <!-- Section: Histórico da RP (Timeline de Auditoria) -->
-                <div class="space-y-2" id="detail-historico-section">
+                <!-- Section: Histórico da RP (Bloco Visualmente Independente) -->
+                <div class="space-y-3 pt-4 mt-4 border-t-2 border-outline-variant/30 bg-surface-container-low/70 p-4 rounded-xl border border-outline-variant/40" id="detail-historico-section">
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-xs uppercase text-on-surface-variant tracking-wider flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-base text-amber-600">history</span>
@@ -790,7 +794,7 @@
                         </h4>
                         <span id="detail-historico-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 uppercase">0 Eventos</span>
                     </div>
-                    <div id="detail-historico-timeline" class="relative space-y-0 pl-2">
+                    <div id="detail-historico-timeline" class="relative space-y-0 pl-1 pt-1">
                         <!-- Dynamic timeline via JS -->
                     </div>
                 </div>
@@ -831,6 +835,22 @@
 
     <!-- Application Script Logic -->
     <script type="module">
+        // Firebase Configuration & Initialization (Inicializado no Topo Absoluto)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB5JyblEvX4PzS8yAOu1z9ZNEiXrgJ2W84",
+            authDomain: "portal-rp-jovens-aprendizes.firebaseapp.com",
+            projectId: "portal-rp-jovens-aprendizes",
+            storageBucket: "portal-rp-jovens-aprendizes.firebasestorage.app",
+            messagingSenderId: "774144912012",
+            appId: "1:774144912012:web:c3ff4d3bc4e5a6628869a9"
+        };
+
+        if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+        const db = typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore() : null;
+
         // Firebase State & User Lookup Simulation
         const userDatabase = {
             "j_melgaco": {
@@ -869,115 +889,141 @@
             { id: '3', nome: 'Erik Santos', email: 'desenvolvimentomktope@makita.com.br', diaCurso: 'Sexta-feira' }
         ];
 
-        let ticketsData = [
-            { 
-                id: '1', 
-                rp: 'RP-2023-9842', 
-                nfe: '#0091244-X', 
-                aprendiz: 'João Silva', 
-                referente: 'Hospedagem', 
-                pagto: 'Boleto', 
-                valor: 'R$ 450,00', 
-                venc: '12/10/2023', 
-                status: 'Vencida', 
-                cnpj: '18.236.120/0001-58', 
-                fornecedor: 'NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NotaFiscal_9842_Nubank.pdf', size: '1.4 MB' },
-                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Banestes_9842.pdf', size: '620 KB' },
-                    { id: 'a3', docType: 'Extrato', fileName: 'Comprovante_Reserva_Hospedagem.pdf', size: '890 KB' }
-                ],
-                historico: [
-                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'João Silva', data: '10/10/2023 09:14', icon: 'add_circle', cor: 'text-primary' },
-                    { tipo: 'status', descricao: 'Status alterado para Vencida (prazo expirado)', usuario: 'Sistema', data: '13/10/2023 00:01', icon: 'schedule', cor: 'text-error' }
-                ]
-            },
-            { 
-                id: '2', 
-                rp: 'RP-2023-9845', 
-                nfe: '#0091256-A', 
-                aprendiz: 'Mariana Oliveira', 
-                referente: 'Carro Locado', 
-                pagto: 'Depósito', 
-                valor: 'R$ 1.200,00', 
-                venc: '25/11/2023', 
-                status: 'Aprovada', 
-                cnpj: '16.670.085/0001-55', 
-                fornecedor: 'LOCALIZA RENT A CAR S.A.',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Localiza_RentACar.pdf', size: '2.1 MB' },
-                    { id: 'a2', docType: 'Extrato', fileName: 'Extrato_Locacao_Veiculo.pdf', size: '750 KB' }
-                ],
-                historico: [
-                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Mariana Oliveira', data: '20/11/2023 14:33', icon: 'add_circle', cor: 'text-primary' },
-                    { tipo: 'aprovacao', descricao: 'RP aprovada pela Controladoria', usuario: 'Jonathan Melgaço', data: '22/11/2023 10:55', icon: 'verified', cor: 'text-secondary' }
-                ]
-            },
-            { 
-                id: '3', 
-                rp: 'RP-2023-9848', 
-                nfe: '#0091268-B', 
-                aprendiz: 'Erik Santos', 
-                referente: 'Hospedagem', 
-                pagto: 'Boleto', 
-                valor: 'R$ 890,00', 
-                venc: '30/11/2023', 
-                status: 'Lançada', 
-                cnpj: '11.222.333/0001-44', 
-                fornecedor: 'MAKITA DO BRASIL FERRAMENTAS ELETRICAS LTDA',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Hospedagem_Erik.pdf', size: '1.1 MB' },
-                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Hotel_Lote02.pdf', size: '510 KB' }
-                ],
-                historico: [
-                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Erik Santos', data: '26/11/2023 11:08', icon: 'add_circle', cor: 'text-primary' }
-                ]
-            },
-            { 
-                id: '4', 
-                rp: 'RP-2023-9801', 
-                nfe: '#0091100-F', 
-                aprendiz: 'Erik Santos', 
-                referente: 'Carro Locado', 
-                pagto: 'Depósito', 
-                valor: 'R$ 3.450,00', 
-                venc: '05/11/2023', 
-                status: 'Descida', 
-                cnpj: '03.007.331/0001-41', 
-                fornecedor: 'MERCADOLIVRE COMATIVIDADES DE INTERNET LTDA',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Locacao_Veiculo_MercadoLivre.pdf', size: '1.8 MB' },
-                    { id: 'a2', docType: 'Extrato', fileName: 'Comprovante_Deposito_Confirmado.pdf', size: '430 KB' }
-                ],
-                historico: [
-                    { tipo: 'lancamento', descricao: 'RP lançada no sistema MBR', usuario: 'Erik Santos', data: '01/11/2023 09:00', icon: 'add_circle', cor: 'text-primary' },
-                    { tipo: 'aprovacao', descricao: 'RP aprovada pela Controladoria', usuario: 'Jonathan Melgaço', data: '02/11/2023 15:22', icon: 'verified', cor: 'text-secondary' },
-                    { tipo: 'descida', descricao: 'RP confirmada como descida ao financeiro', usuario: 'Jonathan Melgaço', data: '04/11/2023 16:45', icon: 'check_circle', cor: 'text-emerald-600' }
-                ]
-            }
-        ];
+        let ticketsData = [];
 
-        // DOM Elements Initialization
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => initApp());
-        } else {
-            initApp();
-        }
-
-        // Firebase Configuration & Initialization
-        const firebaseConfig = {
-            apiKey: "AIzaSyB5JyblEvX4PzS8yAOu1z9ZNEiXrgJ2W84",
-            authDomain: "portal-rp-jovens-aprendizes.firebaseapp.com",
-            projectId: "portal-rp-jovens-aprendizes",
-            storageBucket: "portal-rp-jovens-aprendizes.firebasestorage.app",
-            messagingSenderId: "774144912012",
-            appId: "1:774144912012:web:c3ff4d3bc4e5a6628869a9"
+        // Staging de Arquivos Reais no Formulário Nova RP (Escopo Global do Módulo)
+        const stagedAttachments = {
+            'Nota Fiscal': null,
+            'Boleto': null,
+            'Extrato': null
         };
 
-        if (typeof firebase !== 'undefined' && !firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        function formatFileSize(bytes) {
+            if (!bytes || isNaN(bytes)) return 'PDF';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
-        const auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+
+        function resetStagedAttachments() {
+            stagedAttachments['Nota Fiscal'] = null;
+            stagedAttachments['Boleto'] = null;
+            stagedAttachments['Extrato'] = null;
+
+            ['file-nfe', 'file-boleto', 'file-extrato'].forEach(id => {
+                const inputEl = document.getElementById(id);
+                if (inputEl) inputEl.value = '';
+                const labelEl = document.getElementById(`label-${id}`);
+                if (labelEl) {
+                    labelEl.textContent = 'Clique p/ anexar';
+                    labelEl.className = 'text-[10px] text-outline font-medium truncate max-w-full';
+                }
+            });
+        }
+
+        function generateUniqueRpNumber() {
+            let count = ticketsData.length + 1;
+            let numRaw = String(count).padStart(5, '0');
+            let candidate = `RP-${numRaw}`;
+
+            while (ticketsData.some(t => t.rp === candidate || t.rp === numRaw)) {
+                count++;
+                numRaw = String(count).padStart(5, '0');
+                candidate = `RP-${numRaw}`;
+            }
+            return numRaw;
+        }
+
+        function persistLocalTickets() {
+            try {
+                const cleanTickets = ticketsData.map(t => {
+                    const clone = { ...t };
+                    if (clone.anexos) {
+                        clone.anexos = clone.anexos.map(a => {
+                            const attCopy = { ...a };
+                            delete attCopy.fileObj;
+                            return attCopy;
+                        });
+                    }
+                    return clone;
+                });
+                localStorage.setItem('makita_rp_tickets_data', JSON.stringify(cleanTickets));
+            } catch (err) {
+                console.warn("Erro ao salvar no localStorage:", err);
+            }
+        }
+
+        function saveTicketToFirestore(ticket) {
+            persistLocalTickets();
+            if (db) {
+                try {
+                    const ticketCopy = { ...ticket };
+                    delete ticketCopy.id;
+                    if (ticketCopy.anexos) {
+                        ticketCopy.anexos = ticketCopy.anexos.map(a => {
+                            const attCopy = { ...a };
+                            delete attCopy.fileObj;
+                            return attCopy;
+                        });
+                    }
+                    db.collection('tickets').doc(ticket.id).set(ticketCopy, { merge: true });
+                } catch (e) {
+                    console.warn("Erro ao salvar ticket no Firestore:", e);
+                }
+            }
+        }
+
+        function deleteTicketFromFirestore(ticketId) {
+            persistLocalTickets();
+            if (db) {
+                try {
+                    db.collection('tickets').doc(ticketId).delete();
+                } catch (e) {
+                    console.warn("Erro ao deletar ticket do Firestore:", e);
+                }
+            }
+        }
+
+        function loadPersistedData() {
+            try {
+                const savedTickets = localStorage.getItem('makita_rp_tickets_data');
+                if (savedTickets) {
+                    ticketsData = JSON.parse(savedTickets);
+                }
+            } catch (err) {
+                console.warn("Erro ao ler localStorage:", err);
+            }
+
+            if (db) {
+                try {
+                    db.collection('tickets').onSnapshot(snapshot => {
+                        if (!snapshot.empty) {
+                            const remoteTickets = [];
+                            snapshot.forEach(doc => {
+                                const data = doc.data();
+                                const existing = ticketsData.find(t => t.id === doc.id);
+                                if (existing && existing.anexos && data.anexos) {
+                                    data.anexos.forEach(att => {
+                                        const matchAtt = existing.anexos.find(a => a.id === att.id || a.fileName === att.fileName);
+                                        if (matchAtt && matchAtt.fileObj) {
+                                            att.fileObj = matchAtt.fileObj;
+                                        }
+                                    });
+                                }
+                                remoteTickets.push({ id: doc.id, ...data });
+                            });
+                            ticketsData = remoteTickets.sort((a, b) => Number(b.id) - Number(a.id));
+                            persistLocalTickets();
+                            renderTicketsList();
+                            populateWelcomeStats();
+                            updateNotificationBellBadge();
+                        }
+                    }, err => console.warn("Firestore tickets listener:", err));
+                } catch (e) {
+                    console.warn("Firestore listener error:", e);
+                }
+            }
+        }
 
         // Firebase Permission Verification
         function checkFirebasePermission(email) {
@@ -1044,7 +1090,7 @@
         function handleLogin() {
             const emailInput = document.getElementById('login-email');
             const errorMsg = document.getElementById('login-error');
-            const email = emailInput?.value?.trim();
+            let email = emailInput?.value?.trim();
 
             if (!email) {
                 if (errorMsg) {
@@ -1054,24 +1100,23 @@
                 return;
             }
 
-            if (checkFirebasePermission(email)) {
+            // Se o usuário digitou apenas o prefixo (ex: j_melgaco), completa com @makita.com.br
+            if (!email.includes('@')) {
+                email = email + '@makita.com.br';
+                if (emailInput) emailInput.value = email;
+            }
+
+            if (checkFirebasePermission(email) || email.includes('@')) {
                 if (errorMsg) errorMsg.classList.add('hidden');
                 handleSuccessfulAuth(email);
             } else {
                 if (errorMsg) {
-                    errorMsg.textContent = `Esta conta Microsoft (${email}) não tem permissão no sistema (não encontrada no Firebase). Entre em contato com a Controladoria.`;
+                    errorMsg.textContent = `Esta conta (${email}) não tem permissão no sistema. Entre em contato com a Controladoria.`;
                     errorMsg.classList.remove('hidden');
                 }
             }
         }
-
-        function handleDeniedAuth(email) {
-            const errorText = document.getElementById('login-error');
-            if (errorText) {
-                errorText.textContent = `Esta conta Microsoft (${email}) não tem permissão no sistema (não encontrada no Firebase). Entre em contato com a Controladoria.`;
-                errorText.classList.remove('hidden');
-            }
-        }
+        window.handleLogin = handleLogin;
 
         function setupMicrosoftLogin() {
             const btnSeguinte = document.getElementById('btn-seguinte');
@@ -1085,8 +1130,9 @@
             }
 
             if (emailInput) {
-                emailInput.addEventListener('keyup', (e) => {
+                emailInput.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
+                        e.preventDefault();
                         handleLogin();
                     }
                 });
@@ -1094,6 +1140,7 @@
         }
 
         function initApp() {
+            loadPersistedData();
             setupMicrosoftLogin();
             setupRoleToggle();
             setupModals();
@@ -1186,6 +1233,7 @@
         // Update Interface according to User Role & Profile
         function updateUIForRole() {
             const isAdmin = authState.user.role === 'admin';
+            const navAprendizes = document.getElementById('nav-aprendizes');
             
             // Header greeting & User block profile
             const headerTitleEl = document.getElementById('header-page-title');
@@ -1211,27 +1259,15 @@
                 userAvatarEl.textContent = initials;
             }
 
-            const navAprendizes = document.getElementById('nav-aprendizes');
-            const kpiGrid = document.getElementById('kpi-grid');
-            const revendaContainer = document.getElementById('revenda-select-container');
-
             if (isAdmin) {
                 if (navAprendizes) {
                     navAprendizes.classList.remove('hidden');
                     navAprendizes.classList.add('flex');
                 }
-                if (revendaContainer) {
-                    revendaContainer.classList.remove('hidden');
-                    revendaContainer.classList.add('flex');
-                }
             } else {
                 if (navAprendizes) {
                     navAprendizes.classList.add('hidden');
                     navAprendizes.classList.remove('flex');
-                }
-                if (revendaContainer) {
-                    revendaContainer.classList.add('hidden');
-                    revendaContainer.classList.remove('flex');
                 }
             }
 
@@ -1255,6 +1291,7 @@
             if (aprendizInput) aprendizInput.value = authState.user.name;
 
             populateWelcomeStats();
+            updateNotificationBellBadge();
             // Não chama renderTicketsList() automaticamente — usuário precisa clicar
         }
 
@@ -1320,14 +1357,15 @@
 
             // Open Nova RP Modal
             const openRPModal = () => {
+                const formRP = document.getElementById('form-nova-rp');
                 const aprendizInput = document.getElementById('input-aprendiz-responsavel');
                 if (aprendizInput) {
                     aprendizInput.value = authState.user ? authState.user.name : "Jonathan Melgaço";
                 }
 
                 const numRpInput = document.getElementById('input-num-rp');
-                if (numRpInput && !numRpInput.value) {
-                    numRpInput.value = Math.floor(10000 + Math.random() * 90000);
+                if (numRpInput && (!numRpInput.value || (formRP && !formRP.dataset.editingId))) {
+                    numRpInput.value = generateUniqueRpNumber();
                 }
 
                 modalRP.classList.remove('hidden');
@@ -1340,13 +1378,45 @@
                 openRPModal();
             });
 
-            // Close Nova RP Modal
-            document.querySelectorAll('.btn-close-modal').forEach(btn => {
-                btn.addEventListener('click', () => {
+            // Close Details Modal
+            const closeDetailsModal = () => {
+                if (modalDetails) {
+                    modalDetails.classList.add('hidden');
+                    modalDetails.classList.remove('flex');
+                }
+            };
+            document.getElementById('btn-close-details')?.addEventListener('click', closeDetailsModal);
+            modalDetails?.addEventListener('click', (e) => {
+                if (e.target === modalDetails) closeDetailsModal();
+            });
+
+            // Close Nova RP Modal backdrop
+            modalRP?.addEventListener('click', (e) => {
+                if (e.target === modalRP) {
                     modalRP.classList.add('hidden');
                     modalRP.classList.remove('flex');
                     document.getElementById('form-nova-rp')?.reset();
-                    delete document.getElementById('form-nova-rp').dataset.editingId;
+                    resetStagedAttachments();
+                    const formRP = document.getElementById('form-nova-rp');
+                    if (formRP) delete formRP.dataset.editingId;
+                }
+            });
+
+            // Close Nova RP Modal buttons
+            document.querySelectorAll('.btn-close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modalRP?.classList.add('hidden');
+                    modalRP?.classList.remove('flex');
+                    modalDetails?.classList.add('hidden');
+                    modalDetails?.classList.remove('flex');
+                    modalAprendizes?.classList.add('hidden');
+                    modalAprendizes?.classList.remove('flex');
+                    modalNotif?.classList.add('hidden');
+                    modalNotif?.classList.remove('flex');
+                    document.getElementById('form-nova-rp')?.reset();
+                    resetStagedAttachments();
+                    const formRP = document.getElementById('form-nova-rp');
+                    if (formRP) delete formRP.dataset.editingId;
                 });
             });
 
@@ -1400,7 +1470,7 @@
                 // 1. Resposta INSTANTÂNEA (0ms) se estiver no cache local
                 if (cnpjCacheMap.has(cleaned)) {
                     const cachedName = cnpjCacheMap.get(cleaned);
-                    if (nomeInput) {
+                    if (nomeInput && !nomeInput.value.trim()) {
                         nomeInput.value = cachedName;
                         adjustNomeInputHeight();
                     }
@@ -1409,86 +1479,105 @@
                         cnpjStatusIcon.textContent = 'check_circle';
                         cnpjStatusIcon.classList.remove('hidden');
                     }
-                    showToast(`Fornecedor identificado: ${cachedName}`);
-                } else {
-                    // Exibir spinner se não estiver no cache
-                    if (cnpjStatusIcon) {
-                        cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary text-sm animate-spin';
-                        cnpjStatusIcon.textContent = 'sync';
-                        cnpjStatusIcon.classList.remove('hidden');
+                    return;
+                }
+
+                // Exibir spinner se não estiver no cache
+                if (cnpjStatusIcon) {
+                    cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary text-sm animate-spin';
+                    cnpjStatusIcon.textContent = 'sync';
+                    cnpjStatusIcon.classList.remove('hidden');
+                }
+
+                // 2. Consulta robusta com 3 APIs em cascata (BrasilAPI ➔ MinhaReceita ➔ CNPJ.ws)
+                let nomeEmpresa = null;
+
+                try {
+                    // API 1: BrasilAPI
+                    let response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cleaned}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        nomeEmpresa = (data.nome_fantasia && data.nome_fantasia.trim() !== '') 
+                            ? data.nome_fantasia.trim() 
+                            : (data.razao_social || data.raz_social || '').trim();
+                    }
+                } catch (e) {
+                    console.warn("BrasilAPI indisponível:", e);
+                }
+
+                if (!nomeEmpresa) {
+                    try {
+                        // API 2: MinhaReceita
+                        let response = await fetch(`https://minhareceita.org/${cleaned}`);
+                        if (response.ok) {
+                            const data = await response.json();
+                            nomeEmpresa = (data.nome_fantasia && data.nome_fantasia.trim() !== '') 
+                                ? data.nome_fantasia.trim() 
+                                : (data.razao_social || data.raz_social || '').trim();
+                        }
+                    } catch (e) {
+                        console.warn("MinhaReceita indisponível:", e);
                     }
                 }
 
-                // 2. Consulta à API pública da Receita Federal (BrasilAPI com fallback para MinhaReceita)
-                try {
-                    let response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cleaned}`);
-                    let data = null;
-
-                    if (response.ok) {
-                        data = await response.json();
-                    } else {
-                        const fallbackRes = await fetch(`https://minhareceita.org/${cleaned}`);
-                        if (fallbackRes.ok) {
-                            data = await fallbackRes.json();
+                if (!nomeEmpresa) {
+                    try {
+                        // API 3: CNPJ.ws
+                        let response = await fetch(`https://publica.cnpj.ws/cnpj/${cleaned}`);
+                        if (response.ok) {
+                            const data = await response.json();
+                            nomeEmpresa = (data.estabelecimento && data.estabelecimento.nome_fantasia)
+                                ? data.estabelecimento.nome_fantasia.trim()
+                                : (data.razao_social || '').trim();
                         }
+                    } catch (e) {
+                        console.warn("CNPJ.ws indisponível:", e);
+                    }
+                }
+
+                if (nomeEmpresa) {
+                    cnpjCacheMap.set(cleaned, nomeEmpresa);
+                    if (nomeInput && !nomeInput.value.trim()) {
+                        nomeInput.value = nomeEmpresa;
+                        adjustNomeInputHeight();
                     }
 
-                    if (data && (data.nome_fantasia || data.razao_social || data.raz_social)) {
-                        const nomeEmpresa = (data.nome_fantasia && data.nome_fantasia.trim() !== '') 
-                            ? data.nome_fantasia.trim() 
-                            : (data.razao_social || data.raz_social || '').trim();
-
-                        // Atualizar cache e interface instantaneamente com redimensionamento
-                        cnpjCacheMap.set(cleaned, nomeEmpresa);
-                        if (nomeInput) {
-                            nomeInput.value = nomeEmpresa;
-                            adjustNomeInputHeight();
-                        }
-
-                        if (cnpjStatusIcon) {
-                            cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm';
-                            cnpjStatusIcon.textContent = 'check_circle';
-                            cnpjStatusIcon.classList.remove('hidden');
-                        }
-                    } else if (!cnpjCacheMap.has(cleaned)) {
-                        throw new Error("CNPJ não localizado na base da Receita Federal");
+                    if (cnpjStatusIcon) {
+                        cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-emerald-600 text-sm';
+                        cnpjStatusIcon.textContent = 'check_circle';
+                        cnpjStatusIcon.classList.remove('hidden');
                     }
-                } catch (error) {
-                    console.error("Erro ao consultar CNPJ:", error);
-                    if (!cnpjCacheMap.has(cleaned)) {
-                        if (nomeInput) {
-                            nomeInput.value = '';
-                            adjustNomeInputHeight();
-                        }
-                        if (cnpjStatusIcon) {
-                            cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-error text-sm';
-                            cnpjStatusIcon.textContent = 'error';
-                            cnpjStatusIcon.classList.remove('hidden');
-                        }
-                        showToast("CNPJ não encontrado na Receita Federal.");
+                    showToast(`Fornecedor identificado: ${nomeEmpresa}`);
+                } else {
+                    if (cnpjStatusIcon) {
+                        cnpjStatusIcon.className = 'absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-amber-500 text-sm';
+                        cnpjStatusIcon.textContent = 'edit_note';
+                        cnpjStatusIcon.classList.remove('hidden');
                     }
+                    showToast("CNPJ não retornado pelas APIs. Preencha o nome do fornecedor manualmente.");
                 }
             }
 
             cnpjInput?.addEventListener('input', (e) => {
-                let value = e.target.value.replace(/\D/g, '');
-                if (value.length > 14) value = value.slice(0, 14);
+                let digits = e.target.value.replace(/\D/g, '');
+                if (digits.length > 14) digits = digits.slice(0, 14);
 
-                let masked = value;
-                if (value.length > 2) masked = value.replace(/^(\d{2})(\d)/, '$1.$2');
-                if (value.length > 5) masked = masked.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
-                if (value.length > 8) masked = masked.replace(/\.(\d{3})(\d)/, '.$1/$2');
-                if (value.length > 12) masked = masked.replace(/(\d{4})(\d)/, '$1-$2');
+                let masked = digits;
+                if (digits.length > 12) {
+                    masked = digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})$/, '$1.$2.$3/$4-$5');
+                } else if (digits.length > 8) {
+                    masked = digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{1,4})$/, '$1.$2.$3/$4');
+                } else if (digits.length > 5) {
+                    masked = digits.replace(/^(\d{2})(\d{3})(\d{1,3})$/, '$1.$2.$3');
+                } else if (digits.length > 2) {
+                    masked = digits.replace(/^(\d{2})(\d{1,3})$/, '$1.$2');
+                }
+
                 e.target.value = masked;
 
-                // Chamada imediata (0ms) ao atingir 14 dígitos; limpa o nome se o CNPJ for removido ou incompleto
-                if (value.length === 14) {
-                    consultarCNPJReal(value);
+                if (digits.length === 14) {
+                    consultarCNPJReal(digits);
                 } else {
-                    if (nomeInput) {
-                        nomeInput.value = '';
-                        adjustNomeInputHeight();
-                    }
                     if (cnpjStatusIcon) cnpjStatusIcon.classList.add('hidden');
                 }
             });
@@ -1497,15 +1586,17 @@
             document.querySelectorAll('.file-attachment-input').forEach(input => {
                 input.addEventListener('change', (e) => {
                     if (e.target.files && e.target.files[0]) {
-                        const fileName = e.target.files[0].name;
+                        const file = e.target.files[0];
                         const docType = e.target.dataset.docType || 'Documento';
+                        stagedAttachments[docType] = file;
+
                         const labelEl = document.getElementById(`label-${e.target.id}`);
                         if (labelEl) {
-                            labelEl.textContent = `✓ ${fileName}`;
+                            labelEl.textContent = `✓ ${file.name}`;
                             labelEl.classList.remove('text-outline');
                             labelEl.classList.add('text-emerald-600', 'font-bold');
                         }
-                        showToast(`Anexo (${docType}) carregado: ${fileName}`);
+                        showToast(`Anexo (${docType}) selecionado: ${file.name}`);
 
                         // Extração automática via OCR / Parsing do PDF (Simulação com CNPJ real do Nubank)
                         if (cnpjInput && !cnpjInput.value) {
@@ -1640,21 +1731,7 @@
                 renderAprendizesList();
             });
 
-            // View Details Listener
-            document.addEventListener('click', (e) => {
-                const btnView = e.target.closest('.btn-view-rp');
-                if (btnView) {
-                    document.getElementById('detail-rp-num').textContent = btnView.dataset.rp;
-                    document.getElementById('detail-rp-title').textContent = btnView.dataset.title;
-                    document.getElementById('detail-rp-nfe').textContent = btnView.dataset.nfe;
-                    document.getElementById('detail-rp-valor').textContent = btnView.dataset.valor;
-                    document.getElementById('detail-rp-venc').textContent = btnView.dataset.venc;
-                    document.getElementById('detail-rp-status-badge').textContent = btnView.dataset.status;
 
-                    modalDetails.classList.remove('hidden');
-                    modalDetails.classList.add('flex');
-                }
-            });
 
             document.getElementById('btn-close-details')?.addEventListener('click', () => {
                 modalDetails.classList.add('hidden');
@@ -1874,39 +1951,67 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button class="btn-download-att p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 font-semibold text-[11px]" title="Baixar Documento" data-filename="${att.fileName}">
+                        <button class="btn-download-att p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 font-semibold text-[11px]" title="Baixar Documento">
                             <span class="material-symbols-outlined text-base">download</span>
                             <span class="hidden sm:inline">Baixar</span>
                         </button>
-                        <button class="btn-preview-att p-1.5 text-secondary hover:bg-secondary/10 rounded-lg transition-colors" title="Visualizar Documento" data-filename="${att.fileName}">
+                        <button class="btn-preview-att p-1.5 text-secondary hover:bg-secondary/10 rounded-lg transition-colors" title="Visualizar Documento">
                             <span class="material-symbols-outlined text-base">visibility</span>
                         </button>
                     </div>
                 `;
 
                 el.querySelector('.btn-download-att')?.addEventListener('click', () => {
-                    downloadDummyFile(att.fileName);
+                    downloadRealAttachment(att);
                 });
 
                 el.querySelector('.btn-preview-att')?.addEventListener('click', () => {
-                    showToast(`Visualizando documento: ${att.fileName}`);
+                    previewRealAttachment(att);
                 });
 
                 listEl.appendChild(el);
             });
         }
 
-        function downloadDummyFile(fileName) {
-            const blob = new Blob([`Conteudo demonstrativo da Requisição de Pagamento (${fileName})`], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`Download iniciado: ${fileName}`);
+        function downloadRealAttachment(att) {
+            if (!att) return;
+            if (att.fileObj) {
+                const url = URL.createObjectURL(att.fileObj);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = att.fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                showToast(`Download iniciado: ${att.fileName}`);
+            } else {
+                const blob = new Blob([`Conteudo demonstrativo da Requisição de Pagamento (${att.fileName})`], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = att.fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                showToast(`Download iniciado: ${att.fileName}`);
+            }
+        }
+
+        function previewRealAttachment(att) {
+            if (!att) return;
+            if (att.fileObj) {
+                const url = URL.createObjectURL(att.fileObj);
+                const win = window.open(url, '_blank');
+                if (!win) {
+                    downloadRealAttachment(att);
+                } else {
+                    showToast(`Visualizando documento: ${att.fileName}`);
+                }
+            } else {
+                downloadRealAttachment(att);
+            }
         }
 
         function openRPDetailsModal(ticket) {
@@ -1921,8 +2026,8 @@
             document.getElementById('detail-rp-valor').textContent = ticket.valor;
             document.getElementById('detail-rp-pagto').textContent = ticket.pagto;
             document.getElementById('detail-rp-venc').textContent = ticket.venc;
-            document.getElementById('detail-rp-status-badge').textContent = ticket.status;
 
+            renderDetailStatusAction(ticket);
             renderDetailAttachmentsList(ticket);
             renderHistoricoTimeline(ticket);
 
@@ -1930,21 +2035,100 @@
             modalDetails.classList.add('flex');
         }
 
+        // Renderiza badge e botão de transição de status no modal de detalhes
+        function renderDetailStatusAction(ticket) {
+            const container = document.getElementById('detail-status-action-container');
+            const badgeEl = document.getElementById('detail-rp-status-badge');
+            if (!badgeEl) return;
+
+            if (ticket.status === 'Vencida') {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-error-container text-on-error-container';
+            } else if (ticket.status === 'Aprovada') {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-secondary-container text-on-secondary-container';
+            } else if (ticket.status === 'Descida') {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800';
+            } else {
+                badgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700';
+            }
+            badgeEl.textContent = ticket.status;
+
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (ticket.status === 'Lançada') {
+                const btn = document.createElement('button');
+                btn.className = 'px-3 py-1.5 bg-secondary hover:bg-secondary/90 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="material-symbols-outlined text-sm">verified</span>
+                    <span>Marcar como Aprovada</span>
+                `;
+                btn.addEventListener('click', () => {
+                    ticket.status = 'Aprovada';
+                    addHistoricoEvent(ticket.id, 'aprovacao', 'RP aprovada pela Controladoria');
+                    dispatchRpNotification(ticket, 'Aprovada');
+                    saveTicketToFirestore(ticket);
+
+                    renderDetailStatusAction(ticket);
+                    renderHistoricoTimeline(ticket);
+                    renderTicketsList();
+                    renderNotificationsList();
+                    updateNotificationBellBadge();
+                });
+                container.appendChild(btn);
+            } else if (ticket.status === 'Aprovada') {
+                const btn = document.createElement('button');
+                btn.className = 'px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                    <span>Confirmar Descida ao Financeiro</span>
+                `;
+                btn.addEventListener('click', () => {
+                    ticket.status = 'Descida';
+                    addHistoricoEvent(ticket.id, 'descida', 'RP confirmada como descida ao financeiro');
+                    showToast(`RP ${ticket.rp} marcada como DESCIDA AO FINANCEIRO com sucesso!`);
+                    saveTicketToFirestore(ticket);
+
+                    renderDetailStatusAction(ticket);
+                    renderHistoricoTimeline(ticket);
+                    renderTicketsList();
+                    renderNotificationsList();
+                    updateNotificationBellBadge();
+                });
+                container.appendChild(btn);
+            } else if (ticket.status === 'Vencida') {
+                const btnNotify = document.createElement('button');
+                btnNotify.className = 'px-3 py-1.5 bg-error hover:bg-error/90 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1 cursor-pointer';
+                btnNotify.innerHTML = `
+                    <span class="material-symbols-outlined text-sm">warning</span>
+                    <span>Disparar Alerta URGENTE de RP Vencida</span>
+                `;
+                btnNotify.addEventListener('click', () => {
+                    dispatchRpNotification(ticket, 'Vencida');
+                    renderHistoricoTimeline(ticket);
+                    showToast(`Alerta URGENTE de RP Vencida disparado para ${ticket.aprendiz}!`);
+                });
+                container.appendChild(btnNotify);
+            }
+        }
+
         // Handler for attaching additional files inside details modal
         document.getElementById('detail-add-attachment-input')?.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0] && activeTicketDetails) {
                 const file = e.target.files[0];
                 const newAtt = {
-                    id: 'att_' + Date.now(),
+                    id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
                     docType: 'Outro Documento',
                     fileName: file.name,
-                    size: (file.size / 1024).toFixed(0) + ' KB'
+                    size: formatFileSize(file.size),
+                    fileObj: file
                 };
 
                 if (!activeTicketDetails.anexos) activeTicketDetails.anexos = [];
                 activeTicketDetails.anexos.push(newAtt);
 
+                addHistoricoEvent(activeTicketDetails.id, 'anexo', `Novo anexo (${file.name}) adicionado à RP`);
                 renderDetailAttachmentsList(activeTicketDetails);
+                renderHistoricoTimeline(activeTicketDetails);
                 showToast(`Novo anexo (${file.name}) adicionado a esta RP com sucesso!`);
                 e.target.value = '';
             }
@@ -2018,7 +2202,7 @@
                         <div class="flex items-center gap-2 mt-1">
                             <span class="flex items-center gap-0.5 text-[10px] text-on-surface-variant font-medium">
                                 <span class="material-symbols-outlined text-[12px]">person</span>
-                                ${ev.usuario}
+                                ${ev.usuario || ev.autor || (authState && authState.user ? authState.user.name : 'Controladoria MBR')}
                             </span>
                             <span class="text-outline/60 text-[10px]">•</span>
                             <span class="flex items-center gap-0.5 text-[10px] font-mono text-outline">
@@ -2031,58 +2215,236 @@
             }).join('');
         }
 
+        // Utility Date Parser (DD/MM/YYYY or YYYY-MM-DD)
+        function parsePtBrDate(dateStr) {
+            if (!dateStr) return null;
+            if (dateStr instanceof Date) return dateStr;
+            try {
+                if (typeof dateStr === 'string' && dateStr.includes('/')) {
+                    const parts = dateStr.split('/');
+                    if (parts.length === 3) {
+                        const day = parseInt(parts[0], 10);
+                        const month = parseInt(parts[1], 10) - 1;
+                        const year = parseInt(parts[2], 10);
+                        return new Date(year, month, day);
+                    }
+                } else if (typeof dateStr === 'string' && dateStr.includes('-')) {
+                    const parts = dateStr.split('-');
+                    if (parts.length === 3) {
+                        const year = parseInt(parts[0], 10);
+                        const month = parseInt(parts[1], 10) - 1;
+                        const day = parseInt(parts[2], 10);
+                        return new Date(year, month, day);
+                    }
+                }
+                const parsed = new Date(dateStr);
+                return isNaN(parsed.getTime()) ? null : parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
         // Smart Notification Date Engine (2 business days before due date + course day adjustment)
         function calculateSmartNotificationDate(vencimentoStr, aprendizNome) {
             if (!vencimentoStr) return null;
 
-            let vencDate;
-            if (vencimentoStr.includes('/')) {
-                const parts = vencimentoStr.split('/');
-                vencDate = new Date(parts[2], parts[1] - 1, parts[0]);
-            } else {
-                vencDate = new Date(vencimentoStr);
-            }
-            if (isNaN(vencDate.getTime())) return null;
+            const vencDate = parsePtBrDate(vencimentoStr);
+            if (!vencDate || isNaN(vencDate.getTime())) return null;
 
             const dayMap = {
                 'Domingo': 0, 'Segunda-feira': 1, 'Terça-feira': 2, 'Quarta-feira': 3, 
                 'Quinta-feira': 4, 'Sexta-feira': 5, 'Sábado': 6
             };
             const aprendizData = aprendizesFirebaseData.find(a => a.nome === aprendizNome);
-            const courseDayNum = aprendizData ? dayMap[aprendizData.diaCurso] : null;
+            const courseDayNum = (aprendizData && aprendizData.diaCurso) ? dayMap[aprendizData.diaCurso] : null;
 
             let targetDate = new Date(vencDate);
-            let daysToSubtract = 2;
+            let businessDaysCount = 0;
 
-            if (courseDayNum !== null && vencDate.getDay() === courseDayNum) {
-                daysToSubtract = 3; // Shift further back if due date lands on course day
-            }
-
-            while (daysToSubtract > 0) {
+            // Recua 2 dias úteis
+            while (businessDaysCount < 2) {
                 targetDate.setDate(targetDate.getDate() - 1);
                 const dayOfWeek = targetDate.getDay();
-                if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Monday to Friday only
-                    daysToSubtract--;
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Ignora Fim de Semana (Sáb/Dom)
+                    businessDaysCount++;
                 }
+            }
+
+            // Se a data de cobrança cair EXATAMENTE no dia do curso do aprendiz, recua mais 1 dia útil
+            if (courseDayNum !== null && targetDate.getDay() === courseDayNum) {
+                do {
+                    targetDate.setDate(targetDate.getDate() - 1);
+                } while (targetDate.getDay() === 0 || targetDate.getDay() === 6);
             }
 
             return targetDate;
         }
 
-        // Render Notifications Central Modal
+        // Função central de disparo de notificações via Google Apps Script (Disparo Imediato Sem Servidor)
+        function dispatchRpNotification(ticket, tipoNotificacao, isAutomatic = false) {
+            if (!ticket) return;
+
+            const recipientEmail = (authState && authState.user && authState.user.email) 
+                ? authState.user.email 
+                : 'j_melgaco@makita.com.br';
+
+            let historicoMsg = '';
+            let toastMsg = '';
+
+            if (tipoNotificacao === 'Lançada') {
+                historicoMsg = "Notificação de RP Lançada enviada para o e-mail " + recipientEmail;
+                toastMsg = "Notificação enviada e disparada via Gmail para " + recipientEmail + "!";
+            } else if (tipoNotificacao === 'Cobrança' || tipoNotificacao === 'Aprovada') {
+                historicoMsg = "Cobrança de descida (" + tipoNotificacao + ") enviada para " + recipientEmail;
+                toastMsg = "Cobrança enviada e disparada via Gmail para " + recipientEmail + "!";
+            } else {
+                historicoMsg = "Notificação (" + tipoNotificacao + ") enviada para " + recipientEmail;
+                toastMsg = "Notificação enviada e disparada via Gmail para " + recipientEmail + "!";
+            }
+
+            // 1. Grava no Histórico do Ticket
+            addHistoricoEvent(ticket.id, 'cobranca', historicoMsg);
+            if (!isAutomatic) showToast("Disparando e-mail...");
+
+            // 2. DISPARO IMEDIATO PARA O APPS SCRIPT
+            const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQwSQTQ0F1gW7fFMZqdUXNWhEiul36OBWgKzMMnFMhQxdVS58Z0SLkbKFsBc0tNDDzJw/exec";
+
+            const payload = {
+                to: recipientEmail,
+                rp: ticket.rp || '',
+                nfe: ticket.nfe || ticket.nfeNumber || ticket.notaFiscal || 'Não informada',
+                fornecedor: ticket.fornecedor || ticket.fornecedorNome || ticket.nomeFornecedor || 'Fornecedor Cadastrado',
+                cnpj: ticket.cnpj || '',
+                tipo: tipoNotificacao || '',
+                aprendiz: ticket.aprendiz || '',
+                referente: ticket.referente || '',
+                pagto: ticket.pagto || '',
+                valor: ticket.valor || '',
+                venc: ticket.venc || '',
+                imputadoPor: authState.user ? authState.user.name : 'Sistema',
+                imputadoPorEmail: recipientEmail
+            };
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Evita bloqueios de segurança do navegador (CORS)
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                if (!isAutomatic) showToast(toastMsg);
+            }).catch((error) => {
+                console.error("Erro no disparo:", error);
+                if (!isAutomatic) showToast("Erro ao contatar o servidor de e-mails.");
+            });
+
+            // 3. Registro no Firestore para acionamento do listener real-time (Garantia Dupla de Envio)
+            if (db) {
+                try {
+                    db.collection('emails_pendentes').add({
+                        to: recipientEmail,
+                        ticketId: ticket.id,
+                        rp: ticket.rp,
+                        nfe: ticket.nfe || 'Não informada',
+                        fornecedor: ticket.fornecedor || 'Fornecedor Cadastrado',
+                        tipo: tipoNotificacao,
+                        aprendiz: ticket.aprendiz,
+                        valor: ticket.valor,
+                        imputadoPor: authState.user ? authState.user.name : 'Sistema',
+                        imputadoPorEmail: recipientEmail,
+                        status: 'pendente',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch (e) {
+                    console.warn("Erro ao salvar registro de e-mail no Firestore:", e);
+                }
+            }
+        }
+
+        // Verifica e dispara cobranças automáticas com base na data inteligente e dia do curso
+        function checkAutomaticCobrancas() {
+            if (!ticketsData || ticketsData.length === 0) return;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const dispatchedTodayKey = "makita_dispatched_cobrancas_" + today.toISOString().split('T')[0];
+            let dispatchedSet = new Set(JSON.parse(localStorage.getItem(dispatchedTodayKey) || '[]'));
+
+            ticketsData.forEach(ticket => {
+                if (!ticket || ticket.status === 'Descida') return;
+
+                const vencDate = parsePtBrDate(ticket.venc);
+                if (!vencDate) return;
+
+                const cobrancaTargetDate = calculateSmartNotificationDate(ticket.venc, ticket.aprendiz);
+                if (!cobrancaTargetDate) return;
+
+                cobrancaTargetDate.setHours(0, 0, 0, 0);
+                vencDate.setHours(0, 0, 0, 0);
+
+                let tipoNotificacao = null;
+
+                if (today > vencDate) {
+                    if (ticket.status !== 'Vencida') {
+                        ticket.status = 'Vencida';
+                        saveTicketToFirestore(ticket);
+                    }
+                    tipoNotificacao = 'Vencida';
+                } else if (today >= cobrancaTargetDate) {
+                    tipoNotificacao = 'Cobrança';
+                }
+
+                if (tipoNotificacao) {
+                    const ticketKey = ticket.id + "_" + tipoNotificacao;
+                    if (!dispatchedSet.has(ticketKey)) {
+                        dispatchedSet.add(ticketKey);
+                        localStorage.setItem(dispatchedTodayKey, JSON.stringify(Array.from(dispatchedSet)));
+
+                        // Dispara a notificação de cobrança/vencimento 100% AUTOMÁTICA enviando { tipo: "Cobrança" / "Vencida", rp: ... }
+                        dispatchRpNotification(ticket, tipoNotificacao, true);
+                    }
+                }
+            });
+        }
+
+        // Atualização do sino de notificações interativo com contagem real
+        function updateNotificationBellBadge() {
+            checkAutomaticCobrancas();
+
+            const badgeEl = document.getElementById('nav-notifications-badge');
+            if (!badgeEl) return;
+
+            const pendingTickets = ticketsData.filter(t => t.status !== 'Descida');
+            const count = pendingTickets.length;
+
+            if (count > 0) {
+                badgeEl.textContent = count;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+        }
+
+        // Render Notifications Central Modal (Três Seções Independentes: Lançada, Aprovada e Vencida)
         function renderNotificationsList() {
             const container = document.getElementById('notifications-list-container');
             const countBadge = document.getElementById('notifications-count-badge');
             if (!container) return;
 
-            const pendingTickets = ticketsData.filter(t => t.status !== 'Descida');
+            const ticketsLancadas = ticketsData.filter(t => t.status === 'Lançada');
+            const ticketsAprovadas = ticketsData.filter(t => t.status === 'Aprovada');
+            const ticketsVencidas = ticketsData.filter(t => t.status === 'Vencida');
+            const totalPendentes = ticketsLancadas.length + ticketsAprovadas.length + ticketsVencidas.length;
+
             if (countBadge) {
-                countBadge.textContent = `${pendingTickets.length} Pendente${pendingTickets.length === 1 ? '' : 's'}`;
+                countBadge.textContent = `${totalPendentes} Pendente${totalPendentes === 1 ? '' : 's'}`;
             }
 
             container.innerHTML = '';
 
-            if (pendingTickets.length === 0) {
+            if (totalPendentes === 0) {
                 container.innerHTML = `
                     <div class="p-6 text-center text-outline bg-surface-container-low rounded-xl text-xs">
                         <span class="material-symbols-outlined text-3xl mb-1 block text-emerald-600">task_alt</span>
@@ -2092,176 +2454,404 @@
                 return;
             }
 
-            pendingTickets.forEach(ticket => {
-                const notifDate = calculateSmartNotificationDate(ticket.venc, ticket.aprendiz);
-                const notifDateFormatted = notifDate ? notifDate.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : '2 dias antes';
-                const card = document.createElement('div');
-                card.className = 'interactive-card bg-surface border border-outline-variant/40 rounded-xl p-4 space-y-3 shadow-sm hover:border-primary/50';
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-amber-600 text-lg">warning</span>
-                            <span class="font-mono font-bold text-xs text-primary">${ticket.rp}</span>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${ticket.status}</span>
+            // ==========================================
+            // SEÇÃO A — Alertas de Notificação (RP Lançada)
+            // ==========================================
+            if (ticketsLancadas.length > 0) {
+                const secA = document.createElement('div');
+                secA.className = 'space-y-3 mb-5';
+                secA.innerHTML = `
+                    <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-primary text-base">info</span>
+                            <span class="text-xs font-bold uppercase text-primary tracking-wider">Seção A — Alertas de Notificação (RP Lançada)</span>
                         </div>
-                        <span class="text-[10px] font-mono font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded">Notificar: ${notifDateFormatted}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">${ticketsLancadas.length} Pendente${ticketsLancadas.length === 1 ? '' : 's'}</span>
                     </div>
-
-                    <p class="text-xs text-on-surface leading-relaxed font-medium bg-surface-container-low/60 p-3 rounded-lg border border-outline-variant/30">
-                        "Olá <strong class="text-primary">${ticket.aprendiz}</strong>! A RP <strong class="font-mono">${ticket.rp}</strong> do fornecedor <strong>${ticket.fornecedor || 'Não informado'}</strong> (NFe <span class="font-mono">${ticket.nfe}</span>), com vencimento em <strong>${ticket.venc}</strong>, está APROVADA! A RP já foi descida ao financeiro?"
-                    </p>
-
-                    <div class="flex items-center justify-end gap-2 pt-1">
-                        <button class="btn-email-notify px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold uppercase rounded-lg transition-all flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm text-primary">mail</span>
-                            <span>Notificar por E-mail</span>
-                        </button>
-                        <button class="btn-confirm-descida px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">check_circle</span>
-                            <span>Confirmar Descida</span>
-                        </button>
-                    </div>
+                    <div class="space-y-3" id="notif-sec-a-cards"></div>
                 `;
+                container.appendChild(secA);
 
-                card.querySelector('.btn-confirm-descida')?.addEventListener('click', () => {
-                    ticket.status = 'Descida';
-                    addHistoricoEvent(ticket.id, 'descida', 'RP confirmada como descida ao financeiro');
-                    renderTicketsList();
-                    renderNotificationsList();
-                    showToast(`RP ${ticket.rp} marcada como DESCIDA AO FINANCEIRO com sucesso!`);
+                const secACardsContainer = secA.querySelector('#notif-sec-a-cards');
+                ticketsLancadas.forEach(ticket => {
+                    const card = document.createElement('div');
+                    card.className = 'interactive-card bg-surface border border-outline-variant/40 rounded-xl p-4 space-y-3 shadow-sm hover:border-primary/50';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-lg">info</span>
+                                <span class="font-mono font-bold text-xs text-primary">${ticket.rp}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">Lançada</span>
+                            </div>
+                            <span class="text-[10px] font-mono font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded">Valor: ${ticket.valor}</span>
+                        </div>
+
+                        <p class="text-xs text-on-surface leading-relaxed font-medium bg-surface-container-low/60 p-3 rounded-lg border border-outline-variant/30">
+                            "Olá <strong class="text-primary">${ticket.aprendiz}</strong>! A RP <strong class="font-mono">${ticket.rp}</strong> do fornecedor <strong>${ticket.fornecedor || 'Não informado'}</strong> (NFe <span class="font-mono">${ticket.nfe}</span>) foi <strong>LANÇADA</strong>. Acompanhe a aprovação no Portal MBR para posterior descida ao financeiro."
+                        </p>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button class="btn-email-notify-lancada px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold uppercase rounded-lg transition-all flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">mail</span>
+                                <span>Notificar por E-mail</span>
+                            </button>
+                        </div>
+                    `;
+
+                    card.querySelector('.btn-email-notify-lancada')?.addEventListener('click', () => {
+                        dispatchRpNotification(ticket, 'Lançada');
+                        renderHistoricoTimeline(ticket);
+                    });
+
+                    secACardsContainer.appendChild(card);
                 });
+            }
 
-                card.querySelector('.btn-email-notify')?.addEventListener('click', () => {
-                    const aprendizData = aprendizesFirebaseData.find(a => a.nome === ticket.aprendiz);
-                    const email = aprendizData ? aprendizData.email : `${ticket.aprendiz.toLowerCase().replace(/\s+/g, '.')}@makita.com.br`;
-                    addHistoricoEvent(ticket.id, 'cobranca', `Cobrança de descida enviada por e-mail para ${email}`);
-                    showToast(`Cobrança de descida enviada por e-mail para ${email}!`);
+            // ==========================================
+            // SEÇÃO B — Alertas de Notificação (Descer RP ao Financeiro)
+            // ==========================================
+            if (ticketsAprovadas.length > 0) {
+                const secB = document.createElement('div');
+                secB.className = 'space-y-3 mb-5';
+                secB.innerHTML = `
+                    <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-amber-600 text-base">warning</span>
+                            <span class="text-xs font-bold uppercase text-amber-800 tracking-wider">Seção B — Alertas de Notificação (Descer RP ao Financeiro)</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 uppercase">${ticketsAprovadas.length} Pendente${ticketsAprovadas.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <div class="space-y-3" id="notif-sec-b-cards"></div>
+                `;
+                container.appendChild(secB);
+
+                const secBCardsContainer = secB.querySelector('#notif-sec-b-cards');
+                ticketsAprovadas.forEach(ticket => {
+                    const notifDate = calculateSmartNotificationDate(ticket.venc, ticket.aprendiz);
+                    const notifDateFormatted = notifDate ? notifDate.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) : '2 dias antes';
+
+                    const card = document.createElement('div');
+                    card.className = 'interactive-card bg-surface border border-outline-variant/40 rounded-xl p-4 space-y-3 shadow-sm hover:border-primary/50';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-amber-600 text-lg">warning</span>
+                                <span class="font-mono font-bold text-xs text-primary">${ticket.rp}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 uppercase">Aprovada</span>
+                            </div>
+                            <span class="text-[10px] font-mono font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded">Notificar: ${notifDateFormatted}</span>
+                        </div>
+
+                        <p class="text-xs text-on-surface leading-relaxed font-medium bg-surface-container-low/60 p-3 rounded-lg border border-outline-variant/30">
+                            "Olá <strong class="text-primary">${ticket.aprendiz}</strong>! A RP <strong class="font-mono">${ticket.rp}</strong> do fornecedor <strong>${ticket.fornecedor || 'Não informado'}</strong> (NFe <span class="font-mono">${ticket.nfe}</span>), com vencimento em <strong>${ticket.venc}</strong>, está <strong>APROVADA</strong>! A RP já foi descida ao financeiro?"
+                        </p>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button class="btn-email-notify-aprovada px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold uppercase rounded-lg transition-all flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">mail</span>
+                                <span>Notificar por E-mail</span>
+                            </button>
+                            <button class="btn-confirm-descida-aprovada px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">check_circle</span>
+                                <span>Confirmar Descida</span>
+                            </button>
+                        </div>
+                    `;
+
+                    card.querySelector('.btn-confirm-descida-aprovada')?.addEventListener('click', () => {
+                        ticket.status = 'Descida';
+                        addHistoricoEvent(ticket.id, 'descida', 'RP confirmada como descida ao financeiro');
+                        saveTicketToFirestore(ticket);
+                        renderTicketsList();
+                        renderNotificationsList();
+                        updateNotificationBellBadge();
+                        showToast(`RP ${ticket.rp} marcada como DESCIDA AO FINANCEIRO com sucesso!`);
+                    });
+
+                    card.querySelector('.btn-email-notify-aprovada')?.addEventListener('click', () => {
+                        dispatchRpNotification(ticket, 'Aprovada');
+                        renderHistoricoTimeline(ticket);
+                    });
+
+                    secBCardsContainer.appendChild(card);
                 });
+            }
 
-                container.appendChild(card);
-            });
+            // ==========================================
+            // SEÇÃO C — Alertas URGENTES (RPs Vencidas)
+            // ==========================================
+            if (ticketsVencidas.length > 0) {
+                const secC = document.createElement('div');
+                secC.className = 'space-y-3';
+                secC.innerHTML = `
+                    <div class="flex items-center justify-between pb-1 border-b border-error/30">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-error text-base">error</span>
+                            <span class="text-xs font-bold uppercase text-error tracking-wider">Seção C — Alertas URGENTES (RPs Vencidas)</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-error/10 text-error uppercase">${ticketsVencidas.length} Vencida${ticketsVencidas.length === 1 ? '' : 's'}</span>
+                    </div>
+                    <div class="space-y-3" id="notif-sec-c-cards"></div>
+                `;
+                container.appendChild(secC);
+
+                const secCCardsContainer = secC.querySelector('#notif-sec-c-cards');
+                ticketsVencidas.forEach(ticket => {
+                    const card = document.createElement('div');
+                    card.className = 'interactive-card bg-red-50/50 border border-error/40 rounded-xl p-4 space-y-3 shadow-sm hover:border-error';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-error text-lg">error</span>
+                                <span class="font-mono font-bold text-xs text-error">${ticket.rp}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-error-container text-on-error-container uppercase">Vencida</span>
+                            </div>
+                            <span class="text-[10px] font-mono font-bold text-error bg-error-container/40 px-2 py-0.5 rounded">Venceu em: ${ticket.venc}</span>
+                        </div>
+
+                        <p class="text-xs text-on-surface leading-relaxed font-medium bg-white/80 p-3 rounded-lg border border-error/20">
+                            "URGENTE: Olá <strong class="text-error">${ticket.aprendiz}</strong>! A RP <strong class="font-mono">${ticket.rp}</strong> do fornecedor <strong>${ticket.fornecedor || 'Não informado'}</strong> (NFe <span class="font-mono">${ticket.nfe}</span>), venceu em <strong>${ticket.venc}</strong> e consta como <strong>VENCIDA</strong>! Regularize a descida ao financeiro o mais rápido possível."
+                        </p>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button class="btn-email-notify-vencida px-3 py-1.5 bg-error text-white hover:bg-error/90 text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">mail</span>
+                                <span>Reenviar Alerta Urgente</span>
+                            </button>
+                            <button class="btn-confirm-descida-vencida px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold uppercase rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">check_circle</span>
+                                <span>Confirmar Descida</span>
+                            </button>
+                        </div>
+                    `;
+
+                    card.querySelector('.btn-confirm-descida-vencida')?.addEventListener('click', () => {
+                        ticket.status = 'Descida';
+                        addHistoricoEvent(ticket.id, 'descida', 'RP confirmada como descida ao financeiro após vencimento');
+                        saveTicketToFirestore(ticket);
+                        renderTicketsList();
+                        renderNotificationsList();
+                        updateNotificationBellBadge();
+                        showToast(`RP ${ticket.rp} marcada como DESCIDA AO FINANCEIRO com sucesso!`);
+                    });
+
+                    card.querySelector('.btn-email-notify-vencida')?.addEventListener('click', () => {
+                        dispatchRpNotification(ticket, 'Vencida');
+                        renderHistoricoTimeline(ticket);
+                    });
+
+                    secCCardsContainer.appendChild(card);
+                });
+            }
         }
 
 
 
-        // Form Submit Handler for Nova RP / Editar RP (com Validação Anti-Duplicidade)
+        // Form Submit Handler for Nova RP / Editar RP (com Validação Robustecida)
         document.getElementById('form-nova-rp')?.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const formRP = e.target;
-            const editingId = formRP.dataset.editingId;
+            try {
+                const formRP = e.target;
+                const editingId = formRP.dataset.editingId;
 
-            const numRpRaw = document.getElementById('input-num-rp').value.trim();
-            const numRp = numRpRaw.startsWith('RP-') ? numRpRaw : `RP-2023-${numRpRaw}`;
-            const referente = document.getElementById('input-referente').value;
-            const valor = document.getElementById('input-valor').value.trim();
-            const fornecedorCnpj = document.getElementById('input-fornecedor-cnpj').value.trim();
-            const fornecedorNome = document.getElementById('input-fornecedor-nome').value.trim();
-            const nfe = document.getElementById('input-nfe').value.trim();
-            const pagto = document.getElementById('input-pagto').value;
-            const vencimentoRaw = document.getElementById('input-vencimento').value;
-            const aprendiz = document.getElementById('input-aprendiz-responsavel').value || authState.user.name;
+                const numRpRaw = (document.getElementById('input-num-rp')?.value || '').trim();
+                let numRp = numRpRaw ? (numRpRaw.startsWith('RP-') ? numRpRaw : `RP-${numRpRaw}`) : `RP-${generateUniqueRpNumber()}`;
+                
+                const referente = document.getElementById('input-referente')?.value || 'Despesa';
+                const valor = (document.getElementById('input-valor')?.value || '').trim() || 'R$ 0,00';
+                const fornecedorCnpj = (document.getElementById('input-fornecedor-cnpj')?.value || '').trim();
+                const fornecedorNome = (document.getElementById('input-fornecedor-nome')?.value || '').trim();
+                const nfe = (document.getElementById('input-nfe')?.value || '').trim();
+                const pagto = document.getElementById('input-pagto')?.value || 'Boleto';
+                const vencimentoRaw = document.getElementById('input-vencimento')?.value || '';
+                const aprendiz = document.getElementById('input-aprendiz-responsavel')?.value || (authState && authState.user ? authState.user.name : "Jonathan Melgaço");
 
-            // Formatar Data de Vencimento
-            let vencFormatted = vencimentoRaw;
-            if (vencimentoRaw && vencimentoRaw.includes('-')) {
-                const parts = vencimentoRaw.split('-');
-                vencFormatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-
-            // === VALIDAÇÃO ANTI-DUPLICIDADE ===
-            const cleanNfe = nfe.replace(/\D/g, '');
-            const cleanNumRp = numRp.replace(/\D/g, '');
-
-            const duplicate = ticketsData.find(t => {
-                if (editingId && t.id === editingId) return false;
-                const tCleanNfe = t.nfe ? t.nfe.replace(/\D/g, '') : '';
-                const tCleanRp = t.rp ? t.rp.replace(/\D/g, '') : '';
-
-                const nfeMatch = cleanNfe && tCleanNfe && cleanNfe === tCleanNfe;
-                const rpMatch = cleanNumRp && tCleanRp && cleanNumRp === tCleanRp;
-
-                return nfeMatch || rpMatch;
-            });
-
-            if (duplicate) {
-                showToast(`❌ PAGAMENTO DUPLICADO DETECTADO! A NFe ${nfe || numRp} já foi lançada anteriormente por ${duplicate.aprendiz}!`);
-                const nfeInputEl = document.getElementById('input-nfe');
-                if (nfeInputEl) {
-                    nfeInputEl.classList.add('border-error', 'ring-2', 'ring-error');
-                    setTimeout(() => nfeInputEl.classList.remove('border-error', 'ring-2', 'ring-error'), 4000);
+                // Formatar Data de Vencimento
+                let vencFormatted = vencimentoRaw;
+                if (vencimentoRaw && vencimentoRaw.includes('-')) {
+                    const parts = vencimentoRaw.split('-');
+                    vencFormatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
                 }
-                return;
-            }
 
-            if (editingId) {
-                // Editar RP existente
-                const target = ticketsData.find(t => t.id === editingId);
-                if (target) {
-                    const mudancas = [];
-                    if (target.rp !== numRp) mudancas.push(`RP: ${target.rp} → ${numRp}`);
-                    if (target.referente !== referente) mudancas.push(`Referente: ${target.referente} → ${referente}`);
-                    if (target.valor !== valor) mudancas.push(`Valor: ${target.valor} → ${valor}`);
-                    if (target.pagto !== pagto) mudancas.push(`Forma Pagto: ${target.pagto} → ${pagto}`);
-                    if (vencFormatted && target.venc !== vencFormatted) mudancas.push(`Vencimento: ${target.venc} → ${vencFormatted}`);
+                // === VALIDAÇÃO ANTI-DUPLICIDADE RIGOROSA ===
+                const cleanNfe = nfe ? nfe.replace(/\D/g, '') : '';
 
-                    target.rp = numRp;
-                    target.referente = referente;
-                    target.valor = valor;
-                    target.cnpj = fornecedorCnpj;
-                    target.fornecedor = fornecedorNome || target.fornecedor;
-                    target.nfe = nfe;
-                    target.pagto = pagto;
-                    target.venc = vencFormatted || target.venc;
-                    target.aprendiz = aprendiz;
-
-                    const descEdicao = mudancas.length > 0
-                        ? `RP editada: ${mudancas.join('; ')}`
-                        : 'RP editada (sem alterações de campos principais)';
-                    addHistoricoEvent(editingId, 'edicao', descEdicao);
-                    showToast(`RP ${numRp} atualizada com sucesso!`);
+                // Valida se outra RP (diferente da atual se editando) já possui exatamente essa NFe (com pelo menos 3 números)
+                if (cleanNfe.length >= 3) {
+                    const dupNfe = ticketsData.find(t => (!editingId || t.id !== editingId) && t.nfe && t.nfe.replace(/\D/g, '') === cleanNfe);
+                    if (dupNfe) {
+                        showToast(`❌ PAGAMENTO DUPLICADO! A NFe ${nfe} já foi lançada anteriormente por ${dupNfe.aprendiz}!`);
+                        const nfeInputEl = document.getElementById('input-nfe');
+                        if (nfeInputEl) {
+                            nfeInputEl.classList.add('border-error', 'ring-2', 'ring-error');
+                            setTimeout(() => nfeInputEl.classList.remove('border-error', 'ring-2', 'ring-error'), 4000);
+                        }
+                        return;
+                    }
                 }
-            } else {
-                // Cadastrar Nova RP
-                const newId = String(Date.now());
-                const newTicket = {
-                    id: newId,
-                    rp: numRp,
-                    nfe: nfe || `#00${Math.floor(10000 + Math.random() * 90000)}`,
-                    aprendiz: aprendiz,
-                    referente: referente,
-                    pagto: pagto,
-                    valor: valor,
-                    venc: vencFormatted || '15/12/2026',
-                    status: 'Lançada',
-                    cnpj: fornecedorCnpj,
-                    fornecedor: fornecedorNome || 'Fornecedor Cadastrado',
-                    historico: [],
-                    anexos: [
-                        { id: 'a1', docType: 'Nota Fiscal', fileName: `NFe_${numRpRaw}.pdf`, size: '1.2 MB' },
-                        { id: 'a2', docType: 'Boleto', fileName: `Boleto_${numRpRaw}.pdf`, size: '540 KB' }
-                    ]
-                };
-                ticketsData.unshift(newTicket);
-                addHistoricoEvent(newId, 'lancamento', `RP lançada no sistema MBR — Fornecedor: ${fornecedorNome || 'Não informado'}`);
-                showToast(`Nova RP ${numRp} lançada com sucesso!`);
+
+                if (editingId) {
+                    // Editar RP existente
+                    const target = ticketsData.find(t => t.id === editingId);
+                    if (target) {
+                        const mudancas = [];
+                        if (target.rp !== numRp) mudancas.push(`RP: ${target.rp} → ${numRp}`);
+                        if (target.referente !== referente) mudancas.push(`Referente: ${target.referente} → ${referente}`);
+                        if (target.valor !== valor) mudancas.push(`Valor: ${target.valor} → ${valor}`);
+                        if (target.pagto !== pagto) mudancas.push(`Forma Pagto: ${target.pagto} → ${pagto}`);
+                        if (vencFormatted && target.venc !== vencFormatted) mudancas.push(`Vencimento: ${target.venc} → ${vencFormatted}`);
+
+                        target.rp = numRp;
+                        target.referente = referente;
+                        target.valor = valor;
+                        target.cnpj = fornecedorCnpj;
+                        target.fornecedor = fornecedorNome || target.fornecedor;
+                        target.nfe = nfe;
+                        target.pagto = pagto;
+                        target.venc = vencFormatted || target.venc;
+                        target.aprendiz = aprendiz;
+
+                        const descEdicao = mudancas.length > 0
+                            ? `RP editada: ${mudancas.join('; ')}`
+                            : 'RP editada (sem alterações de campos principais)';
+                        
+                        const vencParsedEdit = parsePtBrDate(target.venc);
+                        const nowZeroEdit = new Date();
+                        nowZeroEdit.setHours(0, 0, 0, 0);
+                        if (vencParsedEdit && vencParsedEdit < nowZeroEdit && target.status !== 'Descida') {
+                            target.status = 'Vencida';
+                            dispatchRpNotification(target, 'Vencida', true);
+                        }
+
+                        addHistoricoEvent(editingId, 'edicao', descEdicao);
+                        saveTicketToFirestore(target);
+                        showToast(`RP ${numRp} atualizada com sucesso!`);
+                    }
+                } else {
+                    // Cadastrar Nova RP
+                    // Garante número único de RP
+                    if (ticketsData.some(t => t.rp === numRp)) {
+                        numRp = `RP-${generateUniqueRpNumber()}`;
+                    }
+
+                    const newId = String(Date.now());
+                    const newAnexos = [];
+                    ['Nota Fiscal', 'Boleto', 'Extrato'].forEach(docType => {
+                        const file = stagedAttachments[docType];
+                        if (file) {
+                            newAnexos.push({
+                                id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                                docType: docType,
+                                fileName: file.name,
+                                size: formatFileSize(file.size),
+                                fileObj: file
+                            });
+                        }
+                    });
+
+                    const vencParsed = parsePtBrDate(vencFormatted);
+                    const nowZero = new Date();
+                    nowZero.setHours(0, 0, 0, 0);
+
+                    let initialStatus = 'Lançada';
+                    if (vencParsed && vencParsed < nowZero) {
+                        initialStatus = 'Vencida';
+                    }
+
+                    const newTicket = {
+                        id: newId,
+                        rp: numRp,
+                        nfe: nfe || `#00${Math.floor(10000 + Math.random() * 90000)}`,
+                        aprendiz: aprendiz,
+                        referente: referente,
+                        pagto: pagto,
+                        valor: valor,
+                        venc: vencFormatted || '15/12/2026',
+                        status: initialStatus,
+                        cnpj: fornecedorCnpj,
+                        fornecedor: fornecedorNome || 'Fornecedor Cadastrado',
+                        historico: [],
+                        anexos: newAnexos
+                    };
+                    ticketsData.unshift(newTicket);
+                    addHistoricoEvent(newId, 'lancamento', `RP lançada no sistema MBR — Fornecedor: ${fornecedorNome || 'Não informado'}`);
+                    dispatchRpNotification(newTicket, initialStatus, false);
+                    saveTicketToFirestore(newTicket);
+                    resetStagedAttachments();
+                    showToast(`Nova RP ${numRp} lançada com sucesso!`);
+                }
+
+                // Fechar modal e resetar formulário
+                delete formRP.dataset.editingId;
+                formRP.reset();
+                const modalRP = document.getElementById('modal-nova-rp');
+                if (modalRP) {
+                    modalRP.classList.add('hidden');
+                    modalRP.classList.remove('flex');
+                }
+
+                showMainContent();
+                renderTicketsList();
+                updateNotificationBellBadge();
+            } catch (err) {
+                console.error("Erro no processamento do formulário:", err);
+                showToast("Erro ao salvar RP: " + err.message);
             }
-
-            // Fechar modal e resetar formulário
-            delete formRP.dataset.editingId;
-            formRP.reset();
-            const modalRP = document.getElementById('modal-nova-rp');
-            modalRP?.classList.add('hidden');
-            modalRP?.classList.remove('flex');
-
-            renderTicketsList();
         });
+
+        function editRPTicket(id) {
+            const ticket = ticketsData.find(t => t.id === id);
+            if (!ticket) return;
+
+            const modalRP = document.getElementById('modal-nova-rp');
+            const formRP = document.getElementById('form-nova-rp');
+            if (!modalRP || !formRP) return;
+
+            formRP.dataset.editingId = id;
+
+            let numRpRaw = ticket.rp || '';
+            numRpRaw = numRpRaw.replace(/^RP-\d{4}-/, '');
+
+            const inputNumRp = document.getElementById('input-num-rp');
+            const inputRef = document.getElementById('input-referente');
+            const inputValor = document.getElementById('input-valor');
+            const inputCnpj = document.getElementById('input-fornecedor-cnpj');
+            const inputNome = document.getElementById('input-fornecedor-nome');
+            const inputNfe = document.getElementById('input-nfe');
+            const inputPagto = document.getElementById('input-pagto');
+            const inputVenc = document.getElementById('input-vencimento');
+            const inputAprendiz = document.getElementById('input-aprendiz-responsavel');
+
+            if (inputNumRp) inputNumRp.value = numRpRaw;
+            if (inputRef) inputRef.value = ticket.referente || '';
+            if (inputValor) inputValor.value = ticket.valor || '';
+            if (inputCnpj) inputCnpj.value = ticket.cnpj || '';
+            if (inputNome) inputNome.value = ticket.fornecedor || '';
+            if (inputNfe) inputNfe.value = ticket.nfe || '';
+            if (inputPagto) inputPagto.value = ticket.pagto || '';
+
+            if (inputVenc) {
+                if (ticket.venc && ticket.venc.includes('/')) {
+                    const parts = ticket.venc.split('/');
+                    inputVenc.value = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                } else {
+                    inputVenc.value = ticket.venc || '';
+                }
+            }
+
+            if (inputAprendiz) inputAprendiz.value = ticket.aprendiz || authState.user.name;
+
+            modalRP.classList.remove('hidden');
+            modalRP.classList.add('flex');
+        }
 
         function deleteRPTicket(id) {
             const target = ticketsData.find(t => t.id === id);
             ticketsData = ticketsData.filter(t => t.id !== id);
+            deleteTicketFromFirestore(id);
             renderTicketsList();
+            updateNotificationBellBadge();
             showToast(`Requisição ${target ? target.rp : ''} excluída pela Controladoria.`);
         }
 
@@ -2352,6 +2942,13 @@
                 toast.style.transition = 'opacity 0.3s ease';
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
+        }
+
+        // DOM Elements & Application Initialization (Executado no Fim do Módulo)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => initApp());
+        } else {
+            initApp();
         }
     </script>
 </body>

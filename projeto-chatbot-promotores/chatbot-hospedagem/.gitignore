@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+dist/
+
+# Ambiente
+.env
+
+# Sessão WhatsApp (volume Docker — não commitar)
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Firebase service account (segredo — nunca commitar)
+firebase-service-account.json
+
+# Logs
+logs/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo

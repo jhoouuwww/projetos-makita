@@ -500,77 +500,7 @@
 
         // Tickets Data & Controladoria State
         let activeTicketDetails = null;
-        let ticketsData = [
-            { 
-                id: '1', 
-                rp: 'RP-2023-9842', 
-                nfe: '#0091244-X', 
-                aprendiz: 'João Silva', 
-                referente: 'Hospedagem', 
-                pagto: 'Boleto', 
-                valor: 'R$ 450,00', 
-                venc: '12/10/2023', 
-                status: 'Vencida', 
-                cnpj: '18.236.120/0001-58', 
-                fornecedor: 'NU PAGAMENTOS S.A. - INSTITUICAO DE PAGAMENTO',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NotaFiscal_9842_Nubank.pdf', size: '1.4 MB' },
-                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Banestes_9842.pdf', size: '620 KB' },
-                    { id: 'a3', docType: 'Extrato', fileName: 'Comprovante_Reserva_Hospedagem.pdf', size: '890 KB' }
-                ]
-            },
-            { 
-                id: '2', 
-                rp: 'RP-2023-9845', 
-                nfe: '#0091256-A', 
-                aprendiz: 'Mariana Oliveira', 
-                referente: 'Carro Locado', 
-                pagto: 'Depósito', 
-                valor: 'R$ 1.200,00', 
-                venc: '25/11/2023', 
-                status: 'Aprovada', 
-                cnpj: '16.670.085/0001-55', 
-                fornecedor: 'LOCALIZA RENT A CAR S.A.',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Localiza_RentACar.pdf', size: '2.1 MB' },
-                    { id: 'a2', docType: 'Extrato', fileName: 'Extrato_Locacao_Veiculo.pdf', size: '750 KB' }
-                ]
-            },
-            { 
-                id: '3', 
-                rp: 'RP-2023-9848', 
-                nfe: '#0091268-B', 
-                aprendiz: 'Erik Santos', 
-                referente: 'Hospedagem', 
-                pagto: 'Boleto', 
-                valor: 'R$ 890,00', 
-                venc: '30/11/2023', 
-                status: 'Lançada', 
-                cnpj: '11.222.333/0001-44', 
-                fornecedor: 'MAKITA DO BRASIL FERRAMENTAS ELETRICAS LTDA',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Hospedagem_Erik.pdf', size: '1.1 MB' },
-                    { id: 'a2', docType: 'Boleto', fileName: 'Boleto_Hotel_Lote02.pdf', size: '510 KB' }
-                ]
-            },
-            { 
-                id: '4', 
-                rp: 'RP-2023-9801', 
-                nfe: '#0091100-F', 
-                aprendiz: 'Erik Santos', 
-                referente: 'Carro Locado', 
-                pagto: 'Depósito', 
-                valor: 'R$ 3.450,00', 
-                venc: '05/11/2023', 
-                status: 'Descida', 
-                cnpj: '03.007.331/0001-41', 
-                fornecedor: 'MERCADOLIVRE COMATIVIDADES DE INTERNET LTDA',
-                anexos: [
-                    { id: 'a1', docType: 'Nota Fiscal', fileName: 'NFe_Locacao_Veiculo_MercadoLivre.pdf', size: '1.8 MB' },
-                    { id: 'a2', docType: 'Extrato', fileName: 'Comprovante_Deposito_Confirmado.pdf', size: '430 KB' }
-                ]
-            }
-        ];
+        let ticketsData = [];
 
         function renderTableHeader() {
             const headRow = document.getElementById('tickets-table-head-row');

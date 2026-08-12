@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gerenciador de Transferências - Makita Brasil</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyANiEgboFVxES6EmOVNJLI4UlNrjgMg9Rw",
+    authDomain: "protheus-sync-jonathan.firebaseapp.com",
+    projectId: "protheus-sync-jonathan",
+    storageBucket: "protheus-sync-jonathan.firebasestorage.app",
+    messagingSenderId: "993495964510",
+    appId: "1:993495964510:web:f8f86159d59b6d39d24dcf"
+  };
+  if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  var db = (typeof firebase !== 'undefined') ? firebase.firestore() : undefined;
+</script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "on-tertiary-fixed-variant": "#394a4b", "on-primary": "#ffffff",
+        "on-secondary-fixed-variant": "#114e53", "on-primary-container": "#f7feff",
+        "error-container": "#ffdad6", "inverse-surface": "#2d3131",
+        "on-tertiary-fixed": "#0e1e1f", "on-surface-variant": "#3d494b",
+        "surface-tint": "#006973", "inverse-primary": "#6cd6e4",
+        "secondary-fixed-dim": "#99d0d6", "inverse-on-surface": "#eef1f1",
+        "tertiary-fixed-dim": "#b8cacb", "on-error": "#ffffff",
+        "surface-container-low": "#f1f4f4", secondary: "#2f666c",
+        "outline-variant": "#bdc9cb", "secondary-fixed": "#b5ecf2",
+        "on-primary-fixed-variant": "#004f57", "on-secondary": "#ffffff",
+        "on-primary-fixed": "#001f23", error: "#ba1a1a",
+        "on-error-container": "#93000a", primary: "#006670",
+        "tertiary-fixed": "#d4e6e7", "primary-fixed": "#93f1ff",
+        "tertiary-container": "#677879", "primary-fixed-dim": "#6cd6e4",
+        "surface-container-high": "#e6e9e9", "on-surface": "#181c1d",
+        "on-tertiary": "#ffffff", "surface-bright": "#f7fafa",
+        background: "#f7fafa", "surface-container": "#ebeeee",
+        "secondary-container": "#b2e9ef", outline: "#6d797b",
+        tertiary: "#4e5f60", "surface-container-lowest": "#ffffff",
+        "on-background": "#181c1d", "surface-variant": "#e0e3e3",
+        "on-secondary-fixed": "#002022", "surface-dim": "#d7dbdb",
+        "surface-container-highest": "#e0e3e3",
+        "on-tertiary-container": "#f3ffff", "primary-container": "#00818d",
+        "on-secondary-container": "#346b70", surface: "#f7fafa"
+      },
+      borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+      spacing: {
+        lg: "24px", md: "16px", xl: "32px", gutter: "16px",
+        "margin-mobile": "16px", xs: "4px", sm: "8px", unit: "4px",
+        "max-width": "1440px", "margin-desktop": "32px"
+      },
+      fontFamily: {
+        "headline-md": ["Inter"], "code-sm": ["IBM Plex Mono"],
+        "display-lg": ["Inter"], "body-sm": ["Inter"],
+        "display-lg-mobile": ["Inter"], "data-mono": ["IBM Plex Mono"],
+        "label-caps": ["Inter"], "body-md": ["Inter"],
+        headline: ["Inter"], display: ["Inter"], body: ["Inter"],
+        label: ["IBM Plex Mono"]
+      },
+      fontSize: {
+        "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+        "code-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+        "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "display-lg-mobile": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+        "data-mono": ["14px", { lineHeight: "20px", letterSpacing: "0.02em", fontWeight: "500" }],
+        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }]
+      }
+    }
+  }
+};
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .material-symbols-outlined.fill {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: #f1f4f4; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #bdc9cb; border-radius: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6d797b; }
+  .table-row-hover:hover { background-color: #F8FAFA; }
+  .page { display: none !important; }
+  .page.active { display: flex !important; }
+  .modal-overlay { display: none !important; }
+  .modal-overlay.active { display: flex !important; }
+  .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .scale-in { animation: scaleIn 0.2s ease-out forwards; }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  /* Sidebar active link subtle pulse */
+  .sidebar-active { position: relative; }
+  .sidebar-active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 60%; border-radius: 0 4px 4px 0;
+    background: #006670;
+  }
+</style>
+</head>
+<body class="flex min-h-screen bg-background text-on-background font-body-sm antialiased">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SIDEBAR NAVIGATION                      -->
+<!-- ═══════════════════════════════════════ -->
+<nav id="sidebar" class="bg-surface-container-low text-primary flex flex-col h-screen w-64 fixed left-0 top-0 border-r border-outline-variant z-30 transition-transform duration-200 md:translate-x-0 -translate-x-full">
+  <div class="mb-lg px-md pt-md">
+    <h1 class="font-headline-md text-headline-md font-black tracking-tight text-primary">Makita Brasil</h1>
+    <p class="font-body-sm text-body-sm text-on-surface-variant">Logística Industrial</p>
+  </div>
+  <div class="mb-lg px-md">
+    <button onclick="navigateTo('nova')" class="w-full bg-primary text-on-primary py-sm px-md rounded font-label-caps text-label-caps hover:bg-primary-container transition-colors">
+      Nova Transferência
+    </button>
+  </div>
+  <ul class="flex-grow space-y-sm px-sm">
+    <li>
+      <a href="#" class="flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-caps text-label-caps">
+        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+        Dashboard
+      </a>
+    </li>
+    <li>
+      <a href="#" onclick="navigateTo('lista'); return false;" id="nav-lista" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-caps text-label-caps">
+        <span class="material-symbols-outlined text-[20px]">swap_horiz</span>
+        Transferências
+      </a>
+    </li>
+    <li>
+      <a href="#" onclick="openSolicitantesModal(); return false;" id="nav-solicitantes" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-caps text-label-caps">
+        <span class="material-symbols-outlined text-[20px]">group</span>
+        Solicitantes (Admin)
+      </a>
+    </li>
+  </ul>
+  <div class="mt-auto border-t border-outline-variant pt-sm px-sm pb-md">
+    <ul class="space-y-sm">
+      <li>
+        <a href="#" class="flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-caps text-label-caps">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+          Configurações
+        </a>
+      </li>
+      <li>
+        <a href="#" class="flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-caps text-label-caps">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+          Sair
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Mobile Sidebar Toggle -->
+<button id="sidebar-toggle" onclick="toggleSidebar()" class="fixed top-4 left-4 z-40 md:hidden bg-surface p-2 rounded-lg border border-outline-variant shadow-sm">
+  <span class="material-symbols-outlined text-on-surface">menu</span>
+</button>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- MAIN CONTENT AREA                       -->
+<!-- ═══════════════════════════════════════ -->
+<main class="md:ml-64 flex-1 flex flex-col min-w-0">
+
+  <!-- TopNavBar -->
+  <header class="bg-surface flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 w-full border-b border-outline-variant relative z-20">
+    <div class="flex items-center gap-lg pl-10 md:pl-0">
+      <span class="text-headline-md font-headline-md font-bold text-primary">Gerenciador de Transferências</span>
+      <!-- Status Counters -->
+      <div class="hidden lg:flex gap-md">
+        <div class="flex items-center gap-sm bg-surface-container-highest px-3 py-1 rounded-full">
+          <span class="material-symbols-outlined text-outline text-sm">schedule</span>
+          <span class="font-label-caps text-label-caps text-on-surface-variant">Pendentes: <span id="count-pendentes">2</span></span>
+        </div>
+        <div class="flex items-center gap-sm bg-surface-container-highest px-3 py-1 rounded-full">
+          <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+          <span class="font-label-caps text-label-caps text-on-surface-variant">Aprovadas: <span id="count-aprovadas">2</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-sm">
+      <!-- Nav tabs -->
+      <nav class="hidden md:flex gap-md mr-4">
+        <a href="#" onclick="navigateTo('lista'); return false;" id="topnav-lista" class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors flex items-center h-16 px-2">Minhas Solicitações</a>
+        <a href="#" onclick="navigateTo('nova'); return false;" id="topnav-nova" class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors flex items-center h-16 px-2">Nova Solicitação</a>
+      </nav>
+      <div class="flex items-center gap-sm border-l border-outline-variant pl-4">
+        <button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+          <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant">
+          <span class="material-symbols-outlined">account_circle</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- PAGE: NOVA SOLICITAÇÃO                 -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="page-nova" class="page active flex-1 flex flex-col">
+    <div class="p-margin-mobile md:p-margin-desktop max-w-max-width mx-auto w-full flex-1">
+      <div class="mb-lg flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#008497] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <span class="material-symbols-outlined text-[22px]">post_add</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-[#181C1D]">Nova Solicitação</h1>
+          <p class="text-sm text-[#5B6366] mt-0.5">Preencha os detalhes para iniciar uma nova transferência de estoque.</p>
+        </div>
+      </div>
+      <form id="form-nova" class="flex flex-col gap-6" onsubmit="return false;">
+
+        <!-- Solicitante Block -->
+        <section class="bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-visible fade-in relative z-40">
+          <div class="bg-[#008497] px-5 py-3 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2.5 rounded-t-xl">
+            <span class="material-symbols-outlined text-[18px]">person</span> Dados do Solicitante
+          </div>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Solicitante Autocomplete -->
+            <div class="flex flex-col gap-1 relative z-30">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="solicitante-nome">Solicitante <span class="text-[#008f9b]">*</span></label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px] pointer-events-none">search</span>
+                <input class="w-full h-[40px] pl-10 pr-3 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 font-bold transition-colors uppercase" id="solicitante-nome" placeholder="Buscar o solicitante" type="text" autocomplete="off" oninput="filterSolicitantesAutocomplete(this.value)" onfocus="filterSolicitantesAutocomplete(this.value)" onblur="hideSolicitanteDropdownWithDelay()"/>
+                <div id="solicitante-dropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-60 overflow-y-auto z-50" style="display:none;"></div>
+              </div>
+            </div>
+            <!-- Base Origem -->
+            <div class="flex flex-col gap-1">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="base-origem">Base Origem</label>
+              <input class="w-full h-[40px] px-3 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 font-body-sm text-xs cursor-not-allowed font-bold" id="base-origem" readonly type="text" value="" placeholder="Preenchido automaticamente..."/>
+            </div>
+            <!-- Objetivo Autocomplete -->
+            <div class="flex flex-col gap-1 relative z-20">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="objetivo-input">Objetivo <span class="text-[#008f9b]">*</span></label>
+              <div class="relative">
+                <input class="w-full h-[40px] px-3 pr-8 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 font-bold transition-colors" id="objetivo-input" placeholder="Selecione ou busque um objetivo..." type="text" autocomplete="off" onfocus="showObjetivoDropdown()" oninput="filterObjetivos(this.value)" onblur="hideObjetivoDropdownWithDelay()"/>
+                <input type="hidden" id="objetivo" name="objetivo" value="" />
+                <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-[20px]">expand_more</span>
+
+                <div id="objetivo-dropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-50" style="display:none;">
+                  <div class="p-2.5 text-xs text-white bg-[#008497] font-bold uppercase tracking-wider rounded-t-lg">Objetivo</div>
+                  <div class="objetivo-option p-2.5 hover:bg-gray-100 cursor-pointer border-b border-gray-100 font-body-sm transition-colors text-left bg-white" onmousedown="selectObjetivoOption('Testes / Demonstrações')">
+                    <div class="font-bold text-[#00666f] text-xs">Testes / Demonstrações</div>
+                    <div class="text-[11px] text-gray-500">Envio para teste prático em cliente ou demonstração em campo</div>
+                  </div>
+                  <div class="objetivo-option p-2.5 hover:bg-gray-100 cursor-pointer border-b border-gray-100 font-body-sm transition-colors text-left bg-white" onmousedown="selectObjetivoOption('Feira / Evento')">
+                    <div class="font-bold text-[#00666f] text-xs">Feira / Evento</div>
+                    <div class="text-[11px] text-gray-500">Exposição de produtos em eventos institucionais ou feiras da revenda</div>
+                  </div>
+                  <div class="objetivo-option p-2.5 hover:bg-gray-100 cursor-pointer border-b border-gray-100 font-body-sm transition-colors text-left bg-white" onmousedown="selectObjetivoOption('1ª Solicitação de Acessórios, Máquinas')">
+                    <div class="font-bold text-[#00666f] text-xs">1ª Solicitação de Acessórios, Máquinas</div>
+                    <div class="text-[11px] text-gray-500">Primeiro envio do kit inicial para nova conta ou promotor</div>
+                  </div>
+                  <div class="objetivo-option p-2.5 hover:bg-gray-100 cursor-pointer transition-colors text-left bg-white rounded-b-lg" onmousedown="selectObjetivoOption('Reposição de Itens p/ o Carro')">
+                    <div class="font-bold text-[#00666f] text-xs">Reposição de Itens p/ o Carro</div>
+                    <div class="text-[11px] text-gray-500">Reposição de estoque do veículo demonstrador/promotoria</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Salesforce URL -->
+            <div class="flex flex-col gap-1 lg:col-span-2">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="salesforce-url">URL Oportunidade Salesforce <span class="text-gray-400 text-[10px] lowercase font-normal">(apenas referência)</span></label>
+              <input class="w-full h-[40px] px-3 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 transition-colors" id="salesforce-url" placeholder="https://makita.my.salesforce.com/..." type="url"/>
+            </div>
+            <!-- Cliente Final -->
+            <div class="flex flex-col gap-1">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="cliente-final">Cliente Final <span class="text-gray-400 text-[10px] lowercase font-normal">(preencha manualmente)</span></label>
+              <input class="w-full h-[40px] px-3 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 transition-colors" id="cliente-final" type="text" placeholder="Digite o nome do cliente final"/>
+            </div>
+            <!-- Revenda -->
+            <div class="flex flex-col gap-1 md:col-span-2 lg:col-span-3">
+              <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="revenda-parceira">Revenda Parceira (Se aplicável)</label>
+              <input class="w-full h-[40px] px-3 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 transition-colors" id="revenda-parceira" placeholder="Nome da revenda" type="text"/>
+            </div>
+          </div>
+        </section>
+
+        <!-- Itens da Solicitação Block -->
+        <section class="bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col fade-in">
+          <div class="bg-[#008497] px-5 py-3 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]">inventory_2</span> Itens da Solicitação
+            </div>
+            <div class="flex items-center gap-2">
+              <!-- Botão de Upload da Planilha Excel -->
+              <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" class="hidden" onchange="lerPlanilhaExcel(event)">
+              <label for="excel-upload" class="px-3.5 py-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase transition-colors flex items-center gap-1.5 cursor-pointer" title="Arraste a planilha OK - Consulta saldo consolidado">
+                <span id="upload-icon" class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span id="upload-text">Carregar Planilha (Excel)</span>
+              </label>
+              <button type="button" id="add-item-btn" onclick="addItem()" class="px-3.5 py-1.5 rounded-lg border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                Adicionar Item
+              </button>
+            </div>
+          </div>
+          <div class="p-6">
+            <div id="stock-info" class="mb-4 p-3.5 bg-[#F0F3F4] rounded-r-lg border-l-4 border-l-[#008497] border border-gray-200 text-xs text-[#2A2F31] font-medium flex items-center gap-2.5 shadow-xs" style="display:none;">
+              <span class="material-symbols-outlined text-[20px] text-[#008497]">inventory_2</span>
+              <span id="stock-info-text">Nenhuma planilha carregada</span>
+            </div>
+            <div class="w-full border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
+              <table class="w-full text-left border-collapse table-fixed">
+                <thead>
+                  <tr class="bg-[#008497] text-white">
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[18%]">Código Produto</th>
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[33%]">Descrição</th>
+                    <th class="py-2.5 px-2 font-bold text-[11px] text-white uppercase tracking-wider w-[8%] text-center">Qtd</th>
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[10%] text-right">MBR</th>
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[9%] text-right">MPG</th>
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[10%] text-right">Custo Unit.</th>
+                    <th class="py-2.5 px-3 font-bold text-[11px] text-white uppercase tracking-wider w-[10%] text-right">Custo Total</th>
+                    <th class="py-2.5 px-2 w-[2%]"></th>
+                  </tr>
+                </thead>
+                <tbody id="items-tbody" class="bg-white divide-y divide-gray-100">
+                  <!-- Items will be rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+            <!-- Totals -->
+            <div class="flex justify-end mt-4 pt-3 border-t border-gray-100">
+              <div class="flex flex-col items-end gap-0 bg-white rounded-lg border border-gray-200 overflow-hidden shadow-xs min-w-[260px]">
+                <div class="w-full bg-[#008497] px-3.5 py-2 text-white font-bold text-xs uppercase tracking-wider flex justify-between items-center gap-2">
+                  <span>Quantidade Total:</span>
+                  <span id="total-qty" class="font-bold text-sm">0</span>
+                </div>
+                <div class="w-full px-3.5 py-2.5 flex justify-between items-center text-sm font-bold text-[#00666f] bg-white">
+                  <span>Custo Estimado:</span>
+                  <span id="total-cost" class="text-lg font-bold text-[#008497]">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Justificativa Block -->
+        <section class="bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden fade-in">
+          <div class="bg-[#008497] px-5 py-3 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]">chat</span> Justificativa
+          </div>
+          <div class="p-6 flex flex-col gap-1">
+            <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31]" for="motivo">Motivo Detalhado da Solicitação <span class="text-[#008f9b]">*</span></label>
+            <textarea class="w-full p-3 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm text-xs text-gray-800 transition-colors resize-y min-h-24" id="motivo" placeholder="Descreva o motivo da transferência e detalhes importantes para a aprovação..." rows="4"></textarea>
+          </div>
+        </section>
+
+        <!-- Footer Actions -->
+        <div class="flex justify-end items-center gap-3 pt-6 border-t border-gray-200 py-4">
+          <button type="button" onclick="resetForm()" class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-600 font-bold text-xs uppercase hover:bg-gray-50 transition-colors">
+            Limpar
+          </button>
+          <button type="button" onclick="openConfirmModal()" class="px-6 py-2.5 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-sm uppercase transition-colors shadow-md shadow-[#008f9b]/20 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">save</span>
+            Salvar Solicitação
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- PAGE: MINHAS SOLICITAÇÕES              -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="page-lista" class="page flex-1 flex flex-col">
+    <div class="p-margin-mobile md:p-margin-desktop max-w-max-width mx-auto w-full flex-1">
+      <div class="mb-lg flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[#008f9b] text-[32px] shrink-0">list_alt</span>
+          <div>
+            <h1 class="text-2xl font-bold text-[#181C1D]">Solicitações de Transferência</h1>
+            <p class="text-sm text-[#5B6366] mt-0.5">Gerencie e acompanhe o status de todas as solicitações de transferência de estoque.</p>
+          </div>
+        </div>
+        <button onclick="navigateTo('nova')" class="px-5 py-2.5 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase transition-colors shadow-md flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          Nova Solicitação
+        </button>
+      </div>
+
+      <!-- Combined Filter Bar Card -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden mb-6 fade-in">
+        <div class="bg-[#008497] px-5 py-3 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[18px]">filter_alt</span> Filtros de Busca
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Cliente -->
+          <div>
+            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-cliente">
+              <span class="material-symbols-outlined text-[#008f9b] text-[16px]">domain</span> Cliente
+            </label>
+            <div class="relative group">
+              <input id="filter-cliente" oninput="filterTable()" class="w-full h-[40px] pl-3 pr-9 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all font-body-sm" placeholder="Buscar cliente..." type="text"/>
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[18px] transition-colors">search</span>
+            </div>
+          </div>
+          <!-- Revenda -->
+          <div>
+            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-revenda">
+              <span class="material-symbols-outlined text-[#008f9b] text-[16px]">handshake</span> Revenda
+            </label>
+            <div class="relative group">
+              <input id="filter-revenda" oninput="filterTable()" class="w-full h-[40px] pl-3 pr-9 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all font-body-sm" placeholder="Buscar revenda..." type="text"/>
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[18px] transition-colors">search</span>
+            </div>
+          </div>
+          <!-- Status -->
+          <div>
+            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-status">
+              <span class="material-symbols-outlined text-[#008f9b] text-[16px]">filter_alt</span> Status
+            </label>
+            <div class="relative group">
+              <select id="filter-status" onchange="filterTable()" class="w-full h-[40px] px-3 pr-8 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 font-semibold focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all appearance-none font-body-sm">
+                <option value="">Todos</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Aprovado">Aprovado</option>
+                <option value="Rejeitado">Rejeitado</option>
+              </select>
+              <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[20px] transition-colors">expand_more</span>
+            </div>
+          </div>
+          <!-- Solicitante -->
+          <div>
+            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-solicitante">
+              <span class="material-symbols-outlined text-[#008f9b] text-[16px]">person</span> Solicitante
+            </label>
+            <div class="relative group">
+              <input id="filter-solicitante" oninput="filterTable()" class="w-full h-[40px] pl-3 pr-9 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all font-body-sm" placeholder="Nome do solicitante..." type="text"/>
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[18px] transition-colors">search</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data Grid (Cards) -->
+      <section class="fade-in">
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Cards rendered by JS -->
+        </div>
+      </section>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════ -->
+<!-- MODAL: DETALHE DA SOLICITAÇÃO          -->
+<!-- ══════════════════════════════════════ -->
+<div id="modal-detalhe" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+  <div class="absolute inset-0 backdrop-blur-sm pointer-events-auto" style="background:rgba(24,28,29,0.4)" onclick="closeDetalheModal()"></div>
+  <div class="relative bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-3xl flex flex-col z-10 overflow-hidden scale-in pointer-events-auto">
+    <!-- Header -->
+    <div class="bg-[#008497] px-5 py-3 flex items-center justify-between text-white shrink-0 rounded-t-xl">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-white">description</span>
+          <span class="font-bold text-xs md:text-sm uppercase tracking-wider text-white" id="detalhe-title">SOLICITAÇÃO #---</span>
+        </div>
+        <span id="detalhe-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"></span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="gerarPDFDetalhe()" class="p-1.5 rounded-lg text-white/80 hover:text-white transition-colors flex items-center justify-center" title="Gerar PDF">
+          <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+        </button>
+        <button onclick="closeDetalheModal()" class="p-1.5 rounded-lg text-white/80 hover:text-white transition-colors flex items-center justify-center" title="Fechar">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </div>
+    <!-- Content Body -->
+    <div class="p-6 bg-white flex flex-col gap-5">
+      <!-- 3 Cards Summary Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="detalhe-summary">
+        <!-- Rendered by JS -->
+      </div>
+      <!-- Items Table -->
+      <div>
+        <h3 class="text-base font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#008497] text-[20px]">inventory_2</span> Itens da Transferência
+        </h3>
+        <div class="border border-gray-200 rounded-lg overflow-hidden shadow-xs">
+          <table class="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr class="bg-[#008497] text-white">
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[16%] whitespace-nowrap">Código Produto</th>
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[32%]">Descrição</th>
+                <th class="py-2.5 px-1 font-bold text-[10px] text-white uppercase tracking-wider w-[6%] text-center">Qtd</th>
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[8%] text-right">MBR</th>
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[8%] text-right">MPG</th>
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[15%] text-right whitespace-nowrap">Custo Unit.</th>
+                <th class="py-2.5 px-2 font-bold text-[10px] text-white uppercase tracking-wider w-[15%] text-right whitespace-nowrap">Custo Total</th>
+              </tr>
+            </thead>
+            <tbody id="detalhe-items-tbody" class="text-xs divide-y divide-gray-100 bg-white">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Observations -->
+      <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60">
+        <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#5B6366] mb-1.5">
+          <span class="material-symbols-outlined text-[16px]">chat</span> OBSERVAÇÕES
+        </div>
+        <p id="detalhe-obs" class="text-xs text-[#181C1D] font-medium leading-relaxed"></p>
+      </div>
+    </div>
+    <!-- Footer Actions (Sticky Bottom) -->
+    <div class="p-4 border-t border-gray-200 bg-white shrink-0 flex flex-wrap justify-end gap-3 items-center">
+      <button onclick="closeDetalheModal()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 font-bold text-xs uppercase hover:bg-gray-50 transition-colors">
+        Fechar
+      </button>
+      <button onclick="gerarPDFDetalhe()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-bold text-xs uppercase hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span> Imprimir PDF
+      </button>
+      <button onclick="rejeitarSolicitacao()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 font-bold text-xs uppercase hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">close</span> Rejeitar
+      </button>
+      <button onclick="aprovarSolicitacao()" class="px-5 py-2.5 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase transition-colors shadow-sm flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">check</span> Aprovar Transferência
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- MODAL: GERENCIAMENTO DE SOLICITANTES   -->
+<!-- ══════════════════════════════════════ -->
+<div id="modal-solicitantes" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+  <div class="absolute inset-0 backdrop-blur-sm pointer-events-auto" style="background:rgba(24,28,29,0.4)" onclick="closeSolicitantesModal()"></div>
+  <div class="relative bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-2xl max-h-[85vh] flex flex-col z-10 overflow-hidden scale-in pointer-events-auto">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white shrink-0">
+      <h2 class="text-xl font-bold text-[#181C1D] flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[#008f9b] text-[24px]">group</span>
+        Gerenciar Base de Solicitantes
+      </h2>
+      <button onclick="closeSolicitantesModal()" class="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-6 overflow-y-auto flex-1 bg-white flex flex-col gap-5 custom-scrollbar">
+      
+      <!-- Card Adicionar Solicitante (Formulário) -->
+      <div class="bg-[#F4F6F7] p-4 md:p-5 rounded-xl border border-gray-200/60 shadow-xs">
+        <input type="hidden" id="admin-sol-id" value="" />
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+          <div class="md:col-span-2 flex flex-col gap-1">
+            <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#5B6366]" for="admin-sol-nome">Nome Completo</label>
+            <input type="text" id="admin-sol-nome" class="w-full h-[40px] px-3 rounded-lg bg-white border border-gray-200 text-xs text-gray-800 uppercase placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm transition-colors" placeholder="EX: CARLOS SILVA" />
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-1">
+            <label class="block font-bold text-[10.5px] uppercase tracking-wider text-[#5B6366]" for="admin-sol-base">Base / Cidade</label>
+            <input type="text" id="admin-sol-base" class="w-full h-[40px] px-3 rounded-lg bg-white border border-gray-200 text-xs text-gray-800 uppercase placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] font-body-sm transition-colors" placeholder="EX: SÃO PAULO - SP" />
+          </div>
+          <div class="md:col-span-1">
+            <button onclick="salvarSolicitanteAdmin()" class="w-full h-[40px] bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase rounded-lg transition-colors shadow-sm flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">save</span>
+              Salvar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela de Solicitantes -->
+      <div class="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-[#F4F6F7] border-b border-gray-200">
+            <tr>
+              <th class="py-2.5 px-4 font-bold text-[11px] text-[#5B6366] uppercase tracking-wider">Nome</th>
+              <th class="py-2.5 px-4 font-bold text-[11px] text-[#5B6366] uppercase tracking-wider">Base</th>
+              <th class="py-2.5 px-4 font-bold text-[11px] text-[#5B6366] uppercase tracking-wider text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="solicitantes-admin-tbody" class="divide-y divide-gray-100 bg-white">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="px-6 py-3.5 border-t border-gray-100 bg-white shrink-0 flex justify-between items-center">
+      <button onclick="syncSolicitantesToFirebase()" class="px-4 py-2 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase transition-colors shadow-sm flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+        Sincronizar 38 Promotores no Firebase
+      </button>
+      <button onclick="closeSolicitantesModal()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 font-bold text-xs uppercase hover:bg-gray-50 transition-colors">
+        Fechar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- MODAL: CONFIRMAÇÃO DE ENVIO            -->
+<!-- ══════════════════════════════════════ -->
+<div id="modal-confirm" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-margin-mobile md:p-margin-desktop pointer-events-none">
+  <div class="absolute inset-0 backdrop-blur-sm pointer-events-auto" style="background:rgba(24,28,29,0.6)" onclick="closeConfirmModal()"></div>
+  <div class="relative bg-surface rounded-lg border border-outline-variant w-full max-w-4xl shadow-xl flex flex-col max-h-[90vh] z-10 scale-in pointer-events-auto">
+    <!-- Modal Header (Ajuste 2: Teal #008497, Caixa Alta, Texto e X em branco) -->
+    <div class="bg-[#008497] px-5 py-3 flex items-center justify-between text-white shrink-0 rounded-t-xl">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-white">fact_check</span>
+        <span class="font-bold text-xs md:text-sm uppercase tracking-wider text-white">CONFIRMAR TRANSFERÊNCIA</span>
+      </div>
+      <button onclick="closeConfirmModal()" class="p-1.5 rounded-lg text-white/80 hover:text-white transition-colors" title="Fechar">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <!-- Modal Body -->
+    <div class="p-lg overflow-y-auto flex-grow flex flex-col gap-lg bg-surface custom-scrollbar">
+      <!-- Summary Bento -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-sm" id="confirm-summary">
+        <!-- Rendered by JS -->
+      </div>
+      <!-- Warning Banner -->
+      <div id="confirm-warning" class="bg-[#FFF4E0] border border-[#F5C277] rounded p-md flex items-start gap-md" style="display:none;">
+        <span class="material-symbols-outlined fill text-[#A9660B]">warning</span>
+        <div>
+          <p class="font-body-md text-body-md font-semibold text-[#A9660B]">Aviso: Alguns itens excedem o saldo disponível no MBR (56).</p>
+          <p class="font-body-sm text-body-sm text-[#A9660B] mt-1 opacity-90">Revise as quantidades abaixo antes de confirmar a operação. A transferência parcial poderá ser retida.</p>
+        </div>
+      </div>
+      <!-- Items Cards Grid (Redesign Bug 2) -->
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-xs uppercase tracking-wider text-[#006670] flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+            Itens Selecionados para Transferência
+          </h3>
+          <span class="text-xs font-bold text-[#004f57] bg-[#E6F4F5] px-2.5 py-0.5 rounded-full border border-[#00909E]/30" id="confirm-items-count">0 itens</span>
+        </div>
+        <div id="confirm-items-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto custom-scrollbar p-1 bg-surface-container-low/30 rounded-xl border border-outline-variant/60">
+          <!-- Cards rendered by JS -->
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-3.5 flex justify-between items-center shadow-xs mt-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#006670] text-[20px]">calculate</span>
+            <span class="uppercase tracking-wider text-[#006670] text-xs font-bold">Total Geral de Itens Solicitados:</span>
+          </div>
+          <span id="confirm-total-qty" class="text-xl text-[#006670] font-mono font-black">0</span>
+        </div>
+      </div>
+    </div>
+    <!-- Modal Footer -->
+    <div class="p-lg border-t border-outline-variant bg-surface-container-lowest flex flex-wrap justify-end gap-md rounded-b-lg shrink-0">
+      <button onclick="closeConfirmModal()" class="px-md py-sm rounded border border-primary text-primary font-label-caps text-label-caps uppercase hover:bg-surface-container-low transition-colors h-10 flex items-center justify-center min-w-[140px]">
+        Voltar e editar
+      </button>
+      <button onclick="submitSolicitacao()" class="px-md py-sm rounded bg-primary text-on-primary font-label-caps text-label-caps uppercase hover:bg-primary-container transition-colors h-10 flex items-center justify-center min-w-[180px] shadow-sm">
+        Confirmar e salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- TOAST NOTIFICATION                     -->
+<!-- ══════════════════════════════════════ -->
+<div id="toast" class="fixed bottom-6 right-6 z-[100] bg-primary text-on-primary px-6 py-3 rounded-lg shadow-xl font-body-sm text-body-sm flex items-center gap-2 transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+  <span class="material-symbols-outlined text-[20px]">check_circle</span>
+  <span id="toast-msg">Solicitação salva com sucesso!</span>
+</div>
+
+<!-- Configuração e inicialização centralizada do Firebase -->
+<script>
+// Configuração e inicialização centralizada do Firebase
+if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+if (typeof firebase !== 'undefined' && !window.db) {
+  window.db = firebase.firestore();
+}
+
+
+// ── Auxiliares para Ajustes de ID, Base e Usuário Logado ──
+function extrairCodigoBase(valor, padrao) {
+  if (!valor) return padrao || 'N/A';
+  const str = String(valor).trim();
+  const match = str.match(/\b\d{2,3}\b/);
+  if (match) return match[0];
+  return str.length > 12 ? str.substring(0, 12) : str;
+}
+
+function getUsuarioLogadoNome(solicitantePadrao) {
+  return 'JONATHAN MELGAÇO';
+}
+
+async function gerarCodigoSolicitacaoUnico() {
+  let codigoSol = '';
+  let existe = true;
+  let tentativas = 0;
+
+  while (existe && tentativas < 50) {
+    tentativas++;
+    // Gera exatamente 5 dígitos aleatórios com zero à esquerda se necessário (ex: 00482 ou 48291)
+    const num = String(Math.floor(Math.random() * 100000)).padStart(5, '0');
+    codigoSol = num;
+
+    const emMemoria = solicitacoes.some(s => String(s.id) === codigoSol || String(s.dbId) === codigoSol);
+    if (emMemoria) continue;
+
+    if (typeof db !== 'undefined' && db.collection) {
+      try {
+        const snap = await db.collection('solicitacoes').where('codigo_solicitacao', '==', codigoSol).get();
+        if (snap.empty) {
+          existe = false;
+        }
+      } catch (e) {
+        existe = false;
+      }
+    } else {
+      existe = false;
+    }
+  }
+  return codigoSol;
+}
+
+// ── Global State ──
+let PRODUCTS = []; // Preenchido via upload manual da planilha Excel
+
+const PROMOTORES_OFICIAIS_DEFAULT = [
+  { id: 1, nome: "BRUNO DE FONSECA ESPINDULA", base: "TUBARÃO - SC" },
+  { id: 2, nome: "CLEISSA BARRETO FARIAS", base: "RIO BRANCO - AC" },
+  { id: 3, nome: "DANIEL ANDRADE NÓBREGA", base: "JOÃO PESSOA - PB" }
+];
+
+let SOLICITANTES = [];
+let formItems = [{ sku: '', qty: 0 }];
+let solicitacoes = [];
+let currentDetalheId = null;
+
+// ── Leitura Manual da Planilha Excel (OK - Consulta saldo consolidado) ──
+// ── Função Inteligente para ler a Planilha do Disco Manualmente ──
+// ── Função Inteligente para ler a Planilha do Disco Manualmente ──
+// ── Função de Leitura de Excel com Suporte a Aba "Dinamica" e Busca Exata por MBR/MPG ──
+// ── Função de Leitura de Excel com Suporte a Aba "Dinamica" e Custo MBR (56) ──
+// ── Função Inteligente para ler a Planilha do Disco com Consolidação e Enriquecimento ──
+// ── Leitura de Excel: Saldos (Aba "Dinamica") + Descrição/Custo (Aba "Base") ──
+function lerPlanilhaExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const icon = document.getElementById('upload-icon');
+  const text = document.getElementById('upload-text');
+  if (icon) icon.textContent = 'hourglass_empty';
+  if (text) text.textContent = 'Decodificando...';
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+      
+      let productMap = new Map();
+
+      // ── ETAPA 1: Saldos EXATOS de MBR e MPG da aba "Dinamica" ──
+      const sheetDinamicaName = workbook.SheetNames.find(n => n.toUpperCase().includes('DINAMICA') || n.toUpperCase().includes('DINÂMICA')) || workbook.SheetNames[0];
+      const sheetDinamica = workbook.Sheets[sheetDinamicaName];
+      
+      if (sheetDinamica) {
+        const rawDinamica = XLSX.utils.sheet_to_json(sheetDinamica, {header: 1, defval: ""});
+        let headerRowIdx = -1;
+        let colSKU = -1, colMBR = -1, colMPG = -1;
+
+        for (let i = 0; i < Math.min(25, rawDinamica.length); i++) {
+          const rowStr = (rawDinamica[i] || []).map(cell => String(cell).toUpperCase().trim());
+          const idxMBR = rowStr.findIndex(c => c === 'MBR' || c.includes('MBR'));
+          const idxMPG = rowStr.findIndex(c => c === 'MPG' || c.includes('MPG'));
+          const idxSKU = rowStr.findIndex(c => c.includes('PRODUTO') || c.includes('SKU') || c.includes('CÓD') || c.includes('COD') || c.includes('RÓTULOS') || c.includes('ROTULOS'));
+
+          if (idxMBR !== -1 || idxMPG !== -1 || idxSKU !== -1) {
+            headerRowIdx = i;
+            colMBR = idxMBR;
+            colMPG = idxMPG;
+            colSKU = idxSKU !== -1 ? idxSKU : 0;
+            break;
+          }
+        }
+
+        if (headerRowIdx !== -1) {
+          for (let i = headerRowIdx + 1; i < rawDinamica.length; i++) {
+            const row = rawDinamica[i];
+            if (!row || row.length === 0) continue;
+
+            let sku = String(row[colSKU] || '').trim().toUpperCase();
+            if (!sku || sku.includes('TOTAL') || sku.includes('SOMA') || sku === 'VAZIO' || sku.startsWith('RESULTADO')) continue;
+
+            let saldoMBR = colMBR !== -1 ? (parseInt(String(row[colMBR] || '0').replace(/[^0-9-]/g, '')) || 0) : 0;
+            let saldoMPG = colMPG !== -1 ? (parseInt(String(row[colMPG] || '0').replace(/[^0-9-]/g, '')) || 0) : 0;
+
+            productMap.set(sku, {
+              sku: sku,
+              desc: 'SEM DESCRIÇÃO',
+              custoUnit: 0,
+              saldoMBR: saldoMBR,
+              saldoMPG: saldoMPG
+            });
+          }
+        }
+      }
+
+      // ── ETAPA 2: Descrição (Coluna G) e Custo Unit (Coluna D) da aba "Base" ──
+      const sheetBaseName = workbook.SheetNames.find(n => n.toUpperCase().includes('BASE') || n.toUpperCase().includes('PLANILHA') || n.toUpperCase().includes('DADOS')) || workbook.SheetNames[0];
+      const sheetBase = workbook.Sheets[sheetBaseName];
+
+      if (sheetBase) {
+        const rawBase = XLSX.utils.sheet_to_json(sheetBase, {header: 1, defval: ""});
+        
+        for (let i = 0; i < rawBase.length; i++) {
+          const row = rawBase[i];
+          if (!row || row.length < 3) continue;
+
+          // Coluna A (0) = CÓD DO PRODUTO (SKU)
+          let sku = String(row[0] || '').trim().toUpperCase();
+          if (!sku || sku.includes('TOTAL') || sku.includes('PRODUTO') || sku.includes('CÓD')) continue;
+
+          // Mapeamento exato fornecido:
+          // Coluna B (1) = LOCAL (56/57)
+          // Coluna D (3) = CUSTO UNIT
+          // Coluna G (6) = DESCRIÇÃO DO PRODUTO
+          let local    = String(row[1] || '').trim();
+          let custoVal = parseFloat(String(row[3] || '0').replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0;
+          let descVal  = String(row[6] || '').trim();
+
+          // Se a coluna G estiver vazia na linha, testa a coluna F ou B como fallback de texto
+          if (!descVal && typeof row[5] === 'string' && row[5].length > 5) descVal = String(row[5]).trim();
+          if (!descVal && typeof row[1] === 'string' && row[1].length > 5 && isNaN(row[1])) descVal = String(row[1]).trim();
+
+          let prod = productMap.get(sku);
+
+          if (prod) {
+            if (descVal && (prod.desc === 'SEM DESCRIÇÃO' || !prod.desc)) {
+              prod.desc = descVal;
+            }
+            if (custoVal > 0 && (local === '56' || prod.custoUnit === 0)) {
+              prod.custoUnit = custoVal;
+            }
+          } else {
+            // Caso algum produto só exista na aba Base
+            if (local === '56') {
+              productMap.set(sku, {
+                sku: sku,
+                desc: descVal || 'SEM DESCRIÇÃO',
+                custoUnit: custoVal,
+                saldoMBR: 0,
+                saldoMPG: 0
+              });
+            }
+          }
+        }
+      }
+
+      if (productMap.size === 0) {
+        throw new Error("Não foi possível extrair dados das abas Dinamica / Base.");
+      }
+
+      PRODUCTS = Array.from(productMap.values());
+      showToast('✅ ' + PRODUCTS.length + ' SKUs carregados! (Dinamica + Base)');
+
+      const stockInfo = document.getElementById('stock-info');
+      const stockInfoText = document.getElementById('stock-info-text');
+      if (stockInfo && stockInfoText) {
+        stockInfo.style.display = 'flex';
+        stockInfoText.textContent = `${PRODUCTS.length} SKUs unificados | Saldos de "${sheetDinamicaName}" e Detalhes de "${sheetBaseName}" (${file.name})`;
+      }
+
+      renderItems();
+    } catch (err) {
+      console.error('[Makita Upload] Erro:', err);
+      showToast('Erro ao ler planilha: ' + err.message, true);
+    } finally {
+      if (icon) icon.textContent = 'upload_file';
+      if (text) text.textContent = 'Carregar Planilha (Excel)';
+      document.getElementById('excel-upload').value = '';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+
+
+
+
+
+
+
+
+// ── Firebase Fetchers (100% Serverless) ──
+
+async function fetchSolicitantes() {
+  if (typeof db !== 'undefined' && db.collection) {
+    try {
+      const snapshot = await db.collection('solicitantes').get();
+      if (!snapshot.empty) {
+        SOLICITANTES = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderSolicitantesAdmin();
+        return;
+      }
+    } catch (fbErr) {
+      console.error('Erro ao buscar solicitantes do Firebase:', fbErr);
+    }
+  }
+  SOLICITANTES = [...PROMOTORES_OFICIAIS_DEFAULT];
+  renderSolicitantesAdmin();
+}
+
+async function syncSolicitantesToFirebase(silent = false) {
+  if (typeof db === 'undefined' || !db.collection) {
+    if (!silent) showToast('Firebase não inicializado no navegador.', true);
+    return;
+  }
+  if (!silent) showToast('Sincronizando promotores com o Firebase Firestore...', false);
+
+  try {
+    const batch = db.batch();
+    SOLICITANTES.forEach(s => {
+      const docId = (s.nome || '').trim().replace(/\s+/g, '_').toLowerCase();
+      const docRef = db.collection('solicitantes').doc(docId);
+      batch.set(docRef, {
+        nome: s.nome,
+        base: s.base,
+        atualizado_em: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+    await batch.commit();
+    if (!silent) showToast('✅ Promotores gravados na coleção "solicitantes"!');
+  } catch (err) {
+    if (!silent) showToast('Erro no Firebase: ' + err.message, true);
+  }
+}
+
+async function fetchEstoqueProdutos(shouldRender = false) {
+  try {
+    // Busca nativa no Realtime Database alimentado pelo PowerShell
+    const urlNuvem = `https://protheus-sync-jonathan-default-rtdb.firebaseio.com/estoque.json?ts=${new Date().getTime()}`;
+    const res = await fetch(urlNuvem);
+    
+    if (res.ok) {
+      const dbProducts = await res.json();
+      if (dbProducts) {
+        if (Array.isArray(dbProducts)) {
+          PRODUCTS = dbProducts;
+        } else if (typeof dbProducts === 'object') {
+          PRODUCTS = Object.values(dbProducts);
+        }
+      }
+      
+      atualizarBadgeEstoque();
+      if (shouldRender) renderItems();
+    }
+  } catch (err) {
+    console.error('Erro ao carregar produtos direto do Firebase:', err);
+  }
+}
+
+function atualizarBadgeEstoque() {
+  const stockInfo = document.getElementById('stock-info');
+  const stockInfoText = document.getElementById('stock-info-text');
+  if (stockInfo && stockInfoText && PRODUCTS.length > 0) {
+    stockInfo.style.display = 'flex';
+    stockInfoText.textContent = `${PRODUCTS.length} produtos carregados via Nuvem em tempo real`;
+  }
+}
+
+async function fetchSolicitacoes() {
+  if (typeof db !== 'undefined' && db.collection) {
+    try {
+      const snap = await db.collection('solicitacoes').orderBy('criado_em', 'desc').get();
+      solicitacoes = snap.docs.map(doc => {
+        const r = doc.data();
+        return {
+          id: r.codigo_solicitacao || doc.id,
+          dbId: doc.id,
+          cliente: r.cliente_final,
+          revenda: r.revenda_parceira,
+          solicitante: r.solicitante_nome,
+          base: r.solicitante_base || r.base_origem || r.base || (SOLICITANTES.find(s => normalizarCodigo(s.nome) === normalizarCodigo(r.solicitante_nome || '')) || {}).base || '',
+          itens: r.total_itens,
+          valor: r.valor_total,
+          status: r.status || 'Pendente',
+          objetivo: r.objetivo,
+          motivo: r.motivo,
+          criado_em: r.criado_em ? (r.criado_em.toDate ? r.criado_em.toDate().toISOString() : r.criado_em) : new Date().toISOString(),
+          items: r.items || []
+        };
+      });
+      renderLista();
+    } catch (fbErr) {
+      console.error('Erro ao buscar solicitações do Firebase:', fbErr);
+    }
+  }
+}
+
+// ── Navigation ──
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  document.querySelectorAll('[id^="topnav-"]').forEach(a => {
+    a.classList.remove('text-primary', 'border-b-2', 'border-primary');
+    a.classList.add('text-on-surface-variant');
+  });
+  const activeTopNav = document.getElementById('topnav-' + page);
+  if (activeTopNav) {
+    activeTopNav.classList.add('text-primary', 'border-b-2', 'border-primary');
+    activeTopNav.classList.remove('text-on-surface-variant');
+  }
+
+  document.querySelectorAll('.sidebar-link').forEach(a => {
+    a.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-bold');
+    a.classList.add('text-on-surface-variant');
+  });
+  const activeSidebar = document.getElementById('nav-' + page);
+  if (activeSidebar) {
+    activeSidebar.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-bold');
+    activeSidebar.classList.remove('text-on-surface-variant');
+  }
+
+  if (page === 'lista') fetchSolicitacoes();
+  if (page === 'nova') renderItems();
+
+  if (window.innerWidth < 768) {
+    document.getElementById('sidebar').classList.add('-translate-x-full');
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('-translate-x-full');
+}
+
+// ── Admin Solicitantes Modal (100% Firebase) ──
+function openSolicitantesModal() {
+  document.getElementById('admin-sol-id').value = '';
+  document.getElementById('admin-sol-nome').value = '';
+  document.getElementById('admin-sol-base').value = '';
+  renderSolicitantesAdmin();
+  document.getElementById('modal-solicitantes').classList.add('active');
+}
+
+function closeSolicitantesModal() {
+  document.getElementById('modal-solicitantes').classList.remove('active');
+}
+
+function renderSolicitantesAdmin() {
+  const tbody = document.getElementById('solicitantes-admin-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  
+  const list = (SOLICITANTES && SOLICITANTES.length > 0) ? SOLICITANTES : PROMOTORES_OFICIAIS_DEFAULT;
+  list.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-gray-50 transition-colors border-b border-gray-100';
+    tr.innerHTML = `
+      <td class="py-2.5 px-4 font-bold text-xs text-[#181C1D]">${s.nome}</td>
+      <td class="py-2.5 px-4 text-xs text-gray-600">${s.base}</td>
+      <td class="py-2.5 px-4 text-right">
+        <button onclick="deletarSolicitanteAdmin('${s.id}')" class="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-bold text-xs hover:underline cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">delete</span> Excluir
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function salvarSolicitanteAdmin() {
+  const nome = document.getElementById('admin-sol-nome').value.trim();
+  const base = document.getElementById('admin-sol-base').value.trim();
+
+  if (!nome || !base) {
+    showToast('Preencha o Nome e a Base do solicitante!', true);
+    return;
+  }
+
+  try {
+    const docId = nome.trim().replace(/\s+/g, '_').toLowerCase();
+    await db.collection('solicitantes').doc(docId).set({
+        nome: nome,
+        base: base,
+        atualizado_em: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    
+    showToast('Solicitante salvo com sucesso!');
+    document.getElementById('admin-sol-nome').value = '';
+    document.getElementById('admin-sol-base').value = '';
+    await fetchSolicitantes();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function deletarSolicitanteAdmin(id) {
+  if (!confirm('Deseja realmente excluir este solicitante da base?')) return;
+  try {
+    await db.collection('solicitantes').doc(id).delete();
+    showToast('Solicitante removido com sucesso!');
+    await fetchSolicitantes();
+  } catch (err) {
+    showToast('Erro ao remover do Firebase', true);
+  }
+}
+
+// ── Search & Lookups ──
+function normalizarCodigo(valor) {
+  return String(valor || '').trim().toUpperCase();
+}
+
+function buscarItensPorPrefixo(termoBusca, estoque) {
+  const termoNormalizado = normalizarCodigo(termoBusca);
+  if (!termoNormalizado) return [];
+
+  const prefixoBusca = termoNormalizado.substring(0, 6);
+  const buscaCompleta = termoNormalizado.length >= 6;
+
+  return (estoque || []).filter(function(item) {
+    const codigoItem = normalizarCodigo(item.PRODUTO || item.sku);
+    const descItem = normalizarCodigo(item.DESCRIÇÃO || item.desc);
+    if (buscaCompleta) {
+      return codigoItem.substring(0, 6) === prefixoBusca || codigoItem.includes(termoNormalizado) || descItem.includes(termoNormalizado);
+    } else {
+      return codigoItem.startsWith(termoNormalizado) || codigoItem.includes(termoNormalizado) || descItem.includes(termoNormalizado);
+    }
+  });
+}
+
+function findProduct(sku) {
+  if (!sku) return null;
+  const skuNorm = normalizarCodigo(sku);
+  return PRODUCTS.find(p => normalizarCodigo(p.PRODUTO || p.sku) === skuNorm) || null;
+}
+
+// ── Render Items Table (Nova Solicitação) ──
+function renderItems() {
+  const tbody = document.getElementById('items-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  let totalQty = 0, totalCost = 0;
+  
+  const addBtn = document.getElementById('add-item-btn');
+  if (addBtn) addBtn.disabled = false;
+
+  formItems.forEach((item, idx) => {
+    if (item.qty === undefined || item.qty === null) item.qty = 0;
+    const product = findProduct(item.sku);
+    const isWarning = product && item.qty > product.saldoMBR;
+    const custoTotal = product ? product.custoUnit * item.qty : 0;
+    totalQty += item.qty || 0;
+    totalCost += custoTotal;
+
+    const tr = document.createElement('tr');
+    tr.id = `item-row-${idx}`;
+    tr.className = `border-b border-outline-variant hover:bg-surface-container-lowest transition-colors h-[48px] ${isWarning ? 'bg-[#FFF4E0] border-l-4 border-l-[#A9660B]' : ''}`;
+    tr.innerHTML = `
+      <td class="py-2 px-3 align-middle">
+        <input class="w-full h-8 px-2 rounded border ${isWarning ? 'border-[#A9660B] bg-white' : 'border-outline-variant'} focus:border-[2px] focus:border-[#00909E] focus:outline-none font-body-sm text-xs text-on-surface uppercase disabled:bg-surface-container-low disabled:cursor-not-allowed disabled:text-on-surface-variant"
+          type="text" value="${item.sku}" onchange="updateItemSku(${idx}, this.value)" oninput="formItems[${idx}].sku = this.value.trim().toUpperCase(); filterProducts(${idx}, this.value)" onfocus="filterProducts(${idx}, this.value)" autocomplete="off" id="product-input-${idx}" placeholder="Buscar SKU..."/>
+      </td>
+      <td class="py-2 px-3 font-body-sm text-xs text-on-surface-variant leading-snug break-words align-middle">
+        ${product ? product.desc : '<span class="italic text-outline">Informe o SKU</span>'}
+      </td>
+      <td class="py-2 px-2 text-center align-middle">
+        <input class="w-14 h-8 px-1 rounded border ${isWarning ? 'border-[#A9660B] bg-[#FFF4E0] text-error font-bold' : 'border-outline-variant bg-white text-on-surface font-semibold'} focus:border-[2px] focus:border-[#00909E] focus:outline-none font-body-sm text-xs text-center shadow-xs"
+          min="0" type="number" value="${item.qty !== undefined ? item.qty : 0}" id="qty-input-${idx}" oninput="formItems[${idx}].qty = parseInt(this.value) || 0; updateItemQty(${idx}, this.value)"/>
+      </td>
+      <td class="py-2 px-3 font-body-sm text-xs ${isWarning ? 'text-error font-bold' : 'text-on-surface-variant'} text-right whitespace-nowrap align-middle">
+        ${product ? (isWarning ? '<span class="material-symbols-outlined text-[14px] align-middle mr-0.5">warning</span>' : '') + product.saldoMBR : ''}
+      </td>
+      <td class="py-2 px-3 font-body-sm text-xs text-on-surface-variant text-right whitespace-nowrap align-middle">${product ? product.saldoMPG : ''}</td>
+      <td class="py-2 px-3 font-body-sm text-xs text-on-surface-variant text-right whitespace-nowrap align-middle">${product ? 'R$ ' + (product.custoUnit || 0).toLocaleString('pt-BR', {minimumFractionDigits:2}) : ''}</td>
+      <td class="py-2 px-3 font-body-sm text-xs text-on-surface font-semibold text-right whitespace-nowrap align-middle" id="row-cost-${idx}">
+        ${product && item.qty ? 'R$ ' + custoTotal.toLocaleString('pt-BR', {minimumFractionDigits:2}) : ''}
+      </td>
+      <td class="py-2 px-1 text-center whitespace-nowrap align-middle">
+        ${formItems.length > 1 ? `<button type="button" onclick="removeItem(${idx})" class="text-outline hover:text-error transition-colors"><span class="material-symbols-outlined text-[18px]">delete</span></button>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  recalcularTotaisForm();
+}
+
+function recalcularTotaisForm() {
+  let totalQty = 0, totalCost = 0;
+  formItems.forEach((item, idx) => {
+    const product = findProduct(item.sku);
+    const qty = parseInt(item.qty) || 0;
+    const custoUnit = product ? (Number(product.custoUnit || product.CUSTO || 0) || 0) : 0;
+    const custoTotal = custoUnit * qty;
+    totalQty += qty;
+    totalCost += custoTotal;
+
+    const rowCostEl = document.getElementById(`row-cost-${idx}`);
+    if (rowCostEl) {
+      rowCostEl.textContent = (product && qty > 0) ? ('R$ ' + custoTotal.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})) : '';
+    }
+  });
+
+  const totalQtyEl = document.getElementById('total-qty');
+  const totalCostEl = document.getElementById('total-cost');
+  if (totalQtyEl) totalQtyEl.textContent = totalQty;
+  if (totalCostEl) totalCostEl.textContent = 'R$ ' + totalCost.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  updateCounts();
+}
+
+function updateItemSku(idx, val) {
+  formItems[idx].sku = (val || '').trim().toUpperCase();
+  renderItems();
+}
+
+function updateItemQty(idx, val) {
+  formItems[idx].qty = parseInt(val) || 0;
+  recalcularTotaisForm();
+}
+
+function saveCurrentInputValues() {
+  formItems.forEach((item, idx) => {
+    const skuInput = document.getElementById('product-input-' + idx);
+    const qtyInput = document.getElementById('qty-input-' + idx);
+    if (skuInput) item.sku = skuInput.value.trim().toUpperCase();
+    if (qtyInput) item.qty = parseInt(qtyInput.value) || 0;
+  });
+}
+
+function addItem() {
+  saveCurrentInputValues();
+  formItems.push({ sku: '', qty: 0 });
+  renderItems();
+}
+
+function removeItem(idx) {
+  formItems.splice(idx, 1);
+  renderItems();
+}
+
+function resetForm() {
+  document.getElementById('solicitante-nome').value = '';
+  document.getElementById('base-origem').value = '';
+  const objInput = document.getElementById('objetivo-input');
+  const objHidden = document.getElementById('objetivo');
+  if (objInput) objInput.value = '';
+  if (objHidden) objHidden.value = '';
+  document.getElementById('salesforce-url').value = '';
+  document.getElementById('cliente-final').value = '';
+  document.getElementById('revenda-parceira').value = '';
+  document.getElementById('motivo').value = '';
+  formItems = [{ sku: '', qty: 0 }];
+  renderItems();
+}
+
+// ── Autocompletes ──
+function filterSolicitantesAutocomplete(val) {
+  const dropdown = document.getElementById('solicitante-dropdown');
+  if (!dropdown) return;
+
+  const list = (SOLICITANTES && SOLICITANTES.length > 0) ? SOLICITANTES : PROMOTORES_OFICIAIS_DEFAULT;
+  const term = (val || '').toLowerCase().trim();
+
+  const filtered = term.length === 0 ? list : list.filter(s => (s.nome || '').toLowerCase().includes(term) || (s.base || '').toLowerCase().includes(term));
+
+  if (filtered.length === 0) {
+    dropdown.innerHTML = '<div class="p-3 text-xs text-gray-500 italic bg-white">Nenhum colaborador encontrado no Firebase</div>';
+    dropdown.style.display = 'block';
+    return;
+  }
+
+  dropdown.innerHTML = `
+    <div class="p-2.5 text-xs text-white bg-[#008497] font-bold uppercase tracking-wider rounded-t-lg items-center">
+      <span>Colaboradores (${filtered.length})</span>
+    </div>
+  ` + filtered.slice(0, 38).map(s => `
+    <div class="p-2.5 hover:bg-teal-50 cursor-pointer border-b border-gray-100 font-body-sm transition-colors text-left bg-white" onmousedown="selectSolicitanteOption('${(s.nome || '').replace(/'/g, "\\'")}', '${(s.base || '').replace(/'/g, "\\'")}')">
+      <div class="font-bold text-[#00666f] text-xs">${s.nome}</div>
+      <div class="text-[11px] text-gray-500 mt-0.5">Base: <strong class="text-gray-800 font-bold">${s.base}</strong></div>
+    </div>
+  `).join('');
+
+  dropdown.style.display = 'block';
+}
+
+function selectSolicitanteOption(nome, base) {
+  const input = document.getElementById('solicitante-nome');
+  const baseInput = document.getElementById('base-origem');
+  const dropdown = document.getElementById('solicitante-dropdown');
+  if (input) input.value = nome;
+  if (baseInput) baseInput.value = base;
+  if (dropdown) dropdown.style.display = 'none';
+}
+
+function hideSolicitanteDropdownWithDelay() {
+  setTimeout(() => {
+    const dropdown = document.getElementById('solicitante-dropdown');
+    if (dropdown) dropdown.style.display = 'none';
+  }, 200);
+}
+
+function showObjetivoDropdown() {
+  const dropdown = document.getElementById('objetivo-dropdown');
+  if (dropdown) dropdown.style.display = 'block';
+}
+
+function filterObjetivos(val) {
+  const dropdown = document.getElementById('objetivo-dropdown');
+  if (!dropdown) return;
+  dropdown.style.display = 'block';
+  const term = (val || '').toLowerCase().trim();
+  const options = dropdown.querySelectorAll('.objetivo-option');
+  options.forEach(opt => {
+    const text = opt.innerText.toLowerCase();
+    opt.style.display = text.includes(term) ? 'block' : 'none';
+  });
+}
+
+function selectObjetivoOption(label) {
+  const input = document.getElementById('objetivo-input');
+  const hiddenInput = document.getElementById('objetivo');
+  const dropdown = document.getElementById('objetivo-dropdown');
+  if (input) input.value = label;
+  if (hiddenInput) hiddenInput.value = label;
+  if (dropdown) dropdown.style.display = 'none';
+}
+
+function hideObjetivoDropdownWithDelay() {
+  setTimeout(() => {
+    const dropdown = document.getElementById('objetivo-dropdown');
+    if (dropdown) dropdown.style.display = 'none';
+  }, 200);
+}
+
+// ── Validação Estrita & Confirm Modal ──
+function openConfirmModal() {
+  saveCurrentInputValues();
+  const nomeInput = document.getElementById('solicitante-nome').value.trim();
+  if (!nomeInput) {
+    showToast('Por favor, digite ou selecione um solicitante!', true);
+    return;
+  }
+
+  const listSol = (SOLICITANTES && SOLICITANTES.length > 0) ? SOLICITANTES : PROMOTORES_OFICIAIS_DEFAULT;
+  let solValido = listSol.find(s => normalizarCodigo(s.nome) === normalizarCodigo(nomeInput));
+  if (!solValido) {
+    solValido = listSol.find(s => normalizarCodigo(s.nome).includes(normalizarCodigo(nomeInput)));
+  }
+  
+  if (!solValido) {
+    showToast(`Solicitante '${nomeInput}' não localizado no Firebase. Selecione um colaborador da lista!`, true);
+    return;
+  }
+
+  document.getElementById('solicitante-nome').value = solValido.nome;
+  document.getElementById('base-origem').value = solValido.base;
+
+  const validItems = formItems.filter(i => i.sku && i.qty > 0);
+  if (validItems.length === 0) {
+    showToast('Adicione pelo menos um SKU de produto válido e quantidade maior que zero!', true);
+    return;
+  }
+
+  const skusVistos = new Set();
+  for (const item of validItems) {
+    const norm = normalizarCodigo(item.sku);
+    if (skusVistos.has(norm)) {
+      showToast(`Atenção: O produto ${item.sku.toUpperCase()} foi adicionado em duplicidade!`, true);
+      return;
+    }
+    skusVistos.add(norm);
+  }
+
+  const objInput = document.getElementById('objetivo-input');
+  const objHidden = document.getElementById('objetivo');
+  const objText = (objInput && objInput.value) ? objInput.value : ((objHidden && objHidden.value) ? objHidden.value : 'Não informado');
+
+  if (!objText || objText === 'Não informado') {
+    showToast('Por favor, informe ou selecione o objetivo da transferência!', true);
+    return;
+  }
+
+  const cliente = document.getElementById('cliente-final').value || 'Não informado';
+  const motivo = document.getElementById('motivo').value || 'Não informado';
+
+  document.getElementById('confirm-summary').innerHTML = `
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
+      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Solicitante</span>
+      <span class="font-body-md text-body-md text-on-surface font-bold">${solValido.nome}</span>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">Base: ${solValido.base}</span>
+    </div>
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
+      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Objetivo</span>
+      <span class="font-body-md text-body-md text-on-surface">${objText}</span>
+    </div>
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
+      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Cliente / Destino</span>
+      <span class="font-body-md text-body-md text-[#2A2F31] font-bold">${cliente}</span>
+    </div>
+    <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
+      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Motivo</span>
+      <span class="font-body-md text-body-md text-on-surface">${motivo}</span>
+    </div>
+  `;
+
+  let hasWarning = false;
+  let totalQty = 0;
+  const cardsHtml = validItems.map(item => {
+    const p = findProduct(item.sku) || { sku: item.sku, desc: 'Produto', saldoMBR: 0, custoUnit: 0 };
+    const saldoDisponivel = (p.saldoMBR !== undefined) ? p.saldoMBR : 0;
+    const excede = item.qty > saldoDisponivel;
+    if (excede) hasWarning = true;
+    totalQty += item.qty;
+    const custoTotal = (p.custoUnit || 0) * item.qty;
+
+    return `
+      <div class="bg-white rounded-xl border ${excede ? 'border-[#F5C277] shadow-[0_2px_8px_rgba(245,194,119,0.25)]' : 'border border-gray-200 shadow-xs'} p-3.5 flex flex-col justify-between gap-2.5 relative overflow-hidden transition-all hover:shadow-md">
+        <div class="absolute top-0 left-0 w-1.5 h-full ${excede ? 'bg-[#A9660B]' : 'bg-[#00909E]'}"></div>
+        
+        <div class="flex justify-between items-start gap-2 pl-2">
+          <span class="font-mono text-xs font-bold text-[#004f57] bg-[#E6F4F5] px-2 py-0.5 rounded border border-[#00909E]/30">${p.sku}</span>
+          <span class="inline-flex items-center gap-1 ${excede ? 'bg-[#FFF4E0] text-[#A9660B] border border-[#F5C277]' : 'bg-[#E8F6EE] text-[#177245] border border-[#A3E0BF]'} text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+            <span class="material-symbols-outlined text-[12px]">${excede ? 'warning' : 'check_circle'}</span>
+            ${excede ? 'Excedente' : 'OK'}
+          </span>
+        </div>
+
+        <div class="pl-2">
+          <div class="text-xs font-bold text-gray-800 leading-snug line-clamp-2" title="${p.desc}">${p.desc || 'Sem descrição'}</div>
+        </div>
+
+        <div class="pl-2 pt-2 border-t border-gray-100 grid grid-cols-3 gap-1 text-xs items-center">
+          <div class="flex flex-col">
+            <span class="text-[9.5px] uppercase font-bold text-gray-400">Qtd. Solicitada</span>
+            <span class="font-bold text-gray-900 text-xs font-mono">${item.qty}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[9.5px] uppercase font-bold text-gray-400">Saldo MBR (56)</span>
+            <span class="font-bold ${excede ? 'text-[#A9660B]' : 'text-gray-700'} text-xs font-mono">${saldoDisponivel}</span>
+          </div>
+          <div class="flex flex-col text-right">
+            <span class="text-[9.5px] uppercase font-bold text-gray-400">Custo Total</span>
+            <span class="font-bold text-[#006670] text-xs font-mono">R$ ${custoTotal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const containerCards = document.getElementById('confirm-items-cards');
+  if (containerCards) containerCards.innerHTML = cardsHtml;
+
+  const countBadge = document.getElementById('confirm-items-count');
+  if (countBadge) countBadge.textContent = `${validItems.length} ${validItems.length === 1 ? 'item' : 'itens'}`;
+
+  document.getElementById('confirm-total-qty').textContent = totalQty;
+  document.getElementById('confirm-warning').style.display = hasWarning ? 'flex' : 'none';
+
+  document.getElementById('modal-confirm').classList.add('active');
+}
+
+function closeConfirmModal() {
+  document.getElementById('modal-confirm').classList.remove('active');
+}
+
+async function submitSolicitacao() {
+  saveCurrentInputValues();
+  const validItems = formItems.filter(i => i.sku && i.qty > 0);
+  const nome = document.getElementById('solicitante-nome').value.trim().toUpperCase();
+  const cliente = document.getElementById('cliente-final').value.trim() || 'N/A';
+  const revenda = document.getElementById('revenda-parceira').value.trim() || '';
+  const motivo = document.getElementById('motivo').value.trim() || '';
+  const objInput = document.getElementById('objetivo-input');
+  const objHidden = document.getElementById('objetivo');
+  const objText = (objInput && objInput.value) ? objInput.value : ((objHidden && objHidden.value) ? objHidden.value : 'reposição');
+
+  const payload = {
+    solicitante_nome: nome,
+    cliente_final: cliente,
+    revenda_parceira: revenda,
+    objetivo: objText,
+    motivo: motivo,
+    items: validItems.map(item => {
+      const p = findProduct(item.sku) || { sku: item.sku, desc: 'Produto', saldoMBR: 0, custoUnit: 0 };
+      return {
+        sku: p.sku,
+        desc: p.desc,
+        qty: item.qty,
+        disp: p.saldoMBR,
+        custoUnit: p.custoUnit
+      };
+    })
+  };
+
+  showToast('Gravando solicitação no Firebase...', false);
+
+  if (typeof db !== 'undefined' && db.collection) {
+    try {
+      const codigoSol = await gerarCodigoSolicitacaoUnico();
+      let totalVal = 0, totalQtd = 0;
+      payload.items.forEach(i => {
+        totalQtd += i.qty || 0;
+        totalVal += (i.qty || 0) * (i.custoUnit || 0);
+      });
+      await db.collection('solicitacoes').add({
+        codigo_solicitacao: codigoSol,
+        solicitante_nome: payload.solicitante_nome,
+        solicitante_base: document.getElementById('base-origem').value.trim() || '',
+        cliente_final: payload.cliente_final,
+        revenda_parceira: payload.revenda_parceira,
+        objetivo: payload.objetivo,
+        motivo: payload.motivo,
+        status: 'Pendente',
+        total_itens: totalQtd,
+        valor_total: totalVal,
+        items: payload.items,
+        criado_em: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeConfirmModal();
+      resetForm();
+      showToast(`✅ Solicitação ${codigoSol} enviada para o Firebase!`);
+      await fetchSolicitacoes();
+      navigateTo('lista');
+      return;
+    } catch (fbErr) {
+      console.error("Erro no Firebase: ", fbErr);
+      showToast('Erro ao salvar no Firebase: ' + fbErr.message, true);
+    }
+  }
+}
+
+// ── Render Lista ──
+function renderLista() {
+  const grid = document.getElementById('cards-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const filterCliente = (document.getElementById('filter-cliente').value || '').toLowerCase();
+  const filterRevenda = (document.getElementById('filter-revenda').value || '').toLowerCase();
+  const filterStatus = document.getElementById('filter-status').value;
+  const filterSolicitante = (document.getElementById('filter-solicitante').value || '').toLowerCase();
+
+  const filtered = solicitacoes.filter(s => {
+    if (filterCliente && !s.cliente.toLowerCase().includes(filterCliente)) return false;
+    if (filterRevenda && !s.revenda.toLowerCase().includes(filterRevenda)) return false;
+    if (filterStatus && s.status !== filterStatus) return false;
+    if (filterSolicitante && !s.solicitante.toLowerCase().includes(filterSolicitante)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="col-span-full p-8 text-center bg-white border border-gray-200 rounded-xl text-gray-500 italic shadow-sm">Nenhuma solicitação encontrada com os filtros selecionados.</div>';
+    updateCounts();
+    return;
+  }
+
+  filtered.forEach(s => {
+    const isAprovado = s.status === 'Aprovado';
+    const isRejeitado = s.status === 'Rejeitado';
+    const badgeClass = isAprovado 
+      ? 'bg-[#E8F6EE] text-[#177245] font-bold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider' 
+      : (isRejeitado ? 'bg-gray-100 text-gray-700 font-bold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider' : 'bg-[#FEF3E2] text-[#B45309] font-bold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider');
+
+    const card = document.createElement('div');
+    card.className = 'bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow';
+    card.innerHTML = `
+      <div class="bg-[#008497] px-4 py-2.5 flex justify-between items-center text-white">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-white">assignment</span>
+          <span class="font-bold text-xs uppercase tracking-wider">Solicitação #${s.id}</span>
+        </div>
+        <span class="${badgeClass}">${s.status.toUpperCase()}</span>
+      </div>
+      <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#008f9b] text-white flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">domain</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <div class="text-base font-bold text-[#2A2F31] truncate" title="${s.cliente}">${s.cliente}</div>
+            <div class="text-xs text-gray-500 font-medium truncate mt-0.5">
+              Solicitante: <strong class="text-gray-700">${s.solicitante}</strong> · ${s.itens} itens
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-gray-100 pt-3 flex justify-between items-center">
+          <span class="text-xs uppercase font-bold text-[#2A2F31]">Valor Total</span>
+          <span class="text-xl font-bold text-[#2A2F31]">R$ ${s.valor.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+        </div>
+        <button onclick="openDetalheModal('${s.id}')" class="w-full bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase rounded-lg py-2.5 flex items-center justify-center gap-2 transition-colors shadow-sm mt-1">
+          <span class="material-symbols-outlined text-[16px]">folder_open</span> ABRIR
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateCounts();
+}
+
+function filterTable() { renderLista(); }
+
+// ── Detalhe Modal & Logs ──
+function renderDetalheData(data) {
+  const statusColors = {
+    'Pendente': 'bg-[#FEF3E2] text-[#B45309]',
+    'Aprovado': 'bg-[#E8F6EE] text-[#177245]',
+    'Rejeitado': 'bg-gray-100 text-gray-700'
+  };
+  const badge = document.getElementById('detalhe-status-badge');
+  if (badge) {
+    badge.className = `inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusColors[data.status] || ''}`;
+    badge.textContent = data.status || 'Pendente';
+  }
+
+  const totalQtdItens = (data.items || []).reduce((acc, item) => acc + (item.qtd_solicitada || item.qty || 0), 0);
+
+  document.getElementById('detalhe-summary').innerHTML = `
+    <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60 shadow-xs flex flex-col justify-between">
+      <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#008497] mb-1">
+        <span class="material-symbols-outlined text-[16px] text-[#008497]">payments</span> RESUMO EM R$
+      </div>
+      <div class="text-sm font-bold text-[#181C1D]">R$ ${(data.valor_total || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+      <div class="text-xs text-[#181C1D] mt-0.5">${totalQtdItens} itens solicitados</div>
+    </div>
+    <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60 shadow-xs flex flex-col justify-between">
+      <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#008497] mb-1">
+        <span class="material-symbols-outlined text-[16px] text-[#008497]">domain</span> DESTINO / CLIENTE
+      </div>
+      <div class="text-sm font-bold text-[#181C1D] break-words" title="${data.cliente_final || 'N/A'}">${data.cliente_final || 'N/A'}</div>
+      <div class="text-xs text-[#181C1D] mt-0.5">Objetivo: ${data.objetivo || 'N/A'}</div>
+    </div>
+    <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60 shadow-xs flex flex-col justify-between">
+      <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#008497] mb-1">
+        <span class="material-symbols-outlined text-[16px] text-[#008497]">person</span> SOLICITANTE
+      </div>
+      <div class="text-sm font-bold text-[#181C1D] break-words">${data.solicitante_nome || 'N/A'}</div>
+      <div class="text-xs text-[#181C1D] mt-0.5">Base: ${data.base || 'Não informada'}</div>
+    </div>
+  `;
+
+  const itemsHtml = (data.items || []).map(item => {
+    const sku = item.produto_sku || item.sku || 'N/A';
+    const desc = item.descricao || item.desc || 'Produto';
+    const qty = item.qtd_solicitada || item.qty || 0;
+    const mbr = item.qtd_estoque_mbr !== undefined ? item.qtd_estoque_mbr : (item.disp || 0);
+    const mpg = item.qtd_estoque_mpg !== undefined ? item.qtd_estoque_mpg : 0;
+    const custoUnit = item.custo_unitario || item.custoUnit || 0;
+    const custoTotal = item.custo_total || (custoUnit * qty);
+
+    return `
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="py-2.5 px-2 font-mono-data text-xs font-bold text-[#181C1D] whitespace-nowrap">${sku}</td>
+        <td class="py-2.5 px-2 text-[11px] font-bold text-[#181C1D] leading-tight break-words">${desc}</td>
+        <td class="py-2.5 px-1 font-mono-data text-[13px] font-bold text-[#181C1D] text-center">${qty}</td>
+        <td class="py-2.5 px-2 font-mono-data text-xs font-bold text-right text-[#181C1D]">${mbr}</td>
+        <td class="py-2.5 px-2 font-mono-data text-xs font-bold text-right text-[#181C1D]">${mpg}</td>
+        <td class="py-2.5 px-2 font-mono-data text-xs font-bold text-[#181C1D] text-right whitespace-nowrap">R$ ${Number(custoUnit).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+        <td class="py-2.5 px-2 font-mono-data text-xs font-bold text-[#181C1D] text-right whitespace-nowrap">R$ ${Number(custoTotal).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+      </tr>`;
+  }).join('');
+  document.getElementById('detalhe-items-tbody').innerHTML = itemsHtml;
+  document.getElementById('detalhe-obs').textContent = data.motivo || 'Sem observações.';
+}
+
+async function openDetalheModal(id) {
+  currentDetalheId = id;
+  document.getElementById('detalhe-title').textContent = 'SOLICITAÇÃO #' + id;
+
+  const localSol = solicitacoes.find(s => s.id === id || s.dbId === id);
+  if (localSol) {
+    renderDetalheData({
+      codigo_solicitacao: localSol.id,
+      solicitante_nome: localSol.solicitante,
+      base: localSol.base || localSol.solicitante_base || localSol.base_origem || (SOLICITANTES.find(s => normalizarCodigo(s.nome) === normalizarCodigo(localSol.solicitante || '')) || {}).base || 'Não informada',
+      cliente_final: localSol.cliente,
+      revenda_parceira: localSol.revenda,
+      objetivo: localSol.objetivo,
+      motivo: localSol.motivo,
+      status: localSol.status,
+      valor_total: localSol.valor,
+      items: localSol.items || []
+    });
+    document.getElementById('modal-detalhe').classList.add('active');
+  } else {
+    showToast('Não foi possível carregar os detalhes da solicitação.', true);
+  }
+}
+
+function closeDetalheModal() {
+  document.getElementById('modal-detalhe').classList.remove('active');
+  currentDetalheId = null;
+}
+
+async function aprovarSolicitacao() {
+  if (!currentDetalheId) return;
+  if (typeof db !== 'undefined' && db.collection) {
+    try {
+      const sol = solicitacoes.find(s => s.id === currentDetalheId || s.dbId === currentDetalheId);
+      if (sol && sol.dbId) {
+        await db.collection('solicitacoes').doc(sol.dbId).update({ status: 'Aprovado' });
+        showToast(`✅ Solicitação ${currentDetalheId} aprovada com sucesso!`);
+        closeDetalheModal();
+        await fetchSolicitacoes();
+        return;
+      }
+    } catch (e) {
+      showToast('Erro no Firebase: ' + e.message, true);
+    }
+  }
+}
+
+async function rejeitarSolicitacao() {
+  if (!currentDetalheId) return;
+  if (typeof db !== 'undefined' && db.collection) {
+    try {
+      const sol = solicitacoes.find(s => s.id === currentDetalheId || s.dbId === currentDetalheId);
+      if (sol && sol.dbId) {
+        await db.collection('solicitacoes').doc(sol.dbId).update({ status: 'Rejeitado' });
+        showToast(`Solicitação ${currentDetalheId} rejeitada.`);
+        closeDetalheModal();
+        await fetchSolicitacoes();
+        return;
+      }
+    } catch (e) {
+      showToast('Erro no Firebase: ' + e.message, true);
+    }
+  }
+}
+
+function gerarPDFDetalhe() {
+  if (!currentDetalheId) {
+    showToast('Selecione uma solicitação para gerar o PDF.', true);
+    return;
+  }
+
+  const localSol = solicitacoes.find(s => s.id === currentDetalheId || s.dbId === currentDetalheId);
+  if (!localSol) {
+    showToast('Não foi possível encontrar os dados da solicitação.', true);
+    return;
+  }
+
+  showToast('Gerando e baixando PDF...', false);
+
+  const dataAtual = new Date().toLocaleDateString('pt-BR');
+  const horaAtual = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dataIso = new Date().toISOString().slice(0, 10);
+  const totalQtdItens = (localSol.items || []).reduce((acc, item) => acc + (item.qtd_solicitada || item.qty || 0), 0);
+  const valorTotalFormatted = (localSol.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const rowsHtml = (localSol.items || []).map((item, idx) => {
+    const sku = item.produto_sku || item.sku || 'N/A';
+    const desc = item.descricao || item.desc || 'Produto';
+    const qty = item.qtd_solicitada || item.qty || 0;
+    const mbr = item.qtd_estoque_mbr !== undefined ? item.qtd_estoque_mbr : (item.disp || 0);
+    const mpg = item.qtd_estoque_mpg !== undefined ? item.qtd_estoque_mpg : 0;
+    const custoUnit = item.custo_unitario || item.custoUnit || 0;
+    const custoTotal = item.custo_total || (custoUnit * qty);
+    const bgRow = idx % 2 === 1 ? 'background-color: #F8FAFA;' : 'background-color: #ffffff;';
+
+    return `
+      <tr style="${bgRow} border-bottom: 1px solid #E0E3E3;">
+        <td style="padding: 7px 8px; font-family: monospace; font-weight: bold; color: #181C1D;">${sku}</td>
+        <td style="padding: 7px 8px; color: #181C1D;">${desc}</td>
+        <td style="padding: 7px 8px; text-align: center; font-weight: bold; color: #181C1D;">${qty}</td>
+        <td style="padding: 7px 8px; text-align: right; font-family: monospace;">${mbr}</td>
+        <td style="padding: 7px 8px; text-align: right; font-family: monospace;">${mpg}</td>
+        <td style="padding: 7px 8px; text-align: right; font-family: monospace;">R$ ${Number(custoUnit).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+        <td style="padding: 7px 8px; text-align: right; font-family: monospace; font-weight: bold; color: #006670;">R$ ${Number(custoTotal).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+      </tr>`;
+  }).join('');
+
+  // Nome do Colaborador Responsável pelo Preenchimento
+  const origemCode = extrairCodigoBase(localSol.base, '56');
+  const destinoCode = extrairCodigoBase(localSol.cliente, '57');
+  const nomeColaborador = getUsuarioLogadoNome(localSol.solicitante);
+
+  const container = document.createElement('div');
+  container.style.position = 'absolute';
+  container.style.left = '-9999px';
+  container.style.top = '-9999px';
+  container.style.width = '800px';
+
+  container.innerHTML = `
+    <div style="padding: 24px; font-family: 'Inter', Helvetica, Arial, sans-serif; background: #ffffff; color: #181C1D; line-height: 1.4;">
+      <!-- Cabeçalho do Documento -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #008497; padding-bottom: 12px; margin-bottom: 16px;">
+        <div>
+          <h1 style="font-size: 16pt; font-weight: 900; color: #008497; margin: 0; letter-spacing: -0.5px;">MAKITA BRASIL</h1>
+          <div style="font-size: 10pt; font-weight: bold; color: #2A2F31; margin-top: 2px;">TRANSFERÊNCIAS DE ESTOQUE | (56 > 57)</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="display: inline-block; background: #008497; color: #ffffff; font-weight: bold; font-size: 11pt; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px;">
+            SOLICITAÇÃO #${localSol.id}
+          </div>
+          <div style="font-size: 8pt; color: #666; margin-top: 6px;">Emissão: ${dataAtual} às ${horaAtual}</div>
+          <div style="font-size: 8pt; font-weight: bold; color: #006670; margin-top: 2px;">Status: ${(localSol.status || 'PENDENTE').toUpperCase()}</div>
+        </div>
+      </div>
+
+      <!-- Resumo Bento (Campos) -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;">
+        <div style="background: #F4F6F7; padding: 10px 12px; border-radius: 6px; border: 1px solid #E0E3E3;">
+          <div style="font-size: 7.5pt; font-weight: bold; color: #008497; text-transform: uppercase;">RESUMO EM R$</div>
+          <div style="font-size: 11pt; font-weight: bold; color: #181C1D; margin-top: 2px;">R$ ${valorTotalFormatted}</div>
+          <div style="font-size: 8pt; color: #555; margin-top: 2px;">${totalQtdItens} itens solicitados</div>
+        </div>
+        <div style="background: #F4F6F7; padding: 10px 12px; border-radius: 6px; border: 1px solid #E0E3E3;">
+          <div style="font-size: 7.5pt; font-weight: bold; color: #008497; text-transform: uppercase;">DESTINO / CLIENTE</div>
+          <div style="font-size: 9.5pt; font-weight: bold; color: #181C1D; margin-top: 2px;">${localSol.cliente || 'N/A'}</div>
+          <div style="font-size: 8pt; color: #555; margin-top: 2px;">Objetivo: ${localSol.objetivo || 'N/A'}</div>
+        </div>
+        <div style="background: #F4F6F7; padding: 10px 12px; border-radius: 6px; border: 1px solid #E0E3E3;">
+          <div style="font-size: 7.5pt; font-weight: bold; color: #008497; text-transform: uppercase;">SOLICITANTE</div>
+          <div style="font-size: 9.5pt; font-weight: bold; color: #181C1D; margin-top: 2px;">${localSol.solicitante || 'N/A'}</div>
+          <div style="font-size: 8pt; color: #555; margin-top: 2px;">Base: ${localSol.base || 'Não informada'}</div>
+        </div>
+      </div>
+
+      <!-- Tabela de Itens -->
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 9.5pt; font-weight: bold; color: #008497; text-transform: uppercase; margin-bottom: 6px;">Itens da Transferência</div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+          <thead>
+            <tr style="background-color: #008497; color: #ffffff; font-size: 8pt; text-transform: uppercase;">
+              <th style="padding: 6px 8px; text-align: left;">SKU</th>
+              <th style="padding: 6px 8px; text-align: left;">Descrição</th>
+              <th style="padding: 6px 8px; text-align: center; width: 50px;">Qtd</th>
+              <th style="padding: 6px 8px; text-align: right; width: 55px;">MBR</th>
+              <th style="padding: 6px 8px; text-align: right; width: 55px;">MPG</th>
+              <th style="padding: 6px 8px; text-align: right; width: 90px;">Custo Unit.</th>
+              <th style="padding: 6px 8px; text-align: right; width: 100px;">Custo Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Observações -->
+      <div style="background: #F4F6F7; padding: 10px 12px; border-radius: 6px; border: 1px solid #E0E3E3; margin-bottom: 24px;">
+        <div style="font-size: 7.5pt; font-weight: bold; color: #5B6366; text-transform: uppercase; margin-bottom: 4px;">OBSERVAÇÕES / JUSTIFICATIVA</div>
+        <div style="font-size: 8.5pt; color: #181C1D;">${localSol.motivo || 'Sem observações.'}</div>
+      </div>
+
+      <!-- Mudança 2: ASSINATURAS E APROVAÇÕES -->
+      <div style="border: 1px solid #d9d9d9; border-radius: 8px; overflow: hidden; page-break-inside: avoid; margin-top: 40px;">
+          <div style="background-color: #666; color: white; padding: 8px 15px; font-size: 10pt; font-weight: bold; text-transform: uppercase;">• Assinaturas e Aprovações</div>
+          <div style="padding: 60px 15px 15px 15px;">
+              <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                      <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                          <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Analista de Acessórios</div>
+                      </td>
+                      <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                          <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Líder de Produtos</div>
+                      </td>
+                      <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                          <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Subgerente de MKT</div>
+                      </td>
+                      <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                          <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Diretor</div>
+                      </td>
+                  </tr>
+              </table>
+          </div>
+          <div style="padding: 10px 15px 10px; font-size: 7.5pt; color: #888;">Responsável pelo preenchimento: ${nomeColaborador}</div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(container);
+
+  const filename = `Solicitacao_${localSol.id}_${dataIso}.pdf`;
+  const opt = {
+    margin: [8, 8, 8, 8],
+    filename: filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  if (typeof html2pdf !== 'undefined') {
+    html2pdf().set(opt).from(container.firstElementChild).save().then(() => {
+      document.body.removeChild(container);
+      showToast(`✅ PDF ${filename} baixado com sucesso!`);
+    }).catch(err => {
+      console.error('Erro no html2pdf:', err);
+      document.body.removeChild(container);
+      showToast('Erro ao salvar PDF: ' + err.message, true);
+    });
+  } else {
+    document.body.removeChild(container);
+    window.print();
+  }
+}
+
+// ── Counts ──
+function updateCounts() {
+  const pendentes = solicitacoes.filter(s => s.status === 'Pendente').length;
+  const aprovadas = solicitacoes.filter(s => s.status === 'Aprovado').length;
+  const countPend = document.getElementById('count-pendentes');
+  const countAprov = document.getElementById('count-aprovadas');
+  if (countPend) countPend.textContent = pendentes;
+  if (countAprov) countAprov.textContent = aprovadas;
+}
+
+// ── Toast ──
+function showToast(msg, isError) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  document.getElementById('toast-msg').textContent = msg;
+  toast.className = toast.className.replace('translate-y-20 opacity-0 pointer-events-none', 'translate-y-0 opacity-100');
+  if (isError) {
+    toast.classList.remove('bg-primary');
+    toast.classList.add('bg-error');
+  } else {
+    toast.classList.remove('bg-error');
+    toast.classList.add('bg-primary');
+  }
+  setTimeout(() => {
+    toast.className = toast.className.replace('translate-y-0 opacity-100', 'translate-y-20 opacity-0 pointer-events-none');
+  }, 3000);
+}
+
+// ── Product Custom Dropdown ──
+function getOrCreateGlobalDropdown() {
+  let dropdown = document.getElementById('global-product-dropdown');
+  if (!dropdown) {
+    dropdown = document.createElement('div');
+    dropdown.id = 'global-product-dropdown';
+    dropdown.className = 'fixed rounded-lg border border-outline-variant custom-scrollbar shadow-2xl';
+    dropdown.style.display = 'none';
+    dropdown.style.position = 'fixed';
+    dropdown.style.maxHeight = '250px';
+    dropdown.style.overflowY = 'auto';
+    dropdown.style.overscrollBehavior = 'contain';
+    dropdown.style.pointerEvents = 'auto';
+    dropdown.style.background = '#ffffff';
+    dropdown.style.boxShadow = '0 10px 30px rgba(0,0,0,0.25)';
+    dropdown.style.zIndex = '999999';
+    dropdown.style.minWidth = '320px';
+    document.body.appendChild(dropdown);
+  }
+  return dropdown;
+}
+
+async function filterProducts(idx, val) {
+  var dropdown = getOrCreateGlobalDropdown();
+  var input = document.getElementById('product-input-' + idx);
+  if (!input) return;
+
+  dropdown.dataset.activeInputId = 'product-input-' + idx;
+
+  var rect = input.getBoundingClientRect();
+  dropdown.style.top = (rect.bottom + 4) + 'px';
+  dropdown.style.left = rect.left + 'px';
+  dropdown.style.width = 'max-content';
+  dropdown.style.minWidth = Math.max(rect.width, 380) + 'px';
+  dropdown.style.maxWidth = '90vw';
+
+  var termoNormalizado = normalizarCodigo(val);
+  let matches = [];
+
+  if (termoNormalizado) {
+    matches = buscarItensPorPrefixo(termoNormalizado, PRODUCTS);
+  } else {
+    matches = PRODUCTS.slice(0, 15);
+  }
+
+  let html = '<div class="p-2.5 text-xs text-white bg-[#008497] font-bold uppercase tracking-wider rounded-t-lg">Sugestões de Estoque:</div>';
+
+  if (matches.length === 0) {
+    if (termoNormalizado) {
+      html += `
+        <div class="p-3 hover:bg-teal-50 cursor-pointer border-b border-gray-100 font-body-sm transition-colors text-left bg-white font-bold text-[#00666f]" onmousedown="selectProduct(${idx}, '${termoNormalizado}')">
+          <span class="material-symbols-outlined text-[16px] align-middle mr-1">add_circle</span> Usar SKU digitado: <strong>${termoNormalizado}</strong>
+        </div>`;
+    } else {
+      html += '<div class="p-3 text-on-surface-variant font-body-sm italic bg-white">Digite o código SKU do produto...</div>';
+    }
+  } else {
+    html += matches.slice(0, 30).map(p => `
+      <div class="p-2.5 hover:bg-surface-container-high cursor-pointer border-b border-outline-variant font-body-sm transition-colors text-left bg-white" onmousedown="selectProduct(${idx}, '${p.sku}')">
+        <div class="font-data-mono font-bold text-primary">${p.sku}</div>
+        <div class="text-xs text-on-surface whitespace-normal break-words font-semibold leading-snug my-1">${p.desc}</div>
+        <div class="text-[11px] text-outline flex justify-between items-center mt-1">
+          <span>Estoque MBR: <strong class="text-on-surface">${p.saldoMBR}</strong></span>
+          <span>Custo: <strong class="text-on-surface">R$ ${(p.custoUnit || 0).toFixed(2)}</strong></span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  dropdown.innerHTML = html;
+  dropdown.style.display = 'block';
+}
+
+function selectProduct(idx, sku) {
+  var dropdown = document.getElementById('global-product-dropdown');
+  if (dropdown) dropdown.style.display = 'none';
+  var input = document.getElementById('product-input-' + idx);
+  if (input) input.value = sku;
+  updateItemSku(idx, sku);
+}
+
+document.addEventListener('click', function(e) {
+  var dropdown = document.getElementById('global-product-dropdown');
+  if (dropdown && dropdown.style.display === 'block') {
+    if (!dropdown.contains(e.target) && !e.target.closest('[id^="product-input-"]')) {
+      dropdown.style.display = 'none';
+    }
+  }
+});
+
+window.addEventListener('scroll', function() {
+  var dropdown = document.getElementById('global-product-dropdown');
+  if (dropdown && dropdown.style.display === 'block' && dropdown.dataset.activeInputId) {
+    var input = document.getElementById(dropdown.dataset.activeInputId);
+    if (input) {
+      var rect = input.getBoundingClientRect();
+      dropdown.style.top = (rect.bottom + 4) + 'px';
+      dropdown.style.left = rect.left + 'px';
+    }
+  }
+}, { passive: true });
+
+// ── Inicialização do Sistema ──
+window.addEventListener('DOMContentLoaded', async () => {
+  renderItems();
+  navigateTo('nova');
+  await fetchSolicitantes();
+  await fetchSolicitacoes();
+  // Sem polling: estoque é carregado via upload manual da planilha Excel
+});
+</script>
+</body>
+</html>

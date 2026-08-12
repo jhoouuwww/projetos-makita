@@ -2,3 +2,15 @@ node_modules/
 .DS_Store
 *.log
 service_account.json
+*-adminsdk-*.json
+makita-logistica-dev.json
+*.pem
+*.key
+__pycache__/
+*.pyc
+*.swp
+*.sqlite-shm
+*.sqlite-wal
+.cache
+
+

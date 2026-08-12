@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: sistema-transferencia-amx
+    env: docker
+    plan: free
+    region: oregon
+    branch: main

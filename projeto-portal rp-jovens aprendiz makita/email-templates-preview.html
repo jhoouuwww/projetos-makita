@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview dos Templates de E-mail — Portal RP Makita</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #e5e7eb;
+            margin: 0;
+            padding: 20px;
+            color: #1b1b1b;
+        }
+        .nav-tabs {
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            background-color: #ffffff;
+            border: 1px solid #00909E;
+            color: #00909E;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background-color: #00909E;
+            color: #ffffff;
+        }
+        .email-container {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .email-container.active {
+            display: block;
+        }
+    </style>
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.email-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+    </script>
+</head>
+<body>
+
+    <div class="nav-tabs">
+        <button id="btn-tmpl-nova-rp" class="tab-btn active" onclick="showTab('tmpl-nova-rp')">1. Nova RP</button>
+        <button id="btn-tmpl-cobranca-botoes" class="tab-btn" onclick="showTab('tmpl-cobranca-botoes')">2. Cobrança (Aprendiz)</button>
+        <button id="btn-tmpl-aprovada" class="tab-btn" onclick="showTab('tmpl-aprovada')">3. RP Aprovada</button>
+        <button id="btn-tmpl-vencida" class="tab-btn" onclick="showTab('tmpl-vencida')">4. RP Vencida</button>
+        <button id="btn-tmpl-lembrete-admin" class="tab-btn" onclick="showTab('tmpl-lembrete-admin')">5. Lembrete (Admin)</button>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TEMPLATE 1: Nova RP Lançada (Notificação Controladoria) -->
+    <!-- ================================================================= -->
+    <div id="tmpl-nova-rp" class="email-container active">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; font-family: Segoe UI, Arial, sans-serif; border-collapse: collapse; border: 1px solid #e0e0e0;">
+            <!-- Header -->
+            <tr>
+                <td style="background-color: #00454A; padding: 24px; text-align: left;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                            <td>
+                                <span style="font-size: 20px; font-weight: bold; color: #ffffff; font-family: Montserrat, Arial, sans-serif;">Makita Brasil</span>
+                                <div style="font-size: 13px; color: #00909E; margin-top: 4px; font-weight: 600;">Portal de Requisições de Pagamento (RP)</div>
+                            </td>
+                            <td align="right">
+                                <span style="background-color: #00909E; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">Nova RP</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <!-- Body -->
+            <tr>
+                <td style="padding: 24px; color: #333333; font-size: 14px; line-height: 1.6;">
+                    <p style="margin-top: 0; font-size: 16px; font-weight: bold; color: #00454A;">Nova Requisição de Pagamento Lançada</p>
+                    <p style="margin-bottom: 20px;">Olá <strong>Controladoria</strong>,</p>
+                    <p style="margin-bottom: 20px;">Uma nova Requisição de Pagamento foi cadastrada no portal e aguarda sua conferência.</p>
+                    
+                    <!-- Table Box -->
+                    <table width="100%" cellpadding="10" cellspacing="0" border="0" style="background-color: #f6fafb; border: 1px solid #bdc9cb; border-radius: 6px; font-size: 13px; margin-bottom: 24px;">
+                        <tr>
+                            <td width="35%" style="font-weight: bold; color: #6d797b; border-bottom: 1px solid #e4e9ea;">Nº da RP:</td>
+                            <td width="65%" style="font-weight: bold; color: #00909E; font-family: monospace; border-bottom: 1px solid #e4e9ea;">{{NUMERO_RP}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #6d797b; border-bottom: 1px solid #e4e9ea;">Solicitante:</td>
+                            <td style="color: #171c1d; border-bottom: 1px solid #e4e9ea;">{{NOME_APRENDIZ}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #6d797b; border-bottom: 1px solid #e4e9ea;">Referente a:</td>
+                            <td style="color: #171c1d; border-bottom: 1px solid #e4e9ea;">{{REFERENTE_A}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #6d797b; border-bottom: 1px solid #e4e9ea;">Fornecedor:</td>
+                            <td style="color: #171c1d; border-bottom: 1px solid #e4e9ea;">{{FORNECEDOR_NOME}} (CNPJ: {{FORNECEDOR_CNPJ}})</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #6d797b; border-bottom: 1px solid #e4e9ea;">Valor:</td>
+                            <td style="font-weight: bold; color: #00454A; border-bottom: 1px solid #e4e9ea;">R$ {{VALOR}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #6d797b;">Vencimento:</td>
+                            <td style="font-weight: bold; color: #171c1d;">{{DATA_VENCIMENTO}}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-bottom: 0;">Acesse o sistema para verificar os comprovantes anexados e dar prosseguimento ao fluxo.</p>
+                </td>
+            </tr>
+            <!-- Footer -->
+            <tr>
+                <td style="background-color: #f0f4f5; padding: 16px 24px; text-align: center; font-size: 11px; color: #6d797b; border-top: 1px solid #e4e9ea;">
+                    Este é um e-mail automático enviado pelo Portal RP Makita Brasil. Por favor, não responda diretamente a esta mensagem.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TEMPLATE 2: Cobrança com Botões (Aprendiz) -->
+    <!-- ================================================================= -->
+    <div id="tmpl-cobranca-botoes" class="email-container">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; font-family: Segoe UI, Arial, sans-serif; border-collapse: collapse; border: 1px solid #e0e0e0;">
+            <tr>
+                <td style="background-color: #00454A; padding: 24px; text-align: left;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                            <td>
+                                <span style="font-size: 20px; font-weight: bold; color: #ffffff; font-family: Montserrat, Arial, sans-serif;">Makita Brasil</span>
+                                <div style="font-size: 13px; color: #00909E; margin-top: 4px; font-weight: 600;">Central de Cobrança & Acompanhamento</div>
+                            </td>
+                            <td align="right">
+                                <span style="background-color: #d97706; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">Atenção Pendente</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 24px; color: #333333; font-size: 14px; line-height: 1.6;">
+                    <p style="margin-top: 0; font-size: 16px; font-weight: bold; color: #00454A;">Lembrete de Descida ao Financeiro</p>
+                    <p style="margin-bottom: 16px;">Olá <strong>{{NOME_APRENDIZ}}</strong>,</p>
+                    <p style="margin-bottom: 20px;">Identificamos que a RP <strong>{{NUMERO_RP}}</strong> (NFe <strong>{{NUMERO_NFE}}</strong>) do fornecedor <strong>{{FORNECEDOR_NOME}}</strong> possui vencimento próximo em <strong style="color: #d97706;">{{DATA_VENCIMENTO}}</strong>.</p>
+                    
+                    <p style="font-weight: bold; color: #171c1d; margin-bottom: 12px;">A RP já foi descida ao financeiro para agendamento do pagamento?</p>
+                    
+                    <!-- Interactive Action Buttons for Outlook -->
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 20px; margin-bottom: 24px;">
+                        <tr>
+                            <td align="center">
+                                <table cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                        <td align="center" style="background-color: #059669; border-radius: 6px; padding: 12px 24px;">
+                                            <a href="{{LINK_CONFIRMAR_SIM}}" target="_blank" style="color: #ffffff; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-block;">✓ SIM, Já foi Descida</a>
+                                        </td>
+                                        <td width="16"></td>
+                                        <td align="center" style="background-color: #ba1a1a; border-radius: 6px; padding: 12px 24px;">
+                                            <a href="{{LINK_CONFIRMAR_NAO}}" target="_blank" style="color: #ffffff; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-block;">✕ NÃO, Ainda Pendente</a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p style="font-size: 12px; color: #6d797b; margin-bottom: 0;">Clique em uma das opções acima para atualizar instantaneamente o status no Portal RP Makita.</p>
+                </td>
+            </tr>
+            <tr>
+                <td style="background-color: #f0f4f5; padding: 16px 24px; text-align: center; font-size: 11px; color: #6d797b; border-top: 1px solid #e4e9ea;">
+                    Este é um e-mail automático enviado pelo Portal RP Makita Brasil.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TEMPLATE 3: RP Aprovada (Notificação Aprendiz) -->
+    <!-- ================================================================= -->
+    <div id="tmpl-aprovada" class="email-container">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; font-family: Segoe UI, Arial, sans-serif; border-collapse: collapse; border: 1px solid #e0e0e0;">
+            <tr>
+                <td style="background-color: #00454A; padding: 24px; text-align: left;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                            <td>
+                                <span style="font-size: 20px; font-weight: bold; color: #ffffff; font-family: Montserrat, Arial, sans-serif;">Makita Brasil</span>
+                                <div style="font-size: 13px; color: #00909E; margin-top: 4px; font-weight: 600;">Portal de Requisições de Pagamento (RP)</div>
+                            </td>
+                            <td align="right">
+                                <span style="background-color: #059669; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">RP Aprovada</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 24px; color: #333333; font-size: 14px; line-height: 1.6;">
+                    <p style="margin-top: 0; font-size: 16px; font-weight: bold; color: #059669;">Sua Requisição foi Aprovada!</p>
+                    <p style="margin-bottom: 16px;">Olá <strong>{{NOME_APRENDIZ}}</strong>,</p>
+                    <p style="margin-bottom: 20px;">Sua requisição de pagamento <strong>{{NUMERO_RP}}</strong> referente a <strong>{{REFERENTE_A}}</strong> no valor de <strong>R$ {{VALOR}}</strong> foi analisada e aprovada pela Controladoria.</p>
+
+                    <div style="background-color: #ecfdf5; border-left: 4px solid #059669; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+                        <p style="margin: 0; font-size: 13px; color: #065f46;"><strong>Próximo Passo:</strong> Por favor, acompanhe a descida ao financeiro até a data limite de <strong>{{DATA_VENCIMENTO}}</strong>.</p>
+                    </div>
+
+                    <p style="margin-bottom: 0;">Você pode consultar todos os detalhes atualizados acessando o portal.</p>
+                </td>
+            </tr>
+            <tr>
+                <td style="background-color: #f0f4f5; padding: 16px 24px; text-align: center; font-size: 11px; color: #6d797b; border-top: 1px solid #e4e9ea;">
+                    Este é um e-mail automático enviado pelo Portal RP Makita Brasil.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TEMPLATE 4: RP Vencida (Alerta de Prazo Expirado) -->
+    <!-- ================================================================= -->
+    <div id="tmpl-vencida" class="email-container">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; font-family: Segoe UI, Arial, sans-serif; border-collapse: collapse; border: 1px solid #e0e0e0;">
+            <tr>
+                <td style="background-color: #ba1a1a; padding: 24px; text-align: left;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                            <td>
+                                <span style="font-size: 20px; font-weight: bold; color: #ffffff; font-family: Montserrat, Arial, sans-serif;">Makita Brasil</span>
+                                <div style="font-size: 13px; color: #ffdad6; margin-top: 4px; font-weight: 600;">Urgente — Prazo Vencido</div>
+                            </td>
+                            <td align="right">
+                                <span style="background-color: #ffffff; color: #ba1a1a; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">RP Vencida</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 24px; color: #333333; font-size: 14px; line-height: 1.6;">
+                    <p style="margin-top: 0; font-size: 16px; font-weight: bold; color: #ba1a1a;">Alerta: Requisição de Pagamento Vencida</p>
+                    <p style="margin-bottom: 16px;">Atenção <strong>{{NOME_APRENDIZ}}</strong> e <strong>Controladoria</strong>,</p>
+                    <p style="margin-bottom: 20px;">A RP <strong>{{NUMERO_RP}}</strong> (NFe <strong>{{NUMERO_NFE}}</strong>) referente a <strong>{{REFERENTE_A}}</strong> ultrapassou a data limite de vencimento em <strong>{{DATA_VENCIMENTO}}</strong> sem a confirmação da descida financeira.</p>
+
+                    <table width="100%" cellpadding="10" cellspacing="0" border="0" style="background-color: #fff5f5; border: 1px solid #ffdad6; border-radius: 6px; font-size: 13px; margin-bottom: 20px;">
+                        <tr>
+                            <td width="35%" style="font-weight: bold; color: #93000a;">Nº da RP:</td>
+                            <td width="65%" style="font-weight: bold; color: #ba1a1a; font-family: monospace;">{{NUMERO_RP}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #93000a;">Valor Total:</td>
+                            <td style="font-weight: bold; color: #171c1d;">R$ {{VALOR}}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #93000a;">Fornecedor:</td>
+                            <td style="color: #171c1d;">{{FORNECEDOR_NOME}}</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-bottom: 0;">Regularize imediatamente a situação junto ao setor financeiro para evitar juros ou suspensão de serviços.</p>
+                </td>
+            </tr>
+            <tr>
+                <td style="background-color: #f0f4f5; padding: 16px 24px; text-align: center; font-size: 11px; color: #6d797b; border-top: 1px solid #e4e9ea;">
+                    Este é um e-mail automático de alta prioridade do Portal RP Makita Brasil.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TEMPLATE 5: Lembrete Direto (Admin — Sem Botões Sim/Não) -->
+    <!-- ================================================================= -->
+    <div id="tmpl-lembrete-admin" class="email-container">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; font-family: Segoe UI, Arial, sans-serif; border-collapse: collapse; border: 1px solid #e0e0e0;">
+            <tr>
+                <td style="background-color: #00454A; padding: 24px; text-align: left;">
+                    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                            <td>
+                                <span style="font-size: 20px; font-weight: bold; color: #ffffff; font-family: Montserrat, Arial, sans-serif;">Makita Brasil</span>
+                                <div style="font-size: 13px; color: #00909E; margin-top: 4px; font-weight: 600;">Lembrete Direto Controladoria / Admin</div>
+                            </td>
+                            <td align="right">
+                                <span style="background-color: #00909E; color: #ffffff; padding: 4px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">Lembrete Admin</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 24px; color: #333333; font-size: 14px; line-height: 1.6;">
+                    <p style="margin-top: 0; font-size: 16px; font-weight: bold; color: #00454A;">Lembrete de Cobrança Interna</p>
+                    <p style="margin-bottom: 16px;">Olá <strong>Jonathan Melgaço (Controladoria)</strong>,</p>
+                    <p style="margin-bottom: 20px;">Lembrete direto de acompanhamento da RP <strong>{{NUMERO_RP}}</strong> (NFe <strong>{{NUMERO_NFE}}</strong>) lançada por você, referente a <strong>{{REFERENTE_A}}</strong> no valor de <strong>R$ {{VALOR}}</strong> com vencimento em <strong style="color: #d97706;">{{DATA_VENCIMENTO}}</strong>.</p>
+                    
+                    <div style="background-color: #f0f4f5; border-left: 4px solid #00909E; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+                        <p style="margin: 0; font-size: 13px; color: #00454A;">Este é um lembrete direto para conferência e confirmação de descida diretamente na interface do Portal RP.</p>
+                    </div>
+
+                    <p style="margin-bottom: 0;">Para atualizar o status desta requisição, por favor acesse o Portal RP Makita.</p>
+                </td>
+            </tr>
+            <tr>
+                <td style="background-color: #f0f4f5; padding: 16px 24px; text-align: center; font-size: 11px; color: #6d797b; border-top: 1px solid #e4e9ea;">
+                    Este é um e-mail automático enviado pelo Portal RP Makita Brasil.
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

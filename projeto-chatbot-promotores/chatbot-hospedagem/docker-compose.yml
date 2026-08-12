@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  chatbot-hospedagem:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chatbot-hospedagem
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      # Garante que o Chromium use sandbox desabilitado dentro do container
+      - PUPPETEER_ARGS=--no-sandbox,--disable-setuid-sandbox
+
+    volumes:
+      # Sessão WhatsApp persistente — não perder QR Code a cada deploy
+      - wwebjs_auth:/app/.wwebjs_auth
+      # Firebase service account (montar arquivo externo ao container)
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+
+    # Sem portas expostas (bot é stateful via WhatsApp, sem HTTP server)
+    # Adicione aqui se implementar um health-check HTTP no futuro:
+    # ports:
+    #   - "3000:3000"
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+    # Limites de memória (Puppeteer pode ser pesado)
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+        reservations:
+          memory: 512M
+
+    # Health check básico — verifica se o processo está vivo
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  wwebjs_auth:
+    driver: local
