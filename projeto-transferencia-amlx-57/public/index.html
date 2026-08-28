@@ -608,13 +608,13 @@ tailwind.config = {
               <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[18px] transition-colors">search</span>
             </div>
           </div>
-          <!-- Revenda -->
+          <!-- Tipo de Solicitação -->
           <div class="lg:col-span-2">
-            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-revenda">
-              <span class="material-symbols-outlined text-[#008f9b] text-[15px]">handshake</span> Revenda
+            <label class="flex items-center gap-1.5 font-bold text-[10.5px] uppercase tracking-wider text-[#2A2F31] mb-1.5" for="filter-tipo">
+              <span class="material-symbols-outlined text-[#008f9b] text-[15px]">category</span> Tipo de Solicitação
             </label>
             <div class="relative group">
-              <input id="filter-revenda" oninput="filterTable()" class="w-full h-[40px] pl-3 pr-9 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all font-body-sm" placeholder="Revenda..." type="text"/>
+              <input id="filter-tipo" oninput="filterTable()" class="w-full h-[40px] pl-3 pr-9 rounded-lg bg-white border border-gray-200 text-sm text-gray-800 placeholder-[#9AA1A3] focus:outline-none focus:ring-2 focus:ring-[#008f9b]/30 focus:border-[#008f9b] hover:border-gray-300 transition-all font-body-sm" placeholder="Tipo de solicitação..." type="text"/>
               <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#008f9b] pointer-events-none text-[18px] transition-colors">search</span>
             </div>
           </div>
@@ -1948,7 +1948,8 @@ async function fetchSolicitacoes() {
           id: r.codigo_solicitacao || doc.id,
           dbId: doc.id,
           cliente: r.cliente_final,
-          revenda: r.revenda_parceira,
+          revenda: r.revenda_parceira || '',
+          tipo_solicitacao: r.tipo_solicitacao || r.tipo || '',
           solicitante: r.solicitante_nome,
           base: r.solicitante_base || r.base_origem || r.base || (SOLICITANTES.find(s => normalizarCodigo(s.nome) === normalizarCodigo(r.solicitante_nome || '')) || {}).base || '',
           itens: r.total_itens,
@@ -2347,6 +2348,10 @@ function resetForm() {
   const objHidden = document.getElementById('objetivo');
   if (objInput) objInput.value = '';
   if (objHidden) objHidden.value = '';
+  const tipoInput = document.getElementById('tipo-solicitacao-input');
+  const tipoHidden = document.getElementById('tipo-solicitacao');
+  if (tipoInput) tipoInput.value = '';
+  if (tipoHidden) tipoHidden.value = '';
   const cliFinal = document.getElementById('cliente-final');
   if (cliFinal) cliFinal.value = '';
   const revParceira = document.getElementById('revenda-parceira');
@@ -2509,8 +2514,15 @@ function openConfirmModal() {
     return;
   }
 
+  const tipoInput = document.getElementById('tipo-solicitacao-input');
+  const tipoHidden = document.getElementById('tipo-solicitacao');
+  const tipoText = (tipoInput && tipoInput.value) ? tipoInput.value : ((tipoHidden && tipoHidden.value) ? tipoHidden.value : '');
+
   const cliente = document.getElementById('cliente-final').value || 'Não informado';
+  const revenda = document.getElementById('revenda-parceira')?.value?.trim() || '';
   const motivo = document.getElementById('motivo').value || 'Não informado';
+
+  const tipoExibicao = [tipoText, objText].filter(Boolean).join(' · ');
 
   document.getElementById('confirm-summary').innerHTML = `
     <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
@@ -2519,12 +2531,12 @@ function openConfirmModal() {
       <span class="font-body-sm text-body-sm text-on-surface-variant">Base: ${solValido.base}</span>
     </div>
     <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs">
-      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase text-[10px] font-bold text-[#008497]">Objetivo</span>
-      <span class="font-body-md text-body-md text-on-surface">${objText}</span>
+      <span class="font-label-caps text-label-caps text-on-surface-variant uppercase text-[10px] font-bold text-[#008497]">Tipo de Solicitação</span>
+      <span class="font-body-md text-body-md text-on-surface font-bold text-[#006670]">${tipoExibicao}</span>
     </div>
     <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs col-span-1 md:col-span-2">
       <span class="font-label-caps text-label-caps text-on-surface-variant uppercase text-[10px] font-bold text-[#008497]">Cliente / Destino</span>
-      <span class="font-body-md text-body-md text-[#2A2F31] font-bold">${cliente}</span>
+      <span class="font-body-md text-body-md text-[#2A2F31] font-bold">${cliente}${revenda ? ` <span class="text-xs text-gray-500 font-medium">(Revenda: ${revenda})</span>` : ''}</span>
     </div>
     <div class="bg-surface-container-lowest border border-outline-variant rounded p-md flex flex-col gap-xs col-span-1 md:col-span-2">
       <span class="font-label-caps text-label-caps text-on-surface-variant uppercase text-[10px] font-bold text-[#008497]">Justificativa / Motivo</span>
@@ -2601,6 +2613,9 @@ async function submitSolicitacao() {
   const objInput = document.getElementById('objetivo-input');
   const objHidden = document.getElementById('objetivo');
   const objText = (objInput && objInput.value) ? objInput.value : ((objHidden && objHidden.value) ? objHidden.value : 'reposição');
+  const tipoInput = document.getElementById('tipo-solicitacao-input');
+  const tipoHidden = document.getElementById('tipo-solicitacao');
+  const tipoSolicitacao = (tipoInput && tipoInput.value) ? tipoInput.value : ((tipoHidden && tipoHidden.value) ? tipoHidden.value : '');
 
   // Identifica dinamicamente o usuário autor atualmente autenticado no Firebase/Sessão
   const usuarioLogado = getUsuarioLogado();
@@ -2615,6 +2630,7 @@ async function submitSolicitacao() {
     solicitante_nome: nome,
     cliente_final: cliente,
     revenda_parceira: revenda,
+    tipo_solicitacao: tipoSolicitacao,
     objetivo: objText,
     motivo: motivo,
     items: validItems.map(item => {
@@ -2653,6 +2669,7 @@ async function submitSolicitacao() {
         solicitante_base: document.getElementById('base-origem').value.trim() || '',
         cliente_final: payload.cliente_final,
         revenda_parceira: payload.revenda_parceira,
+        tipo_solicitacao: payload.tipo_solicitacao,
         objetivo: payload.objetivo,
         motivo: payload.motivo,
         status: 'Pendente',
@@ -2692,7 +2709,7 @@ function renderLista() {
 
   const filterId = (document.getElementById('filter-id')?.value || '').toLowerCase().trim().replace('#', '');
   const filterCliente = (document.getElementById('filter-cliente')?.value || '').toLowerCase();
-  const filterRevenda = (document.getElementById('filter-revenda')?.value || '').toLowerCase();
+  const filterTipo = (document.getElementById('filter-tipo')?.value || '').toLowerCase();
   const filterStatus = document.getElementById('filter-status')?.value;
   const filterSolicitante = (document.getElementById('filter-solicitante')?.value || '').toLowerCase();
 
@@ -2703,7 +2720,12 @@ function renderLista() {
       if (!matchId && !matchMbr) return false;
     }
     if (filterCliente && !String(s.cliente || '').toLowerCase().includes(filterCliente)) return false;
-    if (filterRevenda && !String(s.revenda || '').toLowerCase().includes(filterRevenda)) return false;
+    if (filterTipo) {
+      const matchTipo = String(s.tipo_solicitacao || '').toLowerCase().includes(filterTipo);
+      const matchObj = String(s.objetivo || '').toLowerCase().includes(filterTipo);
+      const matchRevenda = String(s.revenda || '').toLowerCase().includes(filterTipo);
+      if (!matchTipo && !matchObj && !matchRevenda) return false;
+    }
     if (filterStatus && s.status !== filterStatus) return false;
     if (filterSolicitante && !String(s.solicitante || '').toLowerCase().includes(filterSolicitante)) return false;
     return true;
@@ -2723,6 +2745,7 @@ function renderLista() {
       'Cancelado':         'bg-[#FEE2E2] text-[#9B1C1C] font-bold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider',
     };
     const badgeClass = badgeMap[s.status] || badgeMap['Pendente'];
+    const tipoFormatado = [s.tipo_solicitacao, s.objetivo].filter(Boolean).join(' · ') || 'Solicitação';
 
     const card = document.createElement('div');
     card.className = 'bg-white rounded-xl border border-gray-200 shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow';
@@ -2746,10 +2769,14 @@ function renderLista() {
           <div class="w-10 h-10 rounded-lg bg-[#008f9b] text-white flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]">domain</span>
           </div>
-          <div class="flex flex-col min-w-0">
+          <div class="flex flex-col min-w-0 flex-1">
             <div class="text-base font-bold text-[#2A2F31] truncate" title="${s.cliente}">${s.cliente}</div>
             <div class="text-xs text-gray-500 font-medium truncate mt-0.5">
               Solicitante: <strong class="text-gray-700">${s.solicitante}</strong> · ${s.itens} itens
+            </div>
+            <div class="text-[11px] text-[#006670] font-semibold truncate mt-1 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">category</span>
+              <span class="truncate">${tipoFormatado}${s.revenda ? ` · Revenda: ${s.revenda}` : ''}</span>
             </div>
           </div>
         </div>
@@ -2757,7 +2784,7 @@ function renderLista() {
           <span class="text-xs uppercase font-bold text-[#2A2F31]">Valor Total</span>
           <span class="text-xl font-bold text-[#2A2F31]">R$ ${s.valor.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
         </div>
-        <button onclick="openDetalheModal('${s.id}')" class="w-full bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase rounded-lg py-2.5 flex items-center justify-center gap-2 transition-colors shadow-sm mt-1">
+        <button onclick="openDetalheModal('${s.id}')" class="w-full bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase rounded-lg py-2.5 flex items-center justify-center gap-2 transition-colors shadow-sm mt-1 cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">folder_open</span> ABRIR
         </button>
       </div>
@@ -2838,6 +2865,7 @@ function getDetalheDataForCurrent() {
     base: localSol.base || localSol.solicitante_base || localSol.base_origem || (SOLICITANTES.find(s => normalizarCodigo(s.nome) === normalizarCodigo(localSol.solicitante || '')) || {}).base || 'Não informada',
     cliente_final: localSol.cliente,
     revenda_parceira: localSol.revenda,
+    tipo_solicitacao: localSol.tipo_solicitacao || '',
     objetivo: localSol.objetivo,
     motivo: localSol.motivo,
     status: localSol.status,
@@ -2887,6 +2915,8 @@ function renderDetalheData(data) {
     valorTotalCalc = data.valor_total || 0;
   }
 
+  const tipoCompleto = [data.tipo_solicitacao, data.objetivo].filter(Boolean).join(' · ') || 'Não informado';
+
   document.getElementById('detalhe-summary').innerHTML = `
     <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60 shadow-xs flex flex-col justify-between">
       <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#008497] mb-1">
@@ -2900,7 +2930,7 @@ function renderDetalheData(data) {
         <span class="material-symbols-outlined text-[16px] text-[#008497]">domain</span> DESTINO / CLIENTE
       </div>
       <div class="text-sm font-bold text-[#181C1D] break-words" title="${data.cliente_final || 'N/A'}">${data.cliente_final || 'N/A'}</div>
-      <div class="text-xs text-[#181C1D] mt-0.5">Objetivo: ${data.objetivo || 'N/A'}</div>
+      <div class="text-xs text-[#181C1D] mt-0.5"><span class="font-bold text-[#008497]">Tipo:</span> ${tipoCompleto}${data.revenda_parceira ? ` · <span class="font-bold text-gray-700">Revenda:</span> ${data.revenda_parceira}` : ''}</div>
     </div>
     <div class="bg-[#F4F6F7] rounded-lg p-4 border border-gray-200/60 shadow-xs flex flex-col justify-between">
       <div class="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-[#008497] mb-1">
@@ -3825,6 +3855,8 @@ async function enviarAprovacaoComAnexo() {
       codCliente: sol.cliente || sol.cliente_final || '',
       cliente_final: sol.cliente || sol.cliente_final || '',
       revenda: sol.revenda,
+      tipo_solicitacao: sol.tipo_solicitacao || '',
+      tipo: [sol.tipo_solicitacao, sol.objetivo].filter(Boolean).join(' · '),
       objetivo: sol.objetivo,
       motivo: sol.motivo,
       totalItens: sol.itens,
@@ -3985,6 +4017,8 @@ function gerarPDFDetalhe() {
   }).join('');
 
   // 2. CARDS BENTO DE DADOS DA SOLICITAÇÃO (Margem de 24px)
+  const tipoCompletoPdf = [localSol.tipo_solicitacao, localSol.objetivo].filter(Boolean).join(' · ') || 'Não informado';
+
   const cardsBentoHtml = `
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
       <div style="background: #F4F6F7; padding: 12px 14px; border-radius: 6px; border: 1px solid #E0E3E3;">
@@ -3995,7 +4029,7 @@ function gerarPDFDetalhe() {
       <div style="background: #F4F6F7; padding: 12px 14px; border-radius: 6px; border: 1px solid #E0E3E3;">
         <div style="font-size: 7.5pt; font-weight: bold; color: #008497; text-transform: uppercase;">DESTINO / CLIENTE</div>
         <div style="font-size: 9.5pt; font-weight: bold; color: #181C1D; margin-top: 2px;">${localSol.cliente || 'N/A'}</div>
-        <div style="font-size: 8pt; color: #555; margin-top: 2px;">Objetivo: ${localSol.objetivo || 'N/A'}</div>
+        <div style="font-size: 8pt; color: #555; margin-top: 2px;"><strong>Tipo de Solicitação:</strong> ${tipoCompletoPdf}${localSol.revenda ? ` | <strong>Revenda:</strong> ${localSol.revenda}` : ''}</div>
       </div>
       <div style="background: #F4F6F7; padding: 12px 14px; border-radius: 6px; border: 1px solid #E0E3E3;">
         <div style="font-size: 7.5pt; font-weight: bold; color: #008497; text-transform: uppercase;">SOLICITANTE</div>
