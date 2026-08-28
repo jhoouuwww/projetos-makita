@@ -248,71 +248,79 @@ tailwind.config = {
   <!-- ══════════════════════════════════════ -->
   <div id="page-nova" class="page active flex-1 flex flex-col relative">
 
-    <!-- ══════════════════════════════════════════════════ -->
-    <!-- BOTÕES DE ABA FLUTUANTE — Fixos na borda direita  -->
-    <!-- ══════════════════════════════════════════════════ -->
-
-    <!-- Container de abas flutuantes na lateral direita -->
-    <div class="fixed top-44 right-0 z-[45] flex flex-col gap-2.5">
-      <!-- 📬 e-mail EXPD 57 -->
+    <!-- ================================================================= -->
+    <!-- BLOCO DE ABAS FLUTUANTES FIXAS NA LATERAL DIREITA (ESTILO DEVOLUÇÕES)-->
+    <!-- ================================================================= -->
+    <div id="floating-side-actions" class="fixed top-44 right-0 z-[45] flex flex-col gap-2.5 items-end">
+      
+      <!-- 📬 1. e-mail EXPD 57 -->
       <button
         id="expd57-tab-toggle"
+        type="button"
         onclick="openExpd57Modal()"
         title="e-mail EXPD 57 (Pedidos não entregues)"
-        class="relative bg-[#008497] text-white w-10 h-12 rounded-l-2xl flex items-center justify-center shadow-lg hover:bg-[#006b7a] transition cursor-pointer group border-l border-t border-b border-white/20"
+        class="group relative w-12 h-12 bg-white hover:bg-cyan-50 text-[#008497] hover:text-[#006b7a] rounded-l-2xl border-y border-l border-cyan-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-all duration-200 hover:w-14 cursor-pointer"
       >
-        <span class="material-symbols-outlined text-[18px] transition-transform duration-300">forward_to_inbox</span>
+        <span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:scale-110">forward_to_inbox</span>
 
-        <!-- Tooltip Hover -->
-        <div class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 text-white text-[11px] font-bold rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
-          e-mail EXPD 57
+        <!-- Tooltip à Esquerda com seta -->
+        <div class="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
+          <span>e-mail EXPD 57 (Pedidos pendentes)</span>
+          <div class="absolute -right-1 top-1/2 -translate-y-1/2 border-y-4 border-y-transparent border-l-4 border-l-slate-900"></div>
         </div>
       </button>
 
-      <!-- 🔵 Importar Oportunidades Salesforce -->
+      <!-- 🔵 2. Importar Oportunidades Salesforce -->
       <button
         id="salesforce-tab-toggle"
+        type="button"
         onclick="if(window.salesforceParsedItems && window.salesforceParsedItems.length > 0){ abrirSalesforceModal(event); } else { document.getElementById('salesforce-report-upload').click(); }"
         title="Importar Oportunidades Salesforce"
-        class="relative bg-[#008497] text-white w-10 h-12 rounded-l-2xl flex items-center justify-center shadow-lg hover:bg-[#006b7a] transition cursor-pointer group border-l border-t border-b border-white/20"
+        class="group relative w-12 h-12 bg-white hover:bg-sky-50 text-[#00A1E0] hover:text-[#0070d2] rounded-l-2xl border-y border-l border-sky-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-all duration-200 hover:w-14 cursor-pointer"
       >
-        <i class="fa-brands fa-salesforce text-base transition-transform duration-300"></i>
+        <i class="fa-brands fa-salesforce text-xl transition-transform duration-200 group-hover:scale-110"></i>
 
-        <!-- Tooltip Hover -->
-        <div class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 text-white text-[11px] font-bold rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
-          Importar Oportunidades Salesforce
+        <!-- Tooltip à Esquerda com seta -->
+        <div class="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
+          <span>Importar Oportunidades Salesforce</span>
+          <div class="absolute -right-1 top-1/2 -translate-y-1/2 border-y-4 border-y-transparent border-l-4 border-l-slate-900"></div>
         </div>
       </button>
 
-      <!-- 🟦 Análise de Estoque -->
+      <!-- 🟦 3. Análise de Estoque -->
       <button
         id="estoque-tab-toggle"
+        type="button"
         onclick="openEstoqueModal()"
         title="Análise de Estoque"
-        class="relative bg-[#008497] text-white w-10 h-12 rounded-l-2xl flex items-center justify-center shadow-lg hover:bg-[#006b7a] transition cursor-pointer group border-l border-t border-b border-white/20"
+        class="group relative w-12 h-12 bg-white hover:bg-teal-50 text-[#008497] hover:text-[#006b7a] rounded-l-2xl border-y border-l border-teal-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-all duration-200 hover:w-14 cursor-pointer"
       >
-        <span class="material-symbols-outlined text-[18px] transition-transform duration-300">inventory_2</span>
+        <span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:scale-110">inventory_2</span>
 
-        <!-- Tooltip Hover -->
-        <div class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 text-white text-[11px] font-bold rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
-          Análise de Estoque
+        <!-- Tooltip à Esquerda com seta -->
+        <div class="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
+          <span>Análise de Estoque (56 & 57)</span>
+          <div class="absolute -right-1 top-1/2 -translate-y-1/2 border-y-4 border-y-transparent border-l-4 border-l-slate-900"></div>
         </div>
       </button>
 
-      <!-- 👥 Solicitantes (Admin) -->
+      <!-- 👥 4. Gerenciar Solicitantes (Admin) -->
       <button
         id="btn-nav-solicitantes"
+        type="button"
         onclick="openSolicitantesModal()"
         title="Gerenciar Solicitantes"
-        class="relative bg-[#008497] text-white w-10 h-12 rounded-l-2xl flex items-center justify-center shadow-lg hover:bg-[#006b7a] transition cursor-pointer group border-l border-t border-b border-white/20"
+        class="group relative w-12 h-12 bg-white hover:bg-indigo-50 text-indigo-600 hover:text-indigo-700 rounded-l-2xl border-y border-l border-indigo-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-all duration-200 hover:w-14 cursor-pointer"
       >
-        <span class="material-symbols-outlined text-[18px]">group</span>
+        <span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:scale-110">group</span>
 
-        <!-- Tooltip Hover -->
-        <div class="absolute right-full mr-2 px-2.5 py-1 bg-gray-900/90 text-white text-[11px] font-bold rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
-          Gerenciar Solicitantes (Admin)
+        <!-- Tooltip à Esquerda com seta -->
+        <div class="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
+          <span>Gerenciar Solicitantes (Admin)</span>
+          <div class="absolute -right-1 top-1/2 -translate-y-1/2 border-y-4 border-y-transparent border-l-4 border-l-slate-900"></div>
         </div>
       </button>
+
     </div>
 
     <div class="p-margin-mobile md:p-margin-desktop max-w-max-width mx-auto w-full flex-1">
