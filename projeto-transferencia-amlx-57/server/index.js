@@ -589,6 +589,70 @@ app.put('/api/solicitacoes/:id/status', (req, res) => {
   }
 });
 
+app.put('/api/solicitacoes/:id', (req, res) => {
+  const { id } = req.params;
+  const { items, motivo } = req.body;
+
+  try {
+    const sol = db.prepare('SELECT * FROM solicitacoes WHERE id = ? OR codigo_solicitacao = ?').get(id, id);
+    if (!sol) return res.status(404).json({ error: 'Solicitação não encontrada.' });
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'A solicitação deve conter pelo menos 1 item.' });
+    }
+
+    let totalVal = 0;
+    let totalQtd = 0;
+
+    const updateTx = db.transaction(() => {
+      db.prepare('DELETE FROM solicitacao_itens WHERE solicitacao_id = ?').run(sol.id);
+      const insertItem = db.prepare(`
+        INSERT INTO solicitacao_itens (solicitacao_id, produto_sku, descricao, qtd_solicitada, qtd_estoque_mbr, qtd_estoque_mpg, custo_unitario, custo_total)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      for (const item of items) {
+        const qty = Number(item.qty || item.qtd_solicitada || 0);
+        const custoUnit = Number(item.custoUnit || item.custo_unitario || 0);
+        const subtotal = qty * custoUnit;
+        const mbr = item.disp !== undefined ? item.disp : (item.qtd_estoque_mbr || 0);
+        const mpg = item.qtd_estoque_mpg || 0;
+        const sku = item.sku || item.produto_sku || '';
+        const desc = item.desc || item.descricao || '';
+
+        totalQtd += qty;
+        totalVal += subtotal;
+
+        insertItem.run(sol.id, sku, desc, qty, mbr, mpg, custoUnit, subtotal);
+      }
+
+      db.prepare(`
+        UPDATE solicitacoes 
+        SET total_itens = ?, valor_total = ?, motivo = ?, atualizado_em = CURRENT_TIMESTAMP 
+        WHERE id = ?
+      `).run(totalQtd, totalVal, motivo !== undefined ? motivo : sol.motivo, sol.id);
+    });
+
+    updateTx();
+    res.json({ message: 'Solicitação atualizada com sucesso!', total_itens: totalQtd, valor_total: totalVal });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/solicitacoes/:id', (req, res) => {
+  const { id } = req.params;
+  try {
+    const sol = db.prepare('SELECT * FROM solicitacoes WHERE id = ? OR codigo_solicitacao = ?').get(id, id);
+    if (!sol) return res.status(404).json({ error: 'Solicitação não encontrada.' });
+
+    db.prepare('DELETE FROM solicitacoes WHERE id = ?').run(sol.id);
+    res.json({ message: 'Solicitação excluída por completo com sucesso!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── 4. ROTA DE GERAÇÃO DE PDF FORMATADO ──
 app.get('/api/solicitacoes/:id/pdf', (req, res) => {
   const { id } = req.params;
@@ -725,11 +789,12 @@ app.get('/api/solicitacoes/:id/pdf', (req, res) => {
 <style>
         /* Print Optimizations */
         @media print {
-            body { background-color: white !important; }
+            body { background-color: white !important; padding: 0 !important; }
             .print-hidden { display: none !important; }
             .print-exact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            @page { margin: 1cm; }
+            @page { margin: 1cm; size: A4 portrait; }
             .shadow-sm { box-shadow: none !important; border: 1px solid #e0e3e5 !important; }
+            .page-break { page-break-before: always !important; break-before: page !important; }
         }
         
         /* Icon Baseline Alignment */
@@ -748,6 +813,8 @@ app.get('/api/solicitacoes/:id/pdf', (req, res) => {
 <span class="material-symbols-outlined">print</span> IMPRIMIR DOCUMENTO
             </button>
 </div>
+
+<!-- PÁGINA 1: CABEÇALHO E DETALHES -->
 <!-- 1. CABEÇALHO -->
 <header class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-outline-variant pb-md mb-xl gap-md">
 <div>
@@ -804,39 +871,54 @@ app.get('/api/solicitacoes/:id/pdf', (req, res) => {
             </p>
 </div>
 
-
-<!-- 6. RODAPÉ -->
-<div class="flex justify-end items-center pt-md border-t border-outline-variant">
+<!-- 6. RODAPÉ PÁGINA 1 -->
+<div class="flex justify-end items-center pt-md border-t border-outline-variant mb-xl">
 <div class="flex items-center gap-md">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Valor Total:</span>
 <span class="font-headline-lg text-headline-lg text-primary">R$ ${Number(sol.valor_total).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
 </div>
 </div>
 
-<!-- ASSINATURAS E APROVAÇÕES -->
-<div style="border: 1px solid #d9d9d9; border-radius: 8px; overflow: hidden; page-break-inside: avoid; margin-top: 120px;">
-    <div style="background-color: #666; color: white; padding: 8px 15px; font-size: 10pt; font-weight: bold; text-transform: uppercase;">• Assinaturas e Aprovações</div>
-    <div style="padding: 120px 15px 15px 15px;"> <!-- Padding grande para dar espaço para a assinatura -->
-        <table style="width: 100%; border-collapse: collapse;">
-            <tr>
-                <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
-                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Analista de Acessórios</div>
-                </td>
-                <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
-                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Líder de Produtos</div>
-                </td>
-                <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
-                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Subgerente de MKT</div>
-                </td>
-                <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
-                    <div style="border-top: 1px solid #000; padding-top: 5px; font-weight: bold; font-size: 8.5pt;">Diretor</div>
-                </td>
-            </tr>
-        </table>
+<!-- PÁGINA 2: ASSINATURAS E APROVAÇÕES (QUEBRA DE PÁGINA OBRIGATÓRIA) -->
+<div class="page-break pt-xl" style="page-break-before: always; break-before: page;">
+  <!-- Cabeçalho da Página de Aprovação -->
+  <div class="border-b border-outline-variant pb-md mb-xl flex justify-between items-center">
+    <div>
+      <h2 class="font-headline-lg text-headline-lg text-primary">MAKITA BRASIL — TERMO DE APROVAÇÃO</h2>
+      <p class="font-body-md text-on-surface-variant">Solicitação #${sol.codigo_solicitacao} • Solicitante: ${sol.solicitante_nome}</p>
     </div>
-</div>
-<div style="text-align: right; margin-top: 15px; font-size: 10pt; color: #555;">
-    <strong>Responsável pelo preenchimento:</strong> ${sol.solicitante_nome}
+    <div class="text-right font-mono-data text-label-sm text-on-surface-variant">
+      Data: ${dataFormatada}
+    </div>
+  </div>
+
+  <!-- Quadro de Assinaturas -->
+  <div style="border: 1px solid #d9d9d9; border-radius: 8px; overflow: hidden;">
+      <div style="background-color: #008497; color: white; padding: 10px 15px; font-size: 10pt; font-weight: bold; text-transform: uppercase;">
+        • Assinaturas e Aprovações
+      </div>
+      <div style="padding: 100px 15px 40px 15px;">
+          <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                      <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Analista de Acessórios</div>
+                  </td>
+                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                      <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Líder de Produtos</div>
+                  </td>
+                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                      <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Subgerente de MKT</div>
+                  </td>
+                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                      <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Diretor</div>
+                  </td>
+              </tr>
+          </table>
+      </div>
+      <div style="padding: 12px 15px; font-size: 8pt; color: #555; background: #f8fafb; border-top: 1px solid #e0e3e3;">
+        <strong>Responsável pelo preenchimento:</strong> ${sol.solicitante_nome}
+      </div>
+  </div>
 </div>
 
 </div>

@@ -134,7 +134,8 @@ export function initDb() {
     { nome: 'VAGNER DORIA SILVA', base: 'SALVADOR - BA' },
     { nome: 'VAGNER MACHADO JARDIM', base: 'PORTO ALEGRE - RS' },
     { nome: 'VITOR ARAUJO DUARTE', base: 'MACAÉ - RJ' },
-    { nome: 'WEBESON DA SILVA SODRÉ', base: 'IMPERATRIZ - MA' }
+    { nome: 'WEBESON DA SILVA SODRÉ', base: 'IMPERATRIZ - MA' },
+    { nome: 'MAKITA DO BRASIL', base: 'SÃO BERNARDO DO CAMPO' }
   ];
 
   const insertStmt = db.prepare('INSERT OR REPLACE INTO solicitantes (nome, base) VALUES (?, ?)');

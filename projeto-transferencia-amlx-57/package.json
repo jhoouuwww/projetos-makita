@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node server/index.js",
-    "deploy": "firebase deploy --only hosting:transferencia-amx-57"
+    "deploy": "firebase deploy --only hosting:transferencia-amx-57 --project protheus-sync-jonathan"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
