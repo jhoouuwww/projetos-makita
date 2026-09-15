@@ -5639,50 +5639,63 @@ function consultarEstoque() {
 
 function expandirTermosDeBusca(termos) {
   const catalogoSkus = new Set();
+  const catalogoLista = [];
 
-  if (Array.isArray(estoqueData.f1)) {
-    estoqueData.f1.forEach(p => { if (p && p.sku) catalogoSkus.add(p.sku.toUpperCase().trim()); });
+  const adicionarAoCatalogo = (sku, desc = '') => {
+    if (!sku) return;
+    const s = String(sku).toUpperCase().trim();
+    if (!s) return;
+    const cleanS = s.replace(/[^A-Z0-9]/g, '');
+    if (!catalogoSkus.has(cleanS)) {
+      catalogoSkus.add(cleanS);
+      catalogoLista.push({ sku: s, cleanSku: cleanS, desc: String(desc).toUpperCase().trim() });
+    }
+  };
+
+  // 1. Catálogo Global (PRODUCTS)
+  if (Array.isArray(PRODUCTS)) {
+    PRODUCTS.forEach(p => p && adicionarAoCatalogo(p.sku || p.PRODUTO, p.desc || p.DESCRIÇÃO || p.DESCRICAO));
   }
 
-  if (estoqueData.f2 && estoqueData.f2.length > 1) {
+  // 2. Saldo Consolidado (estoqueData.f1)
+  if (Array.isArray(estoqueData.f1)) {
+    estoqueData.f1.forEach(p => p && adicionarAoCatalogo(p.sku, p.desc));
+  }
+
+  // 3. Pedidos Não Entregues (estoqueData.f2)
+  if (Array.isArray(estoqueData.f2) && estoqueData.f2.length > 1) {
     const h2 = (estoqueData.f2[0] || []).map(c => String(c).toUpperCase().trim());
     const idxProd = h2.findIndex(c => c.includes('PRODUTO') || c.includes('SKU') || c.includes('COD'));
     const colP = idxProd !== -1 ? idxProd : 12;
     for (let i = 1; i < estoqueData.f2.length; i++) {
-      const s = String(estoqueData.f2[i][colP] || '').trim().toUpperCase();
-      if (s) catalogoSkus.add(s);
+      const s = String(estoqueData.f2[i][colP] || '').trim();
+      if (s) adicionarAoCatalogo(s, '');
     }
   }
 
-  const listaCompletaCatalogo = Array.from(catalogoSkus);
   const resultadoExpansao = [];
   const jaAdicionados = new Set();
 
   termos.forEach(termo => {
     const t = termo.trim().toUpperCase();
+    const cleanT = t.replace(/[^A-Z0-9]/g, '');
+    if (!cleanT) return;
 
-    if (catalogoSkus.has(t)) {
-      if (!jaAdicionados.has(t)) {
-        jaAdicionados.add(t);
-        resultadoExpansao.push({ sku: t, termoOrigem: t });
-      }
-      return;
-    }
+    // Busca itens que contêm os dígitos/caracteres digitados no SKU ou na Descrição
+    const matches = catalogoLista.filter(item => 
+      item.cleanSku.includes(cleanT) || item.sku.includes(t) || (item.desc && item.desc.includes(t))
+    );
 
-    const matchesPrefixo = listaCompletaCatalogo.filter(s => s.startsWith(t));
-    const matchesContem = listaCompletaCatalogo.filter(s => !s.startsWith(t) && s.includes(t));
-    const matchesOrdenados = [...matchesPrefixo, ...matchesContem];
-
-    if (matchesOrdenados.length > 0) {
-      matchesOrdenados.forEach(m => {
-        if (!jaAdicionados.has(m)) {
-          jaAdicionados.add(m);
-          resultadoExpansao.push({ sku: m, termoOrigem: t });
+    if (matches.length > 0) {
+      matches.forEach(m => {
+        if (!jaAdicionados.has(m.cleanSku)) {
+          jaAdicionados.add(m.cleanSku);
+          resultadoExpansao.push({ sku: m.sku, termoOrigem: t });
         }
       });
     } else {
-      if (!jaAdicionados.has(t)) {
-        jaAdicionados.add(t);
+      if (!jaAdicionados.has(cleanT)) {
+        jaAdicionados.add(cleanT);
         resultadoExpansao.push({ sku: t, termoOrigem: t });
       }
     }
@@ -5692,14 +5705,7 @@ function expandirTermosDeBusca(termos) {
 }
 
 function analisarProdutoCompleto(skuExato, termoOrigem) {
-  const fonteSaldo = (Array.isArray(estoqueData.f1) && estoqueData.f1.length > 0)
-    ? estoqueData.f1
-    : null;
-
-  if (!fonteSaldo) {
-    throw new Error('Planilha de Saldo Consolidado não carregada. Faça o upload antes de consultar.');
-  }
-
+  const fonteSaldo = (Array.isArray(estoqueData.f1) && estoqueData.f1.length > 0) ? estoqueData.f1 : [];
   const rows2 = estoqueData.f2 || [];
 
   let saldoMBR57 = 0;
@@ -5707,16 +5713,16 @@ function analisarProdutoCompleto(skuExato, termoOrigem) {
   let descricao = '';
   let existeNoSaldo = false;
 
-  const cleanSku = String(skuExato || '').trim().toUpperCase();
-  let prodObj = fonteSaldo.find(p => p.sku === cleanSku || p.sku.trim().toUpperCase() === cleanSku);
-  if (!prodObj) {
-    const rawClean = cleanSku.replace(/[^A-Z0-9]/g, '');
-    prodObj = fonteSaldo.find(p => (p.sku || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === rawClean);
+  const cleanSkuTarget = String(skuExato || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  let prodObj = fonteSaldo.find(p => (p.sku || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === cleanSkuTarget);
+  if (!prodObj && Array.isArray(PRODUCTS)) {
+    prodObj = PRODUCTS.find(p => ((p.sku || p.PRODUTO) || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === cleanSkuTarget);
   }
 
   if (prodObj) {
     existeNoSaldo = true;
-    descricao = prodObj.desc || '';
+    descricao = prodObj.desc || prodObj.DESCRIÇÃO || prodObj.DESCRICAO || '';
     saldoMBR57 = prodObj.saldoMBR57 !== undefined ? prodObj.saldoMBR57 : (prodObj.saldoMBR || 0);
     saldoMBR56 = prodObj.saldoMBR56 !== undefined ? prodObj.saldoMBR56 : (prodObj.saldoMPG || 0);
   }
@@ -5751,8 +5757,6 @@ function analisarProdutoCompleto(skuExato, termoOrigem) {
   let totalQtdAF = 0;
   let totalQtdE02 = 0;
 
-  const cleanSkuTarget = String(skuExato || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-
   dataRows2.forEach(r => {
     const rawProd = String(r[colProd2] || '').trim().toUpperCase();
     const cleanProd = rawProd.replace(/[^A-Z0-9]/g, '');
@@ -5766,7 +5770,6 @@ function analisarProdutoCompleto(skuExato, termoOrigem) {
       const codCli   = colCodCli2  !== -1 ? String(r[colCodCli2]  || '').trim() : '';
       const bloq     = String(r[colBloq2] || '').trim().toUpperCase();
       const cleanBloq = bloq.replace(/[^A-Z0-9]/g, '');
-
       const qtdLiberada = parseFloat(String(r[colQtdLib2] || '0').replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0;
 
       if (rawLocal === '57' || rawLocal.includes('57')) {
