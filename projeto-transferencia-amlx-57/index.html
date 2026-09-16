@@ -231,6 +231,9 @@ tailwind.config = {
         <button id="btn-nav-nova" onclick="navigateTo('nova')" class="flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer">
           <span class="material-symbols-outlined text-[18px]">add_circle</span> <span>Nova Solicitação</span>
         </button>
+        <button id="btn-nav-estoque" onclick="navigateTo('estoque')" class="flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">inventory_2</span> <span>Análise de Estoque</span>
+        </button>
         <button id="btn-nav-logout" onclick="handleLogout()" class="flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer">
           <span class="material-symbols-outlined text-[18px]">logout</span> <span>Sair</span>
         </button>
@@ -287,22 +290,7 @@ tailwind.config = {
         </div>
       </button>
 
-      <!-- 🟦 3. Análise de Estoque -->
-      <button
-        id="estoque-tab-toggle"
-        type="button"
-        onclick="openEstoqueModal()"
-        title="Análise de Estoque"
-        class="group relative w-12 h-12 bg-white hover:bg-teal-50 text-[#008497] hover:text-[#006b7a] rounded-l-2xl border-y border-l border-teal-200 shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-all duration-200 hover:w-14 cursor-pointer"
-      >
-        <span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-hover:scale-110">inventory_2</span>
 
-        <!-- Tooltip à Esquerda com seta -->
-        <div class="absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 z-50">
-          <span>Análise de Estoque (56 & 57)</span>
-          <div class="absolute -right-1 top-1/2 -translate-y-1/2 border-y-4 border-y-transparent border-l-4 border-l-slate-900"></div>
-        </div>
-      </button>
 
       <!-- 👥 4. Gerenciar Solicitantes (Admin) -->
       <button
@@ -543,6 +531,369 @@ tailwind.config = {
   </div>
 
   <!-- ══════════════════════════════════════ -->
+  <!-- PAGE: ANÁLISE DE ESTOQUE                 -->
+  <!-- ══════════════════════════════════════ -->
+  <div id="page-estoque" class="page flex-1 flex flex-col p-4 sm:p-6 space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col gap-5">
+
+      <div class="flex items-center justify-between pb-4 border-b border-gray-100 flex-wrap gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-[#008497]/10 text-[#008497] flex items-center justify-center font-bold">
+            <span class="material-symbols-outlined text-[22px]">inventory_2</span>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-900 tracking-tight uppercase">ANÁLISE DE ESTOQUE (56 & 57)</h2>
+            <p class="text-xs text-gray-500 font-medium">Auditoria de Saldos, Bloqueios e Retaguarda</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uploads dos 2 Arquivos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <!-- Arquivo 1: Saldo Consolidado -->
+        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="material-symbols-outlined text-[#008497] text-[20px]">table_chart</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-700">1. Saldo Consolidado</span>
+            </div>
+            <div id="estoque-f1-info" class="hidden mb-2 flex items-start justify-between gap-2 bg-white border border-green-200 rounded-lg px-3 py-2">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-green-600 text-[16px] mt-0.5">check_circle</span>
+                <div>
+                  <div id="estoque-f1-name" class="text-[12px] font-semibold text-gray-800 truncate max-w-[180px]"></div>
+                  <div id="estoque-f1-ts" class="text-[10px] text-gray-400 mt-0.5"></div>
+                </div>
+              </div>
+              <button type="button" onclick="limparEstoqueArquivo(1)" class="text-gray-400 hover:text-red-500 text-xs font-bold" title="Remover">✕</button>
+            </div>
+          </div>
+          <label class="cursor-pointer">
+            <input type="file" id="estoque-f1-input" accept=".xlsx,.xls" class="hidden" onchange="handleEstoqueFile(1, this)">
+            <span id="estoque-f1-btn" class="inline-flex items-center justify-center w-full gap-1.5 px-3 py-2 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span id="estoque-f1-btn-label">Carregar Saldo</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Arquivo 2: Pedidos Não Entregues -->
+        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="material-symbols-outlined text-[#008497] text-[20px]">receipt_long</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-700">2. Pedidos Não Entregues</span>
+            </div>
+            <div id="estoque-f2-info" class="hidden mb-2 flex items-start justify-between gap-2 bg-white border border-green-200 rounded-lg px-3 py-2">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-green-600 text-[16px] mt-0.5">check_circle</span>
+                <div>
+                  <div id="estoque-f2-name" class="text-[12px] font-semibold text-gray-800 truncate max-w-[180px]"></div>
+                  <div id="estoque-f2-ts" class="text-[10px] text-gray-400 mt-0.5"></div>
+                </div>
+              </div>
+              <button type="button" onclick="limparEstoqueArquivo(2)" class="text-gray-400 hover:text-red-500 text-xs font-bold" title="Remover">✕</button>
+            </div>
+          </div>
+          <label class="cursor-pointer">
+            <input type="file" id="estoque-f2-input" accept=".xlsx,.xls" class="hidden" onchange="handleEstoqueFile(2, this)">
+            <span id="estoque-f2-btn" class="inline-flex items-center justify-center w-full gap-1.5 px-3 py-2 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span id="estoque-f2-btn-label">Carregar Pedidos</span>
+            </span>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Status Banner das Fontes de Dados -->
+      <div id="estoque-status-banner" class="px-1 py-1">
+        <div class="flex flex-wrap gap-2 items-center">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>❌ Saldo não carregado — faça o upload</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>❌ Pedidos não carregados — faça o upload</span>
+        </div>
+      </div>
+
+      
+      <!-- ════════════════════════════════════════════════════════════════ -->
+            <!-- ════════════════════════════════════════════════════════════════ -->
+      <!-- PAINEL CLEAN: FERRAMENTAS POR LINHA (ÍCONES DAS 10 LINHAS MAKITA)   -->
+      <!-- ════════════════════════════════════════════════════════════════ -->
+      <div class="flex flex-col gap-3 bg-gray-50/80 p-4 rounded-2xl border border-gray-200">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-[#008497]">precision_manufacturing</span>
+            Ferramentas por Linha (Makita)
+          </span>
+          <span class="text-[11px] text-gray-400 font-medium">Clique no ícone da linha para filtrar</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2" id="grid-ferramentas-linhas">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Componente de Input com Dropdown Flutuante de Autocomplete -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <label class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-700">
+            <span class="material-symbols-outlined text-[18px] text-[#008497]">search</span>
+            Buscar e Analisar Produtos
+          </label>
+          <span class="text-xs text-gray-400 italic">Informe o SKU</span>
+        </div>
+
+        <!-- Container Principal com Relative para Ancorar o Dropdown -->
+        <div class="relative w-full">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-[#008497] text-[20px] pointer-events-none">search</span>
+            <input
+              type="text"
+              id="estoque-sku-search"
+              placeholder="BUSCAR SKU..."
+              autocomplete="off"
+              oninput="buscarSkuEstoqueRapido(this.value)"
+              onkeydown="handleSkuSearchKeydown(event)"
+              class="w-full h-11 pl-11 pr-28 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-mono text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#008497]/30 focus:border-[#008497] shadow-2xs transition-all"
+            />
+            <div class="absolute right-2 flex items-center gap-1.5">
+              <!-- Botão Limpar Input (Estaca 0) -->
+              <button
+                type="button"
+                id="btn-limpar-input-search"
+                onclick="limparInputSearchEstoque()"
+                class="hidden text-gray-400 hover:text-gray-700 p-1 transition cursor-pointer flex items-center justify-center rounded-full hover:bg-gray-100"
+                title="Limpar campo e voltar à estaca zero"
+              >
+                <span class="material-symbols-outlined text-[16px]">close</span>
+              </button>
+              <button
+                type="button"
+                id="btn-adicionar-sku-manual"
+                onclick="adicionarSkuInputManual()"
+                class="px-3 py-1.5 rounded-lg bg-[#008497] hover:bg-[#006670] text-white font-bold text-[11px] uppercase transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                title="Adicionar SKU à lista de consulta"
+              >
+                <span class="material-symbols-outlined text-[15px]">add</span>
+                <span class="hidden sm:inline">Adicionar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown Flutuante de Autocomplete -->
+          <div
+            id="estoque-sku-dropdown"
+            class="hidden absolute top-full mt-1.5 left-0 right-0 w-full z-50 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
+          >
+            <!-- Cabeçalho Fixo do Dropdown (Azul Makita #008497) -->
+            <div class="bg-[#008497] text-white px-4 py-3 flex items-center justify-between shadow-2xs">
+              <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <span class="material-symbols-outlined text-[17px]">inventory_2</span>
+                SUGESTÕES DE ESTOQUE:
+              </span>
+              <span id="dropdown-count-badge" class="text-[10.5px] bg-white/20 text-white px-2.5 py-0.5 rounded-full font-mono font-bold">0 resultados</span>
+            </div>
+
+            <!-- Lista de Cards de Produto com Scrollbar Minimalista -->
+            <div id="estoque-dropdown-items" class="max-h-72 overflow-y-auto custom-scrollbar divide-y divide-gray-100">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Chips / Tags de SKUs Selecionados para Consulta -->
+        <div id="estoque-chips-wrapper" class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-gray-500 font-medium flex items-center gap-1">
+              <span>SKUs selecionados para consulta:</span>
+              <strong id="chips-total-count" class="text-[#008497] font-mono">0</strong>
+            </span>
+            <button
+              type="button"
+              onclick="limparAnaliseEstoqueCondicional('busca')"
+              id="btn-limpar-chips"
+              class="text-gray-400 hover:text-red-600 text-[10.5px] uppercase font-bold transition cursor-pointer hidden"
+            >
+              Limpar Lista
+            </button>
+          </div>
+          <div id="estoque-chips-container" class="flex flex-wrap gap-1.5 min-h-[32px] p-2 bg-gray-50/80 border border-dashed border-gray-200 rounded-xl items-center">
+            <span id="chips-placeholder" class="text-xs text-gray-400 italic">Nenhum SKU selecionado. Digite acima ou selecione nas sugestões.</span>
+          </div>
+        </div>
+
+        <!-- Textarea oculto para manter compatibilidade com lote ou scripts legados -->
+        <textarea id="estoque-codigos" class="hidden"></textarea>
+      </div>
+
+      <!-- Botão consultar -->
+      <div class="flex items-center gap-3">
+        <button
+          id="estoque-btn-consultar"
+          onclick="consultarEstoque()"
+          class="px-6 py-2.5 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[16px]">search</span>
+          <span id="estoque-btn-label">Consultar</span>
+        </button>
+        <!-- Dropdown com Escolha de Limpeza (UX) -->
+        <div class="relative inline-block text-left" id="wrapper-dropdown-limpar">
+          <button
+            type="button"
+            onclick="toggleMenuLimpezaUX()"
+            class="px-3.5 py-2.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs uppercase transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            title="Opções de Limpeza"
+          >
+            <span class="material-symbols-outlined text-[16px] text-gray-500">cleaning_services</span>
+            <span>Limpar...</span>
+            <span class="material-symbols-outlined text-[16px] text-gray-400">expand_more</span>
+          </button>
+
+          <div
+            id="menu-limpeza-ux"
+            class="hidden absolute left-0 mt-1.5 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden divide-y divide-gray-100"
+          >
+            <div class="px-3 py-2 bg-gray-50 text-[10px] font-extrabold uppercase text-gray-400 tracking-wider">
+              O que você deseja limpar?
+            </div>
+            <button
+              type="button"
+              onclick="limparAnaliseEstoqueCondicional('busca'); toggleMenuLimpezaUX();"
+              class="w-full px-3.5 py-2.5 text-left text-xs hover:bg-teal-50/60 flex items-center gap-2.5 transition text-gray-700 hover:text-[#008497]"
+            >
+              <span class="material-symbols-outlined text-[18px] text-[#008497]">search_off</span>
+              <div>
+                <strong class="block text-gray-900 font-bold">Apenas Pesquisa / SKUs</strong>
+                <span class="text-[10.5px] text-gray-500">Limpa texto digitado e SKUs selecionados</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              onclick="limparAnaliseEstoqueCondicional('filtros'); toggleMenuLimpezaUX();"
+              class="w-full px-3.5 py-2.5 text-left text-xs hover:bg-teal-50/60 flex items-center gap-2.5 transition text-gray-700 hover:text-[#008497]"
+            >
+              <span class="material-symbols-outlined text-[18px] text-[#008497]">filter_alt_off</span>
+              <div>
+                <strong class="block text-gray-900 font-bold">Apenas Filtros de Categoria</strong>
+                <span class="text-[10.5px] text-gray-500">Reseta seleção de Linhas e Categorias</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              onclick="limparAnaliseEstoqueCondicional('tudo'); toggleMenuLimpezaUX();"
+              class="w-full px-3.5 py-2.5 text-left text-xs hover:bg-red-50 flex items-center gap-2.5 transition text-red-600 font-bold"
+            >
+              <span class="material-symbols-outlined text-[18px] text-red-500">restart_alt</span>
+              <div>
+                <strong class="block text-red-700 font-bold">Limpar Tudo (Reset Geral)</strong>
+                <span class="text-[10.5px] text-red-500">Limpa pesquisas, filtros e resultados</span>
+              </div>
+            </button>
+          </div>
+        </div>
+        <span id="estoque-loading-msg" class="hidden text-[11px] text-gray-400 italic flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[14px] animate-spin">sync</span>
+          Processando cruzamento de planilhas...
+        </span>
+      </div>
+
+      <!-- Resultados -->
+      <div id="estoque-resultados" class="hidden flex flex-col gap-4">
+        <!-- Sumário Bento Cards -->
+        <div id="estoque-sumario" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+        <!-- Split-View: Grade de Produtos & Painel Lateral de Filtros -->
+        <div class="flex flex-col lg:flex-row gap-4 items-start pt-2 border-t border-gray-100">
+
+          <!-- ════════════════════════════════════════════════════════════════ -->
+                    <!-- ════════════════════════════════════════════════════════════════ -->
+          <!-- SIDEBAR ESQUERDA: FILTROS OFICIAIS DE CATEGORIAS E VOLTAGEM (MAKITA)-->
+          <!-- ════════════════════════════════════════════════════════════════ -->
+          <div id="estoque-split-painel" class="w-full lg:w-72 shrink-0 bg-white border border-gray-200 rounded-xl shadow-xs p-4 flex flex-col gap-4 transition-all duration-300">
+            <!-- Header da Sidebar -->
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-[#008497]/10 text-[#008497] flex items-center justify-center font-bold">
+                  <span class="material-symbols-outlined text-[18px]">filter_alt</span>
+                </div>
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gray-900 block">Filtros Makita</span>
+                  <span class="text-[10px] text-gray-400">Linha, Categorias & Bateria</span>
+                </div>
+              </div>
+              <button type="button" onclick="limparAnaliseEstoqueCondicional('tudo')" class="text-[10px] font-bold text-[#008497] hover:text-red-600 hover:underline uppercase flex items-center gap-0.5" title="Resetar todos os filtros e buscas">
+  <span class="material-symbols-outlined text-[13px]">refresh</span> Limpar Filtros
+</button>
+            </div>
+
+            <!-- 1. FILTRO DE VOLTAGEM / BATERIA (40V XGT, 18V LXT, 12V CXT) -->
+            <div class="flex flex-col gap-2">
+              <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-[#008497]">bolt</span>
+                Linha de Voltagem / Bateria
+              </div>
+              <div class="flex flex-col gap-1" id="sidebar-voltagem-list">
+                <!-- Renderizado via JS -->
+              </div>
+            </div>
+
+            <!-- 2. FILTROS POR CATEGORIAS (Lista Lateral Oficial Makita) -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-gray-100">
+              <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-[#008497]">category</span>
+                Filtros: Categorias
+              </div>
+              <div id="sidebar-categorias-list" class="flex flex-col gap-1 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                <!-- Preenchido via renderizarSidebarCategorias() -->
+              </div>
+            </div>
+
+            <!-- 3. CONTADORES DE STATUS (Integração com Saldo + Pedidos) -->
+            <div class="flex flex-col gap-2 pt-3 border-t border-gray-100">
+              <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-[#008497]">tune</span>
+                Status de Estoque
+              </div>
+              <div id="estoque-split-filtros-list" class="flex flex-col gap-1.5">
+                <!-- Preenchido dinamicamente ao consultar -->
+              </div>
+            </div>
+          </div>
+
+<!-- Coluna Principal (Cards de Produtos) -->
+          <div class="flex-1 w-full flex flex-col gap-3 min-w-0">
+            <!-- Barra de Status e Controle -->
+            <div class="flex items-center justify-between flex-wrap gap-2 bg-gray-50 px-3.5 py-2 rounded-xl border border-gray-200">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#008497]"></span>
+                <span id="estoque-contador-exibidos" class="text-xs text-gray-700 font-bold"></span>
+              </div>
+              <button
+                type="button"
+                id="btn-toggle-split-painel"
+                onclick="toggleEstoqueSplitPainel()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-[#008497] hover:text-[#008497] text-xs font-bold text-gray-700 transition-all shadow-2xs cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[16px]">tune</span>
+                <span id="label-toggle-split-painel">Ocultar Filtros</span>
+              </button>
+            </div>
+
+            <!-- Lista de Cards Clean de Produtos -->
+            <div id="estoque-cards-container" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <!-- Coluna Lateral (Painel Lateral de Filtros Rápidos) -->
+        </div>
+
+        </div>
+      </div>
+
+    </div><!-- /body -->
+  </div>
+</div>
+
   <!-- PAGE: MINHAS SOLICITAÇÕES              -->
   <!-- ══════════════════════════════════════ -->
   <div id="page-lista" class="page flex-1 flex flex-col">
@@ -1430,14 +1781,72 @@ async function gerarCodigoSolicitacaoUnico() {
   return codigoSol;
 }
 
+// ── IndexedDB Storage (Suporta Dados Grandes > 5MB) ──
+const mktaDB = {
+  _dbName: 'mkta_estoque_cache',
+  _storeName: 'dados',
+  _version: 1,
+
+  _open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(this._dbName, this._version);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(this._storeName)) {
+          db.createObjectStore(this._storeName);
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e.target.error);
+    });
+  },
+
+  async save(key, data, ts, filename) {
+    const db = await this._open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(this._storeName, 'readwrite');
+      tx.objectStore(this._storeName).put({ data, ts: ts || '', name: filename || '' }, key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = (e) => { db.close(); reject(e.target.error); };
+    });
+  },
+
+  async load(key) {
+    const db = await this._open();
+    return new Promise((resolve) => {
+      const tx = db.transaction(this._storeName, 'readonly');
+      const req = tx.objectStore(this._storeName).get(key);
+      req.onsuccess = () => { db.close(); resolve(req.result || null); };
+      req.onerror = () => { db.close(); resolve(null); };
+    });
+  },
+
+  async remove(key) {
+    const db = await this._open();
+    return new Promise((resolve) => {
+      const tx = db.transaction(this._storeName, 'readwrite');
+      tx.objectStore(this._storeName).delete(key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); resolve(); };
+    });
+  }
+};
+
 // ── Storage Cache Helpers (Persistência Offline/F5) ──
 function mktaSalvarStorage(key, data, ts, filename) {
+  // Primário: IndexedDB (suporta dados grandes, centenas de MB)
+  if (typeof indexedDB !== 'undefined') {
+    mktaDB.save(key, data, ts, filename).catch(e =>
+      console.warn('[IndexedDB] Erro ao salvar:', e)
+    );
+  }
+  // Secundário: localStorage (limite ~5MB, pode falhar com dados grandes)
   try {
     localStorage.setItem(key, JSON.stringify(data));
     localStorage.setItem(key + '_ts', ts || '');
     localStorage.setItem(key + '_name', filename || '');
   } catch (e) {
-    console.warn('[Storage] Não foi possível salvar em cache (limite do navegador):', e);
+    console.warn('[Storage] localStorage cheio — dados persistidos via IndexedDB:', e.message);
   }
 }
 
@@ -1996,25 +2405,36 @@ function navigateTo(page) {
 
   const btnLista = document.getElementById('btn-nav-lista');
   const btnNova = document.getElementById('btn-nav-nova');
+  const btnEstoque = document.getElementById('btn-nav-estoque');
 
   if (btnLista) {
-    if (page === 'lista') {
-      btnLista.className = 'flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-md cursor-pointer';
-    } else {
-      btnLista.className = 'flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer';
-    }
+    btnLista.className = (page === 'lista')
+      ? 'flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-md cursor-pointer'
+      : 'flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer';
   }
 
   if (btnNova) {
-    if (page === 'nova') {
-      btnNova.className = 'flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-md cursor-pointer';
-    } else {
-      btnNova.className = 'flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer';
-    }
+    btnNova.className = (page === 'nova')
+      ? 'flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-md cursor-pointer'
+      : 'flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer';
+  }
+
+  if (btnEstoque) {
+    btnEstoque.className = (page === 'estoque')
+      ? 'flex items-center space-x-2 bg-white/30 border-white text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-md cursor-pointer'
+      : 'flex items-center space-x-2 bg-white/15 hover:bg-white/25 border border-white/40 text-white backdrop-blur-md px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition shadow-[0_2px_6px_rgba(0,0,0,0.08)] cursor-pointer';
   }
 
   if (page === 'lista') fetchSolicitacoes();
   if (page === 'nova') renderItems();
+  if (page === 'estoque') {
+    mktaRestaurarEstoqueStorage();
+    if (typeof mktaRestaurarEstoqueDB === 'function') mktaRestaurarEstoqueDB();
+    renderizarGridFerramentasLinha();
+    renderizarSidebarVoltagem();
+    renderizarSidebarCategorias();
+    atualizarIndicadorStatus();
+  }
 }
 
 // ── Admin Solicitantes Modal (100% Firebase) ──
@@ -4721,280 +5141,501 @@ window.addEventListener('DOMContentLoaded', async () => {
   navigateTo('nova');
   await fetchSolicitantes();
   await fetchSolicitacoes();
-  // Sem polling: estoque é carregado via upload manual da planilha Excel ou restaurado do cache
+  
+  // Inicialização das Categorias e Linhas Makita
+  if (typeof renderizarSidebarCategorias === 'function') renderizarSidebarCategorias();
+  if (typeof renderizarSidebarLinhas === 'function') renderizarSidebarLinhas();
+  if (typeof renderizarGridFerramentasLinha === 'function') renderizarGridFerramentasLinha();
+  if (typeof renderizarGridCardsVisuaisCumulativo === 'function') renderizarGridCardsVisuaisCumulativo();
 });
 </script>
 
 <!-- ══════════════════════════════════════════════════════ -->
 <!-- MODAL: ANÁLISE DE ESTOQUE                             -->
 <!-- ══════════════════════════════════════════════════════ -->
-<div id="estoque-modal" class="fixed inset-0 z-[200] hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.55);backdrop-filter:blur(4px)">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden relative">
-
-    <!-- Header -->
-    <div class="bg-[#008497] px-6 py-4 flex items-center justify-between shrink-0">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-lg bg-white/15 border border-white/30 flex items-center justify-center text-white shadow-xs">
-          <span class="material-symbols-outlined text-[20px]">inventory_2</span>
-        </div>
-        <div class="h-6 w-px bg-white/40 hidden sm:block"></div>
-        <div>
-          <div class="text-white font-bold text-base tracking-tight uppercase">ANÁLISE DE ESTOQUE (56 & 57)</div>
-          <div class="text-white/80 text-[11px] font-medium">Auditoria de Saldos, Bloqueios e Retaguarda</div>
-        </div>
-      </div>
-      <button onclick="closeEstoqueModal()" class="p-1.5 rounded-lg hover:bg-white/20 text-white transition-colors cursor-pointer" title="Fechar">
-        <span class="material-symbols-outlined text-[22px]">close</span>
-      </button>
-    </div>
-
-    <!-- Body scrollável -->
-    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
-
-      <!-- Uploads dos 2 Arquivos -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-        <!-- Arquivo 1: Saldo Consolidado -->
-        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="material-symbols-outlined text-[#008497] text-[20px]">table_chart</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-700">1. Saldo Consolidado</span>
-            </div>
-            <div id="estoque-f1-info" class="hidden mb-2 flex items-start justify-between gap-2 bg-white border border-green-200 rounded-lg px-3 py-2">
-              <div class="flex items-start gap-2">
-                <span class="material-symbols-outlined text-green-600 text-[16px] mt-0.5">check_circle</span>
-                <div>
-                  <div id="estoque-f1-name" class="text-[12px] font-semibold text-gray-800 truncate max-w-[180px]"></div>
-                  <div id="estoque-f1-ts" class="text-[10px] text-gray-400 mt-0.5"></div>
-                </div>
-              </div>
-              <button type="button" onclick="limparEstoqueArquivo(1)" class="text-gray-400 hover:text-red-500 text-xs font-bold" title="Remover">✕</button>
-            </div>
-          </div>
-          <label class="cursor-pointer">
-            <input type="file" id="estoque-f1-input" accept=".xlsx,.xls" class="hidden" onchange="handleEstoqueFile(1, this)">
-            <span id="estoque-f1-btn" class="inline-flex items-center justify-center w-full gap-1.5 px-3 py-2 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
-              <span class="material-symbols-outlined text-[16px]">upload_file</span>
-              <span id="estoque-f1-btn-label">Carregar Saldo</span>
-            </span>
-          </label>
-        </div>
-
-        <!-- Arquivo 2: Pedidos Não Entregues -->
-        <div class="border border-gray-200 rounded-xl p-4 bg-gray-50 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="material-symbols-outlined text-[#008497] text-[20px]">receipt_long</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-gray-700">2. Pedidos Não Entregues</span>
-            </div>
-            <div id="estoque-f2-info" class="hidden mb-2 flex items-start justify-between gap-2 bg-white border border-green-200 rounded-lg px-3 py-2">
-              <div class="flex items-start gap-2">
-                <span class="material-symbols-outlined text-green-600 text-[16px] mt-0.5">check_circle</span>
-                <div>
-                  <div id="estoque-f2-name" class="text-[12px] font-semibold text-gray-800 truncate max-w-[180px]"></div>
-                  <div id="estoque-f2-ts" class="text-[10px] text-gray-400 mt-0.5"></div>
-                </div>
-              </div>
-              <button type="button" onclick="limparEstoqueArquivo(2)" class="text-gray-400 hover:text-red-500 text-xs font-bold" title="Remover">✕</button>
-            </div>
-          </div>
-          <label class="cursor-pointer">
-            <input type="file" id="estoque-f2-input" accept=".xlsx,.xls" class="hidden" onchange="handleEstoqueFile(2, this)">
-            <span id="estoque-f2-btn" class="inline-flex items-center justify-center w-full gap-1.5 px-3 py-2 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs">
-              <span class="material-symbols-outlined text-[16px]">upload_file</span>
-              <span id="estoque-f2-btn-label">Carregar Pedidos</span>
-            </span>
-          </label>
-        </div>
-
-      </div>
-
-      <!-- Status Banner das Fontes de Dados -->
-      <div id="estoque-status-banner" class="px-1 py-1">
-        <div class="flex flex-wrap gap-2 items-center">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>❌ Saldo não carregado — faça o upload</span>
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span>❌ Pedidos não carregados — faça o upload</span>
-        </div>
-      </div>
-
-      <!-- Componente de Input com Dropdown Flutuante de Autocomplete -->
-      <div class="flex flex-col gap-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <label class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-700">
-            <span class="material-symbols-outlined text-[18px] text-[#008497]">search</span>
-            Buscar e Analisar Produtos
-          </label>
-          <span class="text-xs text-gray-400 italic">Informe o SKU</span>
-        </div>
-
-        <!-- Container Principal com Relative para Ancorar o Dropdown -->
-        <div class="relative w-full">
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-3.5 text-[#008497] text-[20px] pointer-events-none">search</span>
-            <input
-              type="text"
-              id="estoque-sku-search"
-              placeholder="BUSCAR SKU..."
-              autocomplete="off"
-              oninput="buscarSkuEstoqueRapido(this.value)"
-              onkeydown="handleSkuSearchKeydown(event)"
-              class="w-full h-11 pl-11 pr-28 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-mono text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#008497]/30 focus:border-[#008497] shadow-2xs transition-all"
-            />
-            <div class="absolute right-2 flex items-center gap-1.5">
-              <!-- Botão Limpar Input (Estaca 0) -->
-              <button
-                type="button"
-                id="btn-limpar-input-search"
-                onclick="limparInputSearchEstoque()"
-                class="hidden text-gray-400 hover:text-gray-700 p-1 transition cursor-pointer flex items-center justify-center rounded-full hover:bg-gray-100"
-                title="Limpar campo e voltar à estaca zero"
-              >
-                <span class="material-symbols-outlined text-[16px]">close</span>
-              </button>
-              <button
-                type="button"
-                id="btn-adicionar-sku-manual"
-                onclick="adicionarSkuInputManual()"
-                class="px-3 py-1.5 rounded-lg bg-[#008497] hover:bg-[#006670] text-white font-bold text-[11px] uppercase transition flex items-center gap-1 cursor-pointer shadow-2xs"
-                title="Adicionar SKU à lista de consulta"
-              >
-                <span class="material-symbols-outlined text-[15px]">add</span>
-                <span class="hidden sm:inline">Adicionar</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Dropdown Flutuante de Autocomplete -->
-          <div
-            id="estoque-sku-dropdown"
-            class="hidden absolute top-full mt-1.5 left-0 right-0 w-full z-50 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
-          >
-            <!-- Cabeçalho Fixo do Dropdown (Azul Makita #008497) -->
-            <div class="bg-[#008497] text-white px-4 py-3 flex items-center justify-between shadow-2xs">
-              <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-                <span class="material-symbols-outlined text-[17px]">inventory_2</span>
-                SUGESTÕES DE ESTOQUE:
-              </span>
-              <span id="dropdown-count-badge" class="text-[10.5px] bg-white/20 text-white px-2.5 py-0.5 rounded-full font-mono font-bold">0 resultados</span>
-            </div>
-
-            <!-- Lista de Cards de Produto com Scrollbar Minimalista -->
-            <div id="estoque-dropdown-items" class="max-h-72 overflow-y-auto custom-scrollbar divide-y divide-gray-100">
-              <!-- Rendered via JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Chips / Tags de SKUs Selecionados para Consulta -->
-        <div id="estoque-chips-wrapper" class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-gray-500 font-medium flex items-center gap-1">
-              <span>SKUs selecionados para consulta:</span>
-              <strong id="chips-total-count" class="text-[#008497] font-mono">0</strong>
-            </span>
-            <button
-              type="button"
-              onclick="limparTodosSkusChips()"
-              id="btn-limpar-chips"
-              class="text-gray-400 hover:text-red-600 text-[10.5px] uppercase font-bold transition cursor-pointer hidden"
-            >
-              Limpar Lista
-            </button>
-          </div>
-          <div id="estoque-chips-container" class="flex flex-wrap gap-1.5 min-h-[32px] p-2 bg-gray-50/80 border border-dashed border-gray-200 rounded-xl items-center">
-            <span id="chips-placeholder" class="text-xs text-gray-400 italic">Nenhum SKU selecionado. Digite acima ou selecione nas sugestões.</span>
-          </div>
-        </div>
-
-        <!-- Textarea oculto para manter compatibilidade com lote ou scripts legados -->
-        <textarea id="estoque-codigos" class="hidden"></textarea>
-      </div>
-
-      <!-- Botão consultar -->
-      <div class="flex items-center gap-3">
-        <button
-          id="estoque-btn-consultar"
-          onclick="consultarEstoque()"
-          class="px-6 py-2.5 rounded-lg bg-[#008f9b] hover:bg-[#007a84] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
-        >
-          <span class="material-symbols-outlined text-[16px]">search</span>
-          <span id="estoque-btn-label">Consultar</span>
-        </button>
-        <button
-          type="button"
-          onclick="document.getElementById('estoque-codigos').value = ''; document.getElementById('estoque-resultados').classList.add('hidden');"
-          class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-bold text-xs uppercase hover:bg-gray-100 transition-colors cursor-pointer"
-        >
-          Limpar
-        </button>
-        <span id="estoque-loading-msg" class="hidden text-[11px] text-gray-400 italic flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[14px] animate-spin">sync</span>
-          Processando cruzamento de planilhas...
-        </span>
-      </div>
-
-      <!-- Resultados -->
-      <div id="estoque-resultados" class="hidden flex flex-col gap-4">
-        <!-- Sumário Bento Cards -->
-        <div id="estoque-sumario" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
-
-        <!-- Split-View: Grade de Produtos & Painel Lateral de Filtros -->
-        <div class="flex flex-col lg:flex-row gap-4 items-start pt-2 border-t border-gray-100">
-          
-          <!-- Coluna Principal (Cards de Produtos) -->
-          <div class="flex-1 w-full flex flex-col gap-3 min-w-0">
-            <!-- Barra de Status e Controle -->
-            <div class="flex items-center justify-between flex-wrap gap-2 bg-gray-50 px-3.5 py-2 rounded-xl border border-gray-200">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#008497]"></span>
-                <span id="estoque-contador-exibidos" class="text-xs text-gray-700 font-bold"></span>
-              </div>
-              <button
-                type="button"
-                id="btn-toggle-split-painel"
-                onclick="toggleEstoqueSplitPainel()"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-[#008497] hover:text-[#008497] text-xs font-bold text-gray-700 transition-all shadow-2xs cursor-pointer"
-              >
-                <span class="material-symbols-outlined text-[16px]">tune</span>
-                <span id="label-toggle-split-painel">Ocultar Filtros</span>
-              </button>
-            </div>
-
-            <!-- Lista de Cards Clean de Produtos -->
-            <div id="estoque-cards-container" class="flex flex-col gap-2.5"></div>
-          </div>
-
-          <!-- Coluna Lateral (Painel Lateral de Filtros Rápidos) -->
-          <div id="estoque-split-painel" class="w-full lg:w-72 shrink-0 bg-white border border-gray-200 rounded-xl shadow-xs p-3.5 flex flex-col gap-2.5 transition-all duration-300">
-            <!-- Header do Painel -->
-            <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
-              <div class="flex items-center gap-2">
-                <div class="w-6 h-6 rounded-md bg-teal-50 text-[#008497] flex items-center justify-center font-bold">
-                  <span class="material-symbols-outlined text-[16px]">filter_alt</span>
-                </div>
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-800">Filtros Rápidos</span>
-              </div>
-              <button type="button" onclick="toggleEstoqueSplitPainel()" class="text-gray-400 hover:text-gray-600 p-1 rounded-md hover:bg-gray-100 transition cursor-pointer" title="Recolher Painel">
-                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-              </button>
-            </div>
-
-            <!-- Lista de Botões de Filtro com Contadores em Tempo Real -->
-            <div id="estoque-split-filtros-list" class="flex flex-col gap-2">
-              <!-- Preenchido dinamicamente ao consultar -->
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div><!-- /body -->
+  <!-- ══════════════════════════════════════ -->
 
 <script>
 // ══════════════════════════════════════════════════
 // ANÁLISE DE ESTOQUE — Sessão e Cruzamento de Dados
 // ══════════════════════════════════════════════════
+
+const MAKITA_CATALOGO = [
+  {
+    linhaId: "linha-bateria",
+    linhaNome: "Linha a Bateria",
+    icon: "battery_charging_full",
+    subcategorias: [
+      { id: "amarradora-vergalhao", nome: "Amarradora de Vergalhão", prefixos: ["DTR180", "DTR181"], icon: "precision_manufacturing" },
+      { id: "chave-impacto", nome: "Chave de Impacto", prefixos: ["TW001G", "TW007G", "TW008G", "DTW1001", "DTW300", "DTW190", "DTW285"], icon: "build" },
+      { id: "compressor-ar", nome: "Compressor de Ar", prefixos: ["AC001G", "DMP180", "DMP181"], icon: "air" },
+      { id: "cortadora-metal", nome: "Cortadora de Metal", prefixos: ["CS002G", "DCS552"], icon: "content_cut" },
+      { id: "engraxadeira", nome: "Engraxadeira", prefixos: ["GP180"], icon: "oil_barrel" },
+      { id: "esmerilhadeira-115", nome: "Esmerilhadeira Angular 115mm (4-1/2)", prefixos: ["GA003G", "DGA452"], icon: "engineering" },
+      { id: "esmerilhadeira-125", nome: "Esmerilhadeira Angular 125mm (5)", prefixos: ["GA005G", "GA012G", "DGA504", "DGA513"], icon: "engineering" },
+      { id: "esmerilhadeira-180", nome: "Esmerilhadeira Angular 180mm (7)", prefixos: ["GA037G", "DGA700"], icon: "engineering" },
+      { id: "esmerilhadeira-230", nome: "Esmerilhadeira Angular 230mm (9)", prefixos: ["GA038G", "DGA900"], icon: "engineering" },
+      { id: "furadeira-angular", nome: "Furadeira Angular", prefixos: ["DA001G", "DDA351"], icon: "construction" },
+      { id: "lixadeira", nome: "Lixadeira", prefixos: ["BO001G", "DBO180"], icon: "hardware" },
+      { id: "martelete-combinado", nome: "Martelete / Martelo Combinado", prefixos: ["HR001G", "HR003G", "DHR242", "DHR171", "DHR202"], icon: "handyman" },
+      { id: "martelo-demolidor", nome: "Martelo Demolidor / Rompedor", prefixos: ["HM001G", "HM002G", "HM1213"], icon: "remodeling" },
+      { id: "misturador", nome: "Misturador", prefixos: ["UT001G", "DUT130"], icon: "blender" },
+      { id: "multiferramenta", nome: "Multiferramenta", prefixos: ["TM30D", "DTM51"], icon: "construction" },
+      { id: "parafusadeira-furadeira", nome: "Parafusadeira / Furadeira", prefixos: ["HP001G", "DF001G", "TD001G", "DDF484", "DDF485", "DHP481", "DF333", "HP333", "TD110"], icon: "construction" },
+      { id: "pinador-pregador", nome: "Pinador / Pregador", prefixos: ["FN001G", "PT354", "DBN500"], icon: "hardware" },
+      { id: "plaina", nome: "Plaina", prefixos: ["KP001G", "DKP180"], icon: "carpentry" },
+      { id: "politriz", nome: "Politriz", prefixos: ["PV001G", "DPO600", "DPV300"], icon: "auto_awesome" },
+      { id: "regua-vibratoria", nome: "Régua Vibratória a Bateria", prefixos: ["VR001G"], icon: "square" },
+      { id: "retificadeira", nome: "Retificadeira", prefixos: ["GD001G", "DGD800"], icon: "architecture" },
+      { id: "serra-circular", nome: "Serra Circular", prefixos: ["HS003G", "RS001G", "DHS680"], icon: "content_cut" },
+      { id: "serra-fita", nome: "Serra de Fita", prefixos: ["PB001G", "DPB180"], icon: "content_cut" },
+      { id: "serra-esquadria", nome: "Serra Esquadria", prefixos: ["LS002G", "DLS714"], icon: "content_cut" },
+      { id: "serra-sabre", nome: "Serra Sabre", prefixos: ["JR001G", "DJR187"], icon: "content_cut" },
+      { id: "serra-tico-tico", nome: "Serra Tico-tico", prefixos: ["JV001G", "DJV180"], icon: "content_cut" },
+      { id: "soprador-termico", nome: "Soprador Térmico / Inflador", prefixos: ["HG6030", "AS001G", "DMP180"], icon: "wind_power" },
+      { id: "tupia", nome: "Tupia", prefixos: ["RT001G", "DRT50"], icon: "design_services" },
+      { id: "vibrador-concreto", nome: "Vibrador de Concreto", prefixos: ["VR001G", "DVR450"], icon: "vibration" }
+    ]
+  },
+  {
+    linhaId: "linha-medicao",
+    linhaNome: "Linha de Medição",
+    icon: "square_foot",
+    subcategorias: [
+      { id: "medidor-laser", nome: "Medidor de Distância a Laser", prefixos: ["LD030P", "LD050P", "LD080P"], icon: "straighten" },
+      { id: "nivel-laser", nome: "Nível a Laser", prefixos: ["SK105", "SK700", "SK106"], icon: "square_foot" }
+    ]
+  },
+  {
+    linhaId: "linha-outdoor",
+    linhaNome: "Linha Outdoor",
+    icon: "outdoor_grill",
+    subcategorias: [
+      { id: "alto-falante", nome: "Alto-Falante", prefixos: ["DMR203", "DMR200"], icon: "speaker" },
+      { id: "cafeteira", nome: "Cafeteira", prefixos: ["DCM501"], icon: "coffee" },
+      { id: "camisa-colete-termico", nome: "Camisa / Colete / Jaqueta Térmica", prefixos: ["DCV202", "CJ102D"], icon: "checkroom" },
+      { id: "chaleira", nome: "Chaleira", prefixos: ["KT001G"], icon: "coffee_maker" },
+      { id: "microondas", nome: "Micro-ondas", prefixos: ["MW001G"], icon: "microwave" },
+      { id: "radio", nome: "Rádio", prefixos: ["DMR115", "DMR108"], icon: "radio" },
+      { id: "refletores-lanternas", nome: "Refletores e Lanternas", prefixos: ["DEADML805", "DML812", "ML001G"], icon: "light" },
+      { id: "refrigerador-aquecedor", nome: "Refrigerador e Aquecedor", prefixos: ["CW001G", "CW100D"], icon: "ac_unit" },
+      { id: "ventilador", nome: "Ventilador", prefixos: ["CF001G", "DCF301"], icon: "mode_fan" }
+    ]
+  },
+  {
+    linhaId: "linha-eletrica-industrial",
+    linhaNome: "Linha Elétrica - Industrial",
+    icon: "power",
+    subcategorias: [
+      { id: "chave-cisalha", nome: "Chave Cisalha", prefixos: ["JS8000", "JS1601"], icon: "content_cut" },
+      { id: "chave-impacto-eletrica", nome: "Chave de Impacto Elétrica", prefixos: ["TW0200", "TW0350", "6906"], icon: "build" },
+      { id: "combo-ferramentas", nome: "Combo de Ferramentas", prefixos: ["DK", "CLX"], icon: "work" },
+      { id: "cortadora-eletrica", nome: "Cortadora / Cortadora Angular", prefixos: ["4100NH", "4100KB", "4112HS"], icon: "content_cut" },
+      { id: "esmeril-reto", nome: "Esmeril Reto / Moto Esmeril", prefixos: ["GB602", "GB801", "GS5000"], icon: "engineering" },
+      { id: "esmerilhadeira-eletrica-115", nome: "Esmerilhadeira Angular 115mm (4-1/2)", prefixos: ["GA4530", "M9507", "9557HN"], icon: "engineering" },
+      { id: "esmerilhadeira-eletrica-125", nome: "Esmerilhadeira Angular 125mm (5)", prefixos: ["GA5030", "9558HN"], icon: "engineering" },
+      { id: "esmerilhadeira-eletrica-180", nome: "Esmerilhadeira Angular 180mm (7)", prefixos: ["GA7020", "GA7060", "M9001"], icon: "engineering" },
+      { id: "esmerilhadeira-eletrica-230", nome: "Esmerilhadeira Angular 230mm (9)", prefixos: ["GA9020", "GA9060"], icon: "engineering" },
+      { id: "furadeira-eletrica", nome: "Furadeira / Furadeira Angular", prefixos: ["DP4010", "6413", "M6001", "DA3010"], icon: "construction" },
+      { id: "lixadeira-eletrica", nome: "Lixadeira / Lixadeira de Escova", prefixos: ["BO3710", "BO5030", "9046", "9741"], icon: "hardware" },
+      { id: "martelete-eletrico", nome: "Martelete Rotativo / Combinado", prefixos: ["HR2470", "HR2630", "HR2810", "M8701"], icon: "handyman" },
+      { id: "martelo-demolidor-eletrico", nome: "Martelo Demolidor / Rompedor", prefixos: ["HM0870C", "HM1203C", "HM1307CB", "HM1812"], icon: "remodeling" },
+      { id: "misturador-eletrico", nome: "Misturador Elétrico", prefixos: ["UT1305", "UT2203"], icon: "blender" },
+      { id: "parafusadeira-eletrica", nome: "Parafusadeira Elétrica / Impacto", prefixos: ["FS4200", "FS2300", "6844"], icon: "construction" },
+      { id: "serra-circular-eletrica", nome: "Serra Circular Elétrica", prefixos: ["5007N", "5007MG", "N5900B", "HS7600"], icon: "content_cut" },
+      { id: "serra-esquadria-eletrica", nome: "Serra Esquadria Elétrica", prefixos: ["LS1040", "LS1019L", "LH1201FL"], icon: "content_cut" },
+      { id: "serra-marmore-eletrica", nome: "Serra Mármore", prefixos: ["4100NH3", "4100NH2", "MCC401"], icon: "content_cut" },
+      { id: "serra-rapida-eletrica", nome: "Serra Rápida", prefixos: ["LW1400", "2414LB", "M2401"], icon: "content_cut" },
+      { id: "serra-sabre-eletrica", nome: "Serra Sabre Elétrica", prefixos: ["JR3050T", "JR3070CT"], icon: "content_cut" },
+      { id: "serra-tico-tico-eletrica", nome: "Serra Tico-tico Elétrica", prefixos: ["4327", "4350FCT", "JV0600K", "M4301"], icon: "content_cut" },
+      { id: "soprador-eletrico", nome: "Soprador / Soprador Térmico", prefixos: ["UB1103", "HG5030", "HG6530V"], icon: "wind_power" },
+      { id: "tupia-eletrica", nome: "Tupia Elétrica / Fresadora", prefixos: ["RP2301FC", "3709", "3710", "M3700"], icon: "design_services" }
+    ]
+  },
+  {
+    linhaId: "linha-eletrica-pneumatica",
+    linhaNome: "Linha Pneumática",
+    icon: "air",
+    subcategorias: [
+      { id: "pregadores-pinadores-grampeadores", nome: "Pregadores / Pinadores / Grampeadores", prefixos: ["AN611", "AF505", "AT638A"], icon: "hardware" }
+    ]
+  },
+  {
+    linhaId: "jardim-floresta-bateria",
+    linhaNome: "Jardim & Floresta a Bateria",
+    icon: "eco",
+    subcategorias: [
+      { id: "aparador-cerca-viva-bateria", nome: "Aparador de cerca-viva a bateria", prefixos: ["DUH502", "DUH601", "UH201D"], icon: "strikethrough_s" },
+      { id: "aparador-grama-bateria", nome: "Aparador de grama a bateria", prefixos: ["DUR190L", "DUR191L", "DUR189"], icon: "grass" },
+      { id: "atomizador-bateria", nome: "Atomizador a bateria", prefixos: ["DUS054"], icon: "shower" },
+      { id: "cortador-galhos-bateria", nome: "Cortador de galhos a bateria", prefixos: ["DUC122", "DUC101"], icon: "content_cut" },
+      { id: "cortador-grama-bateria", nome: "Cortador de grama a bateria", prefixos: ["DLM382", "DLM432", "DLM462", "DLM532"], icon: "grass" },
+      { id: "cortador-grama-robo-bateria", nome: "Cortador de grama robô a bateria", prefixos: ["RM350D"], icon: "smart_toy" },
+      { id: "escarificador-bateria", nome: "Escarificador a bateria", prefixos: ["UV001G"], icon: "grass" },
+      { id: "lavadora-alta-pressao-bateria", nome: "Lavadora de alta pressão a bateria", prefixos: ["DHW080"], icon: "water_drop" },
+      { id: "motopoda-bateria", nome: "Motopoda a bateria", prefixos: ["EY403MP", "UA004G"], icon: "park" },
+      { id: "motosserra-bateria", nome: "Motosserra a bateria", prefixos: ["DUC353", "DUC254", "DUC306"], icon: "park" },
+      { id: "multifuncional-bateria", nome: "Multifuncional a bateria", prefixos: ["DUX60", "DUX18", "UX01G"], icon: "construction" },
+      { id: "perfurador-solo-bateria", nome: "Perfurador de solo a bateria", prefixos: ["DDG460", "DG001G"], icon: "landscape" },
+      { id: "pulverizador-bateria", nome: "Pulverizador a bateria", prefixos: ["DUS054", "DUS158"], icon: "shower" },
+      { id: "rocadeira-bateria", nome: "Roçadeira a bateria", prefixos: ["DUR368A", "DUR369A", "UR006G"], icon: "forest" },
+      { id: "soprador-bateria", nome: "Soprador a bateria", prefixos: ["DUB362", "DUB184", "UB001G"], icon: "wind_power" },
+      { id: "tesoura-poda-bateria", nome: "Tesoura de poda a bateria", prefixos: ["DUP361", "UP100D"], icon: "content_cut" }
+    ]
+  },
+  {
+    linhaId: "jardim-floresta-eletrica",
+    linhaNome: "Jardim & Floresta Elétrica",
+    icon: "park",
+    subcategorias: [
+      { id: "aparador-cerca-viva-eletrico", nome: "Aparador de cerca-viva elétrico", prefixos: ["UH5261", "UH6570"], icon: "strikethrough_s" },
+      { id: "bomba-submersivel", nome: "Bomba submersível", prefixos: ["PF0410", "PF1010", "PF1110"], icon: "water_ph" },
+      { id: "cortador-grama-eletrico", nome: "Cortador de grama elétrico", prefixos: ["ELM3320", "ELM3720", "ELM4120"], icon: "grass" },
+      { id: "lavadora-alta-pressao-eletrica", nome: "Lavadora de alta pressão elétrica", prefixos: ["HW1200", "HW1300", "HW102"], icon: "water_drop" },
+      { id: "motosserra-eletrica", nome: "Motosserra elétrica", prefixos: ["UC4041A", "UC3541A"], icon: "park" }
+    ]
+  },
+  {
+    linhaId: "linha-movimentacao",
+    linhaNome: "Linha de Movimentação",
+    icon: "local_shipping",
+    subcategorias: [
+      { id: "carrinho-transporte", nome: "Carrinho de transporte a Bateria", prefixos: ["DCU180", "DCU600"], icon: "shopping_cart" }
+    ]
+  },
+  {
+    linhaId: "linha-limpeza-profissional",
+    linhaNome: "Limpeza Profissional",
+    icon: "vacuum",
+    subcategorias: [
+      { id: "aspirador-piso-pari-pfa", nome: "Aspirador de Piso a Bateria (Pó / Pó e Água)", prefixos: ["DVC862L", "DVC150L", "VC003GL"], icon: "vacuum" },
+      { id: "aspirador-costal", nome: "Aspirador de Pó Costal a Bateria", prefixos: ["DVC261", "DVC660"], icon: "backpack" },
+      { id: "aspirador-bancada-portatil", nome: "Aspirador de Pó de Bancada / Portátil", prefixos: ["DVC750L", "CL183D", "DCL281F"], icon: "cleaning_services" },
+      { id: "aspirador-robo", nome: "Aspirador de Pó Robô a Bateria", prefixos: ["DRC200", "DRC300"], icon: "smart_toy" },
+      { id: "aspirador-vertical", nome: "Aspirador de Pó Vertical a Bateria", prefixos: ["DCL280F", "CL001G"], icon: "cleaning_services" },
+      { id: "limpadora-polidora", nome: "Limpadora e Polidora / Varredeira", prefixos: ["VS001G", "DVP180"], icon: "mop" }
+    ]
+  }
+];
+
+let linhaSelecionadaCumulativa = null;
+let categoriaSelecionadaCumulativa = null;
+
+function classificarProdutoMakita(sku, descricao = "") {
+  const skuClean = (sku || "").toUpperCase().trim();
+  const descClean = (descricao || "").toUpperCase().trim();
+
+  // 1. Verificação por Prefixo Físico de SKU no Catálogo
+  for (const linha of MAKITA_CATALOGO) {
+    for (const sub of linha.subcategorias) {
+      if (Array.isArray(sub.prefixos)) {
+        for (const pref of sub.prefixos) {
+          if (skuClean.startsWith(pref)) {
+            return { linhaId: linha.linhaId, linhaNome: linha.linhaNome, subId: sub.id, subNome: sub.nome, icon: sub.icon };
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Busca Dinâmica Baseada nas Palavras da Descrição da Planilha
+  if (descClean.includes("ENGRAXADEIRA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "engraxadeira", subNome: "Engraxadeira", icon: "oil_barrel" };
+  if (descClean.includes("AMARRADO")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "amarradora-vergalhao", subNome: "Amarradora de Vergalhão", icon: "precision_manufacturing" };
+  if (descClean.includes("CHAVE DE IMPACTO") || descClean.includes("CHAVE IMPACTO")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "chave-impacto", subNome: "Chave de Impacto", icon: "build" };
+  if (descClean.includes("COMPRESSOR")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "compressor-ar", subNome: "Compressor de Ar", icon: "air" };
+  if (descClean.includes("CORTADORA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "cortadora-metal", subNome: "Cortadora de Metal", icon: "content_cut" };
+  if (descClean.includes("ESMERILHADEIRA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "esmerilhadeira-115", subNome: "Esmerilhadeira", icon: "engineering" };
+  if (descClean.includes("MARTELETE") || descClean.includes("MARTELO")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "martelete-combinado", subNome: "Martelete Combinado", icon: "handyman" };
+  if (descClean.includes("PARAFUSADEIRA") || descClean.includes("FURADEIRA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "parafusadeira-furadeira", subNome: "Parafusadeira / Furadeira", icon: "construction" };
+  if (descClean.includes("PLAINA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "plaina", subNome: "Plaina", icon: "carpentry" };
+  if (descClean.includes("POLITRIZ")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "politriz", subNome: "Politriz", icon: "auto_awesome" };
+  if (descClean.includes("SERRA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "serra-circular", subNome: "Serras", icon: "content_cut" };
+  if (descClean.includes("SOPRADOR")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "soprador-termico", subNome: "Soprador", icon: "wind_power" };
+  if (descClean.includes("TUPIA")) return { linhaId: "linha-bateria", linhaNome: "Linha a Bateria", subId: "tupia", subNome: "Tupia", icon: "design_services" };
+  if (descClean.includes("LAVADORA")) return { linhaId: "jardim-floresta-bateria", linhaNome: "Jardim & Floresta", subId: "lavadora-alta-pressao-bateria", subNome: "Lavadora de Alta Pressão", icon: "water_drop" };
+  if (descClean.includes("MOTOSSERRA")) return { linhaId: "jardim-floresta-bateria", linhaNome: "Jardim & Floresta", subId: "motosserra-bateria", subNome: "Motosserra", icon: "park" };
+  if (descClean.includes("ROÇADEIRA") || descClean.includes("ROCADERA") || descClean.includes("APARADOR")) return { linhaId: "jardim-floresta-bateria", linhaNome: "Jardim & Floresta", subId: "rocadeira-bateria", subNome: "Roçadeira / Aparador", icon: "grass" };
+  if (descClean.includes("ASPIRADOR")) return { linhaId: "linha-limpeza-profissional", linhaNome: "Limpeza Profissional", subId: "aspirador-piso-pari-pfa", subNome: "Aspiradores", icon: "vacuum" };
+
+  return { linhaId: "outros", linhaNome: "Outros Produtos", subId: "outros", subNome: "Geral", icon: "inventory" };
+}
+
+
+
+function toggleMenuLimpezaUX() {
+  const menu = document.getElementById('menu-limpeza-ux');
+  if (menu) menu.classList.toggle('hidden');
+}
+
+document.addEventListener('click', function(e) {
+  const wrapper = document.getElementById('wrapper-dropdown-limpar');
+  const menu = document.getElementById('menu-limpeza-ux');
+  if (wrapper && menu && !wrapper.contains(e.target)) {
+    menu.classList.add('hidden');
+  }
+});
+
+function limparAnaliseEstoqueCondicional(alvo = 'tudo') {
+  if (alvo === 'busca' || alvo === 'tudo') {
+    limparInputSearchEstoque();
+    skusSelecionadosAnalise = [];
+    renderizarChipsSkus();
+    const hiddenTextarea = document.getElementById('estoque-codigos');
+    if (hiddenTextarea) hiddenTextarea.value = '';
+  }
+
+  if (alvo === 'filtros' || alvo === 'tudo') {
+    categoriaSelecionadaCumulativa = null;
+    linhaSelecionadaCumulativa = null;
+    voltagemSelecionadaCumulativa = null;
+
+    if (typeof renderizarSidebarCategorias === 'function') renderizarSidebarCategorias();
+    if (typeof renderizarSidebarLinhas === 'function') renderizarSidebarLinhas();
+    if (typeof renderizarSidebarVoltagem === 'function') renderizarSidebarVoltagem();
+    if (typeof renderizarGridFerramentasLinha === 'function') renderizarGridFerramentasLinha();
+  }
+
+  if (alvo === 'tudo') {
+    const resultados = document.getElementById('estoque-resultados');
+    if (resultados) resultados.classList.add('hidden');
+    showToast('🧹 Busca e filtros de estoque resetados.');
+  } else if (alvo === 'busca') {
+    showToast('🧹 Campo de pesquisa e SKUs limpos.');
+  } else if (alvo === 'filtros') {
+    showToast('🧹 Filtros de categoria e voltagem resetados.');
+  }
+}
+
+let voltagemSelecionadaCumulativa = null;
+
+function renderizarGridFerramentasLinha() {
+  const container = document.getElementById("grid-ferramentas-linhas");
+  if (!container) return;
+
+  const html = MAKITA_CATALOGO.map(linha => {
+    const isSelected = linhaSelecionadaCumulativa === linha.linhaId;
+    return `
+      <button
+        type="button"
+        onclick="setLinhaCumulativa('${linha.linhaId}')"
+        class="border rounded-xl p-2.5 flex items-center gap-2 cursor-pointer transition-all ${isSelected ? 'bg-[#008497] text-white border-[#008497] shadow-sm' : 'bg-white border-gray-200 hover:border-[#008497] hover:bg-teal-50/50 text-gray-800'}"
+      >
+        <span class="material-symbols-outlined text-[20px] ${isSelected ? 'text-white' : 'text-[#008497]'}">${linha.icon}</span>
+        <span class="text-xs font-bold truncate text-left">${linha.linhaNome}</span>
+      </button>
+    `;
+  }).join("");
+
+  const isAllSelected = !linhaSelecionadaCumulativa;
+  const allBtn = `
+    <button
+      type="button"
+      onclick="setLinhaCumulativa(null)"
+      class="border rounded-xl p-2.5 flex items-center gap-2 cursor-pointer transition-all ${isAllSelected ? 'bg-[#008497] text-white border-[#008497] shadow-sm' : 'bg-white border-gray-200 hover:border-[#008497] hover:bg-teal-50/50 text-gray-800'}"
+    >
+      <span class="material-symbols-outlined text-[20px] ${isAllSelected ? 'text-white' : 'text-[#008497]'}">apps</span>
+      <span class="text-xs font-bold truncate text-left">Todas as Linhas</span>
+    </button>
+  `;
+
+  container.innerHTML = allBtn + html;
+}
+
+function renderizarSidebarVoltagem() {
+  const container = document.getElementById("sidebar-voltagem-list");
+  if (!container) return;
+
+  const voltagens = [
+    { id: null, nome: "Todas as Linhas", icon: "layers" },
+    { id: "40v-xgt", nome: "40V Max XGT", icon: "battery_charging_full", color: "text-red-600" },
+    { id: "18v-lxt", nome: "18V LXT", icon: "battery_5_bar", color: "text-[#008497]" },
+    { id: "12v-cxt", nome: "12V CXT", icon: "battery_3_bar", color: "text-sky-600" }
+  ];
+
+  container.innerHTML = voltagens.map(v => {
+    const isActive = voltagemSelecionadaCumulativa === v.id;
+    return `
+      <button type="button" onclick="setVoltagemCumulativa('${v.id || ''}')" class="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition flex items-center justify-between cursor-pointer ${isActive ? 'bg-teal-100 text-[#006b7a] font-bold' : 'text-gray-700 hover:bg-teal-50 hover:text-[#008497]'}">
+        <span class="flex items-center gap-2 truncate">
+          <span class="material-symbols-outlined text-[15px] shrink-0 ${v.color || ''}">${v.icon}</span>
+          <span class="truncate">${v.nome}</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+}
+
+function setVoltagemCumulativa(vId) {
+  voltagemSelecionadaCumulativa = (vId && vId !== 'null' && vId !== '') ? vId : null;
+  renderizarSidebarVoltagem();
+  executarFiltroEConsultaPorCategoria();
+}
+
+function setLinhaCumulativa(linhaId) {
+  if (linhaSelecionadaCumulativa === linhaId) {
+    linhaSelecionadaCumulativa = null;
+  } else {
+    linhaSelecionadaCumulativa = linhaId;
+  }
+  renderizarGridFerramentasLinha();
+  renderizarSidebarCategorias();
+  executarFiltroEConsultaPorCategoria();
+}
+
+function renderizarSidebarCategorias() {
+  const container = document.getElementById("sidebar-categorias-list");
+  if (!container) return;
+
+  const mapSubs = new Map();
+  MAKITA_CATALOGO.forEach(linha => {
+    linha.subcategorias.forEach(sub => {
+      if (!mapSubs.has(sub.id)) {
+        mapSubs.set(sub.id, { id: sub.id, nome: sub.nome, icon: sub.icon });
+      }
+    });
+  });
+
+  const subsList = Array.from(mapSubs.values());
+
+  let html = `<button type="button" onclick="setCategoriaCumulativa(null)" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-between cursor-pointer ${!categoriaSelecionadaCumulativa ? 'bg-[#008497] text-white shadow-xs' : 'text-gray-700 hover:bg-gray-100'}">
+    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">apps</span> Todas as Categorias</span>
+  </button>`;
+
+  subsList.forEach(sub => {
+    const isActive = categoriaSelecionadaCumulativa === sub.id;
+    html += `<button type="button" onclick="setCategoriaCumulativa('${sub.id}')" class="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition flex items-center justify-between cursor-pointer ${isActive ? 'bg-teal-100 text-[#006b7a] font-bold' : 'text-gray-700 hover:bg-teal-50 hover:text-[#008497]'}">
+      <span class="flex items-center gap-2 truncate">
+        <span class="material-symbols-outlined text-[15px] shrink-0">${sub.icon}</span>
+        <span class="truncate">${sub.nome}</span>
+      </span>
+    </button>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderizarSidebarLinhas() {
+  const container = document.getElementById("sidebar-linhas-list");
+  if (!container) return;
+
+  let html = `<button type="button" onclick="setLinhaCumulativa(null)" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-between cursor-pointer ${!linhaSelecionadaCumulativa ? 'bg-[#008497] text-white shadow-xs' : 'text-gray-700 hover:bg-gray-100'}">
+    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">layers</span> Todas as Linhas</span>
+  </button>`;
+
+  MAKITA_CATALOGO.forEach(linha => {
+    const isActive = linhaSelecionadaCumulativa === linha.linhaId;
+    html += `<button type="button" onclick="setLinhaCumulativa('${linha.linhaId}')" class="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition flex items-center justify-between cursor-pointer ${isActive ? 'bg-teal-100 text-[#006b7a] font-bold' : 'text-gray-700 hover:bg-teal-50 hover:text-[#008497]'}">
+      <span class="flex items-center gap-2 truncate">
+        <span class="material-symbols-outlined text-[15px] shrink-0">${linha.icon}</span>
+        <span class="truncate">${linha.linhaNome}</span>
+      </span>
+    </button>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderizarGridCardsVisuaisCumulativo() {
+  const container = document.getElementById("grid-cards-categorias");
+  if (!container) return;
+
+  let cards = [];
+  MAKITA_CATALOGO.forEach(linha => {
+    if (!linhaSelecionadaCumulativa || linha.linhaId === linhaSelecionadaCumulativa) {
+      linha.subcategorias.forEach(sub => {
+        cards.push({ linhaId: linha.linhaId, linhaNome: linha.linhaNome, subId: sub.id, subNome: sub.nome, icon: sub.icon });
+      });
+    }
+  });
+
+  container.innerHTML = cards.map(c => {
+    const isSelected = categoriaSelecionadaCumulativa === c.subId;
+    return `
+      <button
+        type="button"
+        onclick="setCategoriaCumulativa('${c.subId}')"
+        class="border rounded-xl p-3 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-all ${isSelected ? 'bg-[#008497] text-white border-[#008497] shadow-sm' : 'bg-white border-gray-200 hover:border-[#008497] hover:bg-teal-50/50 text-gray-800'}"
+      >
+        <span class="material-symbols-outlined text-[24px] ${isSelected ? 'text-white' : 'text-[#008497]'}">${c.icon}</span>
+        <span class="text-xs font-bold leading-tight">${c.subNome}</span>
+        <span class="text-[9.5px] opacity-75 font-medium">${c.linhaNome}</span>
+      </button>
+    `;
+  }).join("");
+}
+
+function setLinhaCumulativa(linhaId) {
+  linhaSelecionadaCumulativa = linhaId;
+  renderizarSidebarLinhas();
+  renderizarGridCardsVisuaisCumulativo();
+  executarFiltroEConsultaPorCategoria();
+}
+
+function limparAnaliseEstoqueCondicional('tudo') {
+  // Limpa busca digitada
+  limparInputSearchEstoque();
+
+  // Limpa chips de SKUs selecionados
+  skusSelecionadosAnalise = [];
+  renderizarChipsSkus();
+
+  // Reset de Filtros Selecionados
+  categoriaSelecionadaCumulativa = null;
+  linhaSelecionadaCumulativa = null;
+  voltagemSelecionadaCumulativa = null;
+
+  // Atualiza UIs dos filtros
+  if (typeof renderizarSidebarCategorias === 'function') renderizarSidebarCategorias();
+  if (typeof renderizarSidebarLinhas === 'function') renderizarSidebarLinhas();
+  if (typeof renderizarSidebarVoltagem === 'function') renderizarSidebarVoltagem();
+  if (typeof renderizarGridFerramentasLinha === 'function') renderizarGridFerramentasLinha();
+
+  // Oculta área de resultados
+  const hiddenTextarea = document.getElementById('estoque-codigos');
+  if (hiddenTextarea) hiddenTextarea.value = '';
+  
+  const resultados = document.getElementById('estoque-resultados');
+  if (resultados) resultados.classList.add('hidden');
+
+  showToast('🧹 Filtros e busca de estoque limpos com sucesso!');
+}
+
+function setCategoriaCumulativa(subId) {
+  if (categoriaSelecionadaCumulativa === subId) {
+    categoriaSelecionadaCumulativa = null;
+  } else {
+    categoriaSelecionadaCumulativa = subId;
+  }
+  renderizarSidebarCategorias();
+  renderizarGridCardsVisuaisCumulativo();
+  executarFiltroEConsultaPorCategoria();
+}
+
+function executarFiltroEConsultaPorCategoria() {
+  const temF1 = Array.isArray(estoqueData.f1) && estoqueData.f1.length > 0;
+  if (!temF1) return;
+
+  let skusCategoria = [];
+
+  if (categoriaSelecionadaCumulativa || linhaSelecionadaCumulativa) {
+    estoqueData.f1.forEach(p => {
+      const classif = classificarProdutoMakita(p.sku, p.desc);
+      let matchL = !linhaSelecionadaCumulativa || classif.linhaId === linhaSelecionadaCumulativa;
+      let matchC = !categoriaSelecionadaCumulativa || classif.subId === categoriaSelecionadaCumulativa;
+      if (matchL && matchC && p.sku) {
+        skusCategoria.push(p.sku.toUpperCase().trim());
+      }
+    });
+  }
+
+  if (skusCategoria.length > 0) {
+    skusSelecionadosAnalise = Array.from(new Set(skusCategoria));
+    renderizarChipsSkus();
+    consultarEstoque();
+  }
+}
+
+
 let estoqueData = {
   f1: null,      // produtos parseados do Saldo (Base)
   f2: null,      // pedidos não entregues
@@ -5053,6 +5694,7 @@ function limparEstoqueArquivo(num) {
     estoqueData.f1 = null;
     estoqueData.f1Meta = null;
     try { localStorage.removeItem('mkta_estoque_f1'); } catch(e){}
+    if (typeof indexedDB !== 'undefined') mktaDB.remove('mkta_estoque_f1').catch(() => {});
     const input = document.getElementById('estoque-f1-input');
     if (input) input.value = '';
     const info = document.getElementById('estoque-f1-info');
@@ -5064,6 +5706,7 @@ function limparEstoqueArquivo(num) {
     estoqueData.f2 = null;
     estoqueData.f2Meta = null;
     try { localStorage.removeItem('mkta_estoque_f2'); } catch(e){}
+    if (typeof indexedDB !== 'undefined') mktaDB.remove('mkta_estoque_f2').catch(() => {});
     const input = document.getElementById('estoque-f2-input');
     if (input) input.value = '';
     const info = document.getElementById('estoque-f2-info');
@@ -5075,8 +5718,50 @@ function limparEstoqueArquivo(num) {
   atualizarIndicadorStatus();
 }
 
+// ── Restauração Assíncrona via IndexedDB (Dados Grandes) ──
+async function mktaRestaurarEstoqueDB() {
+  try {
+    if (!estoqueData.f1) {
+      const f1 = await mktaDB.load('mkta_estoque_f1');
+      if (f1 && Array.isArray(f1.data) && f1.data.length > 0 && f1.data[0] && f1.data[0].sku) {
+        estoqueData.f1 = f1.data;
+        estoqueData.f1Meta = { name: f1.name, ts: f1.ts };
+        const nameEl = document.getElementById('estoque-f1-name');
+        const tsEl = document.getElementById('estoque-f1-ts');
+        const infoEl = document.getElementById('estoque-f1-info');
+        const btnLabel = document.getElementById('estoque-f1-btn-label');
+        if (nameEl) nameEl.textContent = f1.name || 'Saldo Consolidado';
+        if (tsEl) tsEl.textContent = '📅 ' + (f1.ts || '');
+        if (infoEl) infoEl.classList.remove('hidden');
+        if (btnLabel) btnLabel.textContent = 'Atualizar Saldo';
+        console.log('[IndexedDB] Saldo restaurado:', f1.data.length, 'SKUs');
+      }
+    }
+    if (!estoqueData.f2) {
+      const f2 = await mktaDB.load('mkta_estoque_f2');
+      if (f2 && Array.isArray(f2.data) && f2.data.length > 0) {
+        estoqueData.f2 = f2.data;
+        estoqueData.f2Meta = { name: f2.name, ts: f2.ts };
+        const nameEl = document.getElementById('estoque-f2-name');
+        const tsEl = document.getElementById('estoque-f2-ts');
+        const infoEl = document.getElementById('estoque-f2-info');
+        const btnLabel = document.getElementById('estoque-f2-btn-label');
+        if (nameEl) nameEl.textContent = f2.name || 'Pedidos Não Entregues';
+        if (tsEl) tsEl.textContent = '📅 ' + (f2.ts || '');
+        if (infoEl) infoEl.classList.remove('hidden');
+        if (btnLabel) btnLabel.textContent = 'Atualizar Pedidos';
+        console.log('[IndexedDB] Pedidos restaurados:', f2.data.length, 'linhas');
+      }
+    }
+    atualizarIndicadorStatus();
+  } catch(e) {
+    console.warn('[IndexedDB Restore] Erro ao restaurar dados:', e);
+  }
+}
+
 function openEstoqueModal() {
   mktaRestaurarEstoqueStorage();
+  mktaRestaurarEstoqueDB();
   atualizarIndicadorStatus();
   const modal = document.getElementById('estoque-modal');
   if (modal) modal.classList.remove('hidden');
@@ -5098,6 +5783,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 setTimeout(() => {
   mktaRestaurarEstoqueStorage();
+  mktaRestaurarEstoqueDB();
   atualizarIndicadorStatus();
 }, 100);
 
@@ -5185,7 +5871,6 @@ function handleEstoqueFile(num, input) {
           let custoVal = typeof row[colCusto] === 'number' ? row[colCusto] : (parseFloat(String(row[colCusto] || '0').replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0);
           const qtdVal = typeof row[colQtd] === 'number' ? row[colQtd] : (parseFloat(String(row[colQtd] || '0').replace(/[^0-9,.-]/g, '').replace(',', '.')) || 0);
 
-          // Se a descrição estiver vazia nesta linha, tenta localizar qualquer coluna com texto descritivo
           if (!desc || desc.length < 3 || desc === 'SEM DESCRIÇÃO') {
             for (let cIdx = 0; cIdx < row.length; cIdx++) {
               if (cIdx === colProd || cIdx === colLocal || cIdx === colFilial || cIdx === colQtd || cIdx === colCusto) continue;
@@ -5197,7 +5882,6 @@ function handleEstoqueFile(num, input) {
             }
           }
 
-          // Se o custo estiver zerado nesta linha, tenta localizar qualquer coluna com valor monetário
           if (custoVal === 0) {
             for (let cIdx = 0; cIdx < row.length; cIdx++) {
               if (cIdx === colProd || cIdx === colLocal || cIdx === colFilial || cIdx === colQtd || cIdx === colDesc) continue;
@@ -5218,7 +5902,8 @@ function handleEstoqueFile(num, input) {
               saldoMBR57: 0,
               saldoMBR56: 0,
               saldoMBR: 0,
-              saldoMPG: 0
+              saldoMPG: 0,
+              saldoMPG56: 0
             };
             productMap.set(sku, prod);
           }
@@ -5519,7 +6204,7 @@ function removerSkuChip(sku) {
   renderizarChipsSkus();
 }
 
-function limparTodosSkusChips() {
+function limparAnaliseEstoqueCondicional('busca') {
   skusSelecionadosAnalise = [];
   renderizarChipsSkus();
   limparInputSearchEstoque();
@@ -5714,10 +6399,23 @@ function analisarProdutoCompleto(skuExato, termoOrigem) {
   let existeNoSaldo = false;
 
   const cleanSkuTarget = String(skuExato || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanTermo = String(termoOrigem || skuExato || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 
   let prodObj = fonteSaldo.find(p => (p.sku || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === cleanSkuTarget);
+  if (!prodObj && cleanTermo.length >= 3) {
+    prodObj = fonteSaldo.find(p => {
+      const c = (p.sku || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return c.includes(cleanTermo) || cleanTermo.includes(c);
+    });
+  }
   if (!prodObj && Array.isArray(PRODUCTS)) {
     prodObj = PRODUCTS.find(p => ((p.sku || p.PRODUTO) || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === cleanSkuTarget);
+    if (!prodObj && cleanTermo.length >= 3) {
+      prodObj = PRODUCTS.find(p => {
+        const c = ((p.sku || p.PRODUTO) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        return c.includes(cleanTermo) || cleanTermo.includes(c);
+      });
+    }
   }
 
   if (prodObj) {
@@ -5761,7 +6459,8 @@ function analisarProdutoCompleto(skuExato, termoOrigem) {
     const rawProd = String(r[colProd2] || '').trim().toUpperCase();
     const cleanProd = rawProd.replace(/[^A-Z0-9]/g, '');
 
-    if (cleanProd === cleanSkuTarget && cleanSkuTarget.length > 0) {
+    const matchProd = (cleanProd === cleanSkuTarget) || (cleanTermo.length >= 4 && (cleanProd.includes(cleanTermo) || cleanSkuTarget.includes(cleanProd)));
+    if (matchProd && cleanSkuTarget.length > 0) {
       existeNosPedidos = true;
       const rawLocal = String(r[colLoc2] || '').trim().replace(/\.0+$/, '').replace(/^0+/, '');
       const pedido   = String(r[colPed2] || '').trim();

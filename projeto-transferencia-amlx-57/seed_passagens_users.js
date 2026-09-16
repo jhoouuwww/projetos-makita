@@ -34,6 +34,12 @@ const cadastros = [
         nome: "Sérgio Sena de Oliveira",
         cpf: "095.705.588-90",
         dataNascimento: "07/02/1971"
+    },
+    {
+        email: "rcsilva@makita.com.br",
+        nome: "Rodrigo Carvalho da Silva",
+        cpf: "280.403.958-79",
+        dataNascimento: "08/01/1980"
     }
 ];
 

@@ -8,6 +8,7 @@ import { readFileSync, existsSync } from 'fs';
 import { createServer as createHttpsServer } from 'https';
 import db, { initDb } from './db.js';
 import { exec } from 'child_process';
+import { obterComparacao, buscarSugestoes, carregarCatalogoLocal } from './comparador_service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -900,17 +901,14 @@ app.get('/api/solicitacoes/:id/pdf', (req, res) => {
       <div style="padding: 100px 15px 40px 15px;">
           <table style="width: 100%; border-collapse: collapse;">
               <tr>
-                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                  <td style="width: 33.33%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
                       <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Analista de Acessórios</div>
                   </td>
-                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                  <td style="width: 33.33%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
                       <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Líder de Produtos</div>
                   </td>
-                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
+                  <td style="width: 33.33%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
                       <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Subgerente de MKT</div>
-                  </td>
-                  <td style="width: 25%; text-align: center; padding: 0 10px 20px 10px; border-bottom: none;">
-                      <div style="border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; font-size: 8.5pt;">Diretor</div>
                   </td>
               </tr>
           </table>
@@ -938,6 +936,41 @@ app.get('/api/solicitacoes/:id/pdf', (req, res) => {
 
   } catch (err) {
     res.status(500).send('Erro ao gerar documento: ' + err.message);
+  }
+});
+
+// ── ROTAS DO COMPARADOR DE PRODUTOS MAKITA (CACHE LOCAL + FIRESTORE) ──
+app.get('/api/comparar-produtos', async (req, res) => {
+  const { codigo } = req.query;
+  if (!codigo || !codigo.trim()) {
+    return res.status(400).json({ error: 'O código da ferramenta é obrigatório (ex: DTD173, RS001, DUB362).' });
+  }
+
+  try {
+    const resultado = await obterComparacao(codigo);
+    if (!resultado) {
+      return res.status(404).json({
+        error: `A ferramenta "${codigo.trim().toUpperCase()}" não foi localizada no catálogo. Verifique o código e tente novamente.`
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: resultado
+    });
+  } catch (err) {
+    console.error('Erro na rota /api/comparar-produtos:', err);
+    return res.status(500).json({ error: 'Erro interno ao processar comparação: ' + err.message });
+  }
+});
+
+app.get('/api/comparar-produtos/sugestoes', (req, res) => {
+  const { q } = req.query;
+  try {
+    const sugestoes = buscarSugestoes(q || '', 12);
+    res.json(sugestoes);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
